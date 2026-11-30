@@ -1305,6 +1305,22 @@ def test_carbon_notes(long: pd.DataFrame, definitions: Path) -> None:
     assert value(data, "Emissions|CO2|Energy|Supply|Electricity", 2030) == pytest.approx(30 / 1e3)
     assert notes["Note"].str.contains("Backup units' emissions came to 2030: 20 kt CO2 in Denmark; left out.").any()
 
+    # A unit is solver residue as a whole: in an area where it makes nothing, the CCS unit's
+    # emissions in 2050 are below residue of the year's total, but its captured CO2 isn't, so both
+    # count towards the electricity it makes elsewhere. Its emissions in 2030 are noise, dropped anyway
+    for year, emitted in ((2030, 1e-10), (2050, 1e-5)):
+        rows += [
+            carbon_row("GNR_CC_NGASCCS", "CONDENSING", "NATGAS", "emissions", emitted, year=year, area="DENMARK_B"),
+            carbon_row("GNR_CC_NGASCCS", "CONDENSING", "NATGAS", "captured", 1, year=year, area="DENMARK_B"),
+        ]
+    data, notes = convert(pd.concat((long, pd.DataFrame(rows))), "Balmorel", definitions=definitions)
+    assert value(data, "Emissions|CO2|Energy|Supply|Electricity", 2050) == pytest.approx(1e-5 / 1e3)
+    assert value(data, "Carbon Capture|Energy|Supply|Electricity", 2050) == pytest.approx(1 / 1e3)
+    text = " ".join(notes["Note"])
+    assert "had emissions of 2050: 1e-05 kt CO2 there; counted towards ELECTRICITY" in text
+    # Units with nothing above residue are still dropped
+    assert "had emissions of 2030: 7 kt CO2; not reported" in text
+
 
 def test_units_without_output_count_where_they_belong(carbon_long: pd.DataFrame, total_definitions: Path,
                                                       primary_definitions: Path) -> None:

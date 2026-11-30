@@ -1370,7 +1370,9 @@ def split_by_output(long: pd.DataFrame, notes: list[dict]) -> pd.DataFrame:
     that is one commodity, all of it goes to that commodity. Where it is several, the row is
     shared over them: its commodity joins them with shared_separator, e.g. 'ELECTRICITY+HEAT',
     and share_stems finds the IAMC Variable it counts towards. What units with neither have is
-    left out.
+    left out. Before that, a unit with no output whose amounts are all solver residue (below
+    noise + relative_noise × the scenario's total of each quantity that year) is dropped; one
+    amount above residue keeps all of the unit's that are above noise.
 
     Args:
         long (pd.DataFrame): The long table with IAMC Scenarios.
@@ -1410,10 +1412,15 @@ def split_by_output(long: pd.DataFrame, notes: list[dict]) -> pd.DataFrame:
             "each (Output-Share Split)."
         )))
 
-    # Units with no output where they are: drop solver residue, then look for what they make elsewhere
+    # Units with no output where they are: drop solver residue, then look for what they make elsewhere.
+    # A unit is residue as a whole, so it can't keep its captured CO2 and lose its emissions; noise
+    # is dropped in any case
     scale = per_unit.assign(value=per_unit["value"].abs()).groupby(["iamc_scenario", "quantity", "year"])["value"].sum()
     at = pd.MultiIndex.from_frame(left[["iamc_scenario", "quantity", "year"]])
-    left = left[left["value"].abs().to_numpy() >= noise + relative_noise * scale.reindex(at).to_numpy()]
+    size = left["value"].abs()
+    above = pd.Series(size.to_numpy() >= noise + relative_noise * scale.reindex(at).to_numpy(), index=left.index)
+    unit = [left[key] for key in ["iamc_scenario"] + keys]
+    left = left[(size >= noise) & above.groupby(unit, dropna=False).transform("any")]
     elsewhere = commodities_elsewhere(left, long)
     moved = left.assign(commodity=elsewhere)[elsewhere != ""]
     left = left[elsewhere == ""]
