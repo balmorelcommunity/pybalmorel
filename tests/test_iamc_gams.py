@@ -514,9 +514,10 @@ def test_input_data_splits_by_sector(results: MainResults, split: tuple[pd.DataF
                                      demand_user_shares: dict[tuple[str, str], dict[str, float]]) -> None:
     """Each region's exogenous electricity goes to its Demand Users' sectors by their shares,
     but DK1's, whose users don't add up to its results, which a Conversion Note names. All
-    individual areas split, so Residential and Commercial is the sum of its parts, and a heat
-    user's share of their emissions is its share of their heat demand. Industry areas' users
-    have rows, so no note names them."""
+    individual areas split, so Residential and Commercial is the sum of its parts and the heat
+    demand of district heating areas, which isn't split, and a heat user's share of their
+    emissions is its share of their heat demand. Industry areas' and district heating areas'
+    users have rows, so no note names them."""
     data, notes = split
     shares = demand_user_shares[("ELECTRICITY", "")]
     demand = results.get_result("EL_DEMAND_YCR").astype({"Scenario": str, "Country": str, "Region": str,
@@ -528,11 +529,19 @@ def test_input_data_splits_by_sector(results: MainResults, split: tuple[pd.DataF
     assert other["Example3"] == pytest.approx(shares["OTHER"] * exogenous["Value"].sum() * twh_to_ej, rel=1e-9)
     assert other[["Example1", "Example2"]].eq(0).all()
 
+    heat = results.get_result("H_DEMAND_YCRA").astype({"Scenario": str, "Country": str, "Area": str,
+                                                       "Category": str})
+    heat = heat[(heat["Scenario"] == "Example3") & (heat["Category"] == "EXOGENOUS")
+                & heat["Country"].isin(set(region_countries))]
+    district_heating = heat[match_area_kinds(heat["Area"], load_rules()["areas"]).to_numpy() == default_area_kind]
+    assert district_heating["Value"].sum() > 0
     for stem in ("Final Energy", "Final Energy|Electricity", "Emissions|CO2|Energy|Demand"):
         sector = stem.replace("|Electricity", "") if stem != "Final Energy|Electricity" else "Final Energy"
         carrier = "|Electricity" if stem == "Final Energy|Electricity" else ""
         parts = (total(data, f"{sector}|Residential{carrier}") + total(data, f"{sector}|Commercial{carrier}"))
         assert parts["Example3"] > 0, stem
+        if stem == "Final Energy":
+            parts += district_heating["Value"].sum() * twh_to_ej
         assert parts["Example3"] == pytest.approx(
             total(data, f"{sector}|Residential and Commercial{carrier}")["Example3"], rel=1e-9), stem
     emissions = total(data, "Emissions|CO2|Energy|Demand|Residential and Commercial")["Example3"]

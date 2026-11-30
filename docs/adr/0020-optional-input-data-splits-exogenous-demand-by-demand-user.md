@@ -59,3 +59,10 @@ giving a scenario the split of another. In 2024_kountouris, one
   region's individual areas. An area's users then rarely add up to the
   results' total, and the area stays under `Residential and Commercial`.
   2024_kountouris runs with the shift off.
+- District heating areas' heat demand isn't split. In DTU's data their only
+  Demand User is `RESH`, which Balmorel requires to hold the heat demand no
+  other user holds. The rules count it under `Residential and Commercial`,
+  as buildings' district heat, with or without Input Data, so `Residential`
+  plus `Commercial` falls short of `Residential and Commercial` by that
+  heat. Exogenous hydrogen counts under `Industry`, as DTU's preprocessing
+  fills it with industry's demand.

@@ -39,10 +39,13 @@ both sides use the same names.
   the OptiFlow Mapping reports it. In IAMC data, a use that Primary Energy is
   reported by is a commodity too.
 - **Final Energy Sectors** such as Residential and Commercial or Industry
-  receive the final demand whose sector Balmorel knows. With Input Data,
-  exogenous electricity and the heat of individual areas also go to their
-  Demand Users' sectors, such as Residential and Commercial. All other final
-  demand goes to **Final Energy**.
+  receive the final demand whose sector Balmorel's results or the IAMC
+  rules give. The rules send the heat demand of district heating areas to
+  Residential and Commercial, and exogenous hydrogen to Industry, as in
+  DTU's data. With Input Data, exogenous electricity and the heat of
+  individual areas also go to their Demand Users' sectors, such as
+  Residential and Commercial. All other final demand goes to
+  **Final Energy**.
 - **Imports** and **Exports** hold transmission into and out of the countries,
   regions or areas you chose, in each direction.
 - **Losses** collects conversion losses, grid losses and storage losses.

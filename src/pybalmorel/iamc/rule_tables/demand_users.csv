@@ -15,7 +15,8 @@
 # commodity made there under the user's emissions. An area with a user without a row isn't
 # split, and a Conversion Note names the users. Industry areas' users count under Industry,
 # which their rows have already, so they add nothing; their rows only keep the areas from that
-# note. District heating areas' users, such as RESH, need no row: nothing used there has a sector.
+# note. So does RESH, the only user of district heating areas in DTU's data, whose heat demand
+# counts under Residential and Commercial already (demand_categories.csv).
 #
 # sector: the Final Energy Sector, or several separated by ';', each reported at every level as
 # in demand_categories.csv, and counting towards the sector's total over all carriers, e.g.
@@ -45,3 +46,4 @@ HEAT,IND-PHH,Industry,,"Demand User IND-PHH of the Input Data: industry's proces
 HEAT,IND-PHM,Industry,,"Demand User IND-PHM of the Input Data: industry's process heat at medium temperature."
 HEAT,IND-PHL,Industry,,"Demand User IND-PHL of the Input Data: industry's process heat below 100 C."
 HEAT,IND-SH,Industry,,"Demand User IND-SH of the Input Data: industry's space heating, below 100 C."
+HEAT,RESH,Residential and Commercial,,"Demand User RESH of the Input Data, which Balmorel requires to hold the heat demand no other user holds: in DTU's data, all the demand of district heating areas, assumed to be buildings'. It isn't split into Residential and Commercial."

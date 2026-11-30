@@ -34,12 +34,16 @@
 # losses, which show as the difference between Secondary Energy|Heat and Final Energy|Heat.
 # NET_EXCHANGE is not a Balmorel category: it is the heat district heating sends net to an
 # individual or industry area (Heat Exchange), which leaves centralized heat as final energy, of
-# the Residential and Commercial or the Industry sector.
+# the Residential and Commercial or the Industry sector. The heat demand of district heating
+# areas (EXOGENOUS) counts under Residential and Commercial, assuming they serve buildings, as in
+# DTU's data, where industry's heat demand is in industry areas.
 # ENDO_OPTIFLOW is what the OptiFlow add-on takes from district heating, net of the excess heat
 # its processes give back.
 #
-# HYDROGEN categories are those of H2_DEMAND_YCR. ENDO_REGIONAL is flexible exogenous demand
-# and ENDO_OTHERTRANS the transport add-on's demand when its synthetic fuel is hydrogen: the
+# HYDROGEN categories are those of H2_DEMAND_YCR. ENDO_REGIONAL is flexible exogenous demand,
+# which the model may place in any region. EXOGENOUS and ENDO_REGIONAL count under Industry, as
+# in DTU's data (see their note); pass your own rows for data where they are something else.
+# ENDO_OTHERTRANS is the transport add-on's demand when its synthetic fuel is hydrogen: the
 # hydrogen that the liquid fuels the add-on's transport demand needs are made of, so it is
 # reported as liquid fuels from hydrogen, at the hydrogen's energy content. Where OptiFlow makes
 # those fuels instead, the transport add-on should not ask for them too; that is the study's
@@ -72,15 +76,16 @@
 # changes nothing reported; the Commodity Balance notes name the regions it leaves unbalanced.
 commodity,demand_category,area_kind,final,fuel_category,sector,carrier,note
 HEAT,EXOGENOUS,,yes,
+HEAT,EXOGENOUS,district heating,yes,,Residential and Commercial,,"The heat demand of Balmorel's district heating areas (EXOGENOUS), assumed to be buildings' district heat, as DTU's data put industry's heat demand in industry areas. It isn't split into Residential and Commercial, even with Input Data: its only Demand User, RESH, holds whatever no other user does."
 HEAT,NET_EXCHANGE,,yes,
-HEAT,NET_EXCHANGE,individual,yes,,Residential and Commercial,,"Only the district heat that Balmorel's individual areas get net from district heating (NET_EXCHANGE). Balmorel's heat demand of district heating areas isn't split by sector, so the buildings' district heat in it is not here."
-HEAT,NET_EXCHANGE,industry,yes,,Industry,,"Only the district heat that Balmorel's industry areas get net from district heating (NET_EXCHANGE). Balmorel's heat demand of district heating areas isn't split by sector, so any industry use in it is not here."
+HEAT,NET_EXCHANGE,individual,yes,,Residential and Commercial,,"Includes the district heat that Balmorel's individual areas get net from district heating (NET_EXCHANGE)."
+HEAT,NET_EXCHANGE,industry,yes,,Industry,,"Only the district heat that Balmorel's industry areas get net from district heating (NET_EXCHANGE). Balmorel's heat demand of district heating areas counts under Residential and Commercial, so any industry use in it is not here."
 HEAT,ENDO_INTRASTO,,no,
 HEAT,ENDO_INTERSTO,,no,
 HEAT,ENDO_OPTIFLOW,,no,
 HEAT,TRANS_LOSSES,,no,
-HYDROGEN,EXOGENOUS,,yes,
-HYDROGEN,ENDO_REGIONAL,,yes,
+HYDROGEN,EXOGENOUS,,yes,,Industry,,"Balmorel's exogenous hydrogen demand (EXOGENOUS, HYDROGEN_DH2) and its flexible part (ENDO_REGIONAL), assumed to be industry's, as DTU's preprocessing fills HYDROGEN_DH2 with industry's demand; Balmorel's hydrogen add-on declares it as the transport sector's. Any use as feedstock, which the common definitions count under Final Energy|Non-Energy Use, is in it too."
+HYDROGEN,ENDO_REGIONAL,,yes,,Industry,,"Balmorel's exogenous hydrogen demand (EXOGENOUS, HYDROGEN_DH2) and its flexible part (ENDO_REGIONAL), assumed to be industry's, as DTU's preprocessing fills HYDROGEN_DH2 with industry's demand; Balmorel's hydrogen add-on declares it as the transport sector's. Any use as feedstock, which the common definitions count under Final Energy|Non-Energy Use, is in it too."
 HYDROGEN,ENDO_OTHERTRANS,,yes,,Transportation,Liquids|Hydrogen,"The hydrogen the transport add-on's liquid fuels are made of (ENDO_OTHERTRANS), at the hydrogen's energy content, and not under Final Energy|Hydrogen: Balmorel doesn't model turning it into those fuels, so their losses are not in it."
 HYDROGEN,ENDO_FUELCELL,,no,
 HYDROGEN,ENDO_BIOMETHANE,,no,

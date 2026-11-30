@@ -65,6 +65,14 @@ The how-to guides below cover the other arguments of `to_iamc`. The
   (industry areas): the fuel their heat units burn, the electricity those
   units use, and the district heat the areas get net from district heating.
   Their emissions count as demand-side emissions.
+  The heat demand of district heating areas counts under
+  `Final Energy|Residential and Commercial|Heat`, and exogenous hydrogen
+  demand under `Final Energy|Industry|Hydrogen`. Both are assumptions from
+  DTU's data: its industry heat demand is in industry areas, and its
+  preprocessing fills Balmorel's hydrogen demand with industry's. That
+  hydrogen includes any used as feedstock, which isn't split out to
+  `Final Energy|Non-Energy Use`. Pass your own `demand_categories` rows if
+  your data differ.
   The transport add-on's electricity counts under
   `Final Energy|Transportation|Electricity`. The hydrogen that its synthetic
   fuels are made of counts as liquids, under `Final Energy|Liquids|Hydrogen`
@@ -182,10 +190,11 @@ pybalmorel reads only `DE` and `DH` from it
   `Commercial` by its heat Demand Users' (`DHUSER`) shares. That use is the
   fuel its heat units burn, the electricity they use and the district heat
   the area gets. The area's demand-side emissions are split the same way.
-- `Residential and Commercial` is reported as the sum of the two, since the
-  common definitions make it their sibling, not their parent.
-- District heat demand isn't split, since district heating areas have only
-  one Demand User. Neither is hydrogen, which has none.
+- `Residential and Commercial` is reported too, since the common
+  definitions make it a sibling of the two, not their parent. It holds both,
+  and the heat demand of district heating areas, which isn't split: in DTU's
+  data, those areas have one Demand User, `RESH`, which holds all of it.
+- Exogenous hydrogen stays under `Industry`, since it has no Demand Users.
 
 A region or area is split only where its users' demand adds up to the
 results' exogenous demand within 0.1%. Elsewhere it is reported as without

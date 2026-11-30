@@ -122,7 +122,8 @@ def test_mainresults_flows(long: pd.DataFrame):
         ("On-site Heat", "Losses", "loss"): 0.5,
         ("On-site Heat", "Residential and Commercial", "flow"): 2.0,
         ("Electricity", "Final Energy", "flow"): 7.0,
-        ("District Heat", "Final Energy", "flow"): 8.0,
+        # District heating areas' heat demand is assumed to be buildings'
+        ("District Heat", "Residential and Commercial", "flow"): 8.0,
         ("Electricity", "Exports", "flow"): 0.5,
     }
     assert flows.keys() == expected.keys()
@@ -145,7 +146,7 @@ def test_regions_and_areas(long: pd.DataFrame):
     # Electricity demand is per region, so an area's electricity goes to the Grid
     flows = as_dict(mainresults_flows(long, 2050, "S1", areas=district_heating))
     assert flows[("Electricity", "Grid", "flow")] == pytest.approx(9.0 - 1.0)
-    assert flows[("District Heat", "Final Energy", "flow")] == pytest.approx(8.0)
+    assert flows[("District Heat", "Residential and Commercial", "flow")] == pytest.approx(8.0)
     assert not any(end == "On-site Heat" for _, end, _ in flows)
 
 
