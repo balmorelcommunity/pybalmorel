@@ -91,13 +91,16 @@ The how-to guides below cover the other arguments of `to_iamc`. The
   electricity.
 - Net exports of electricity and hydrogen between countries, under Trade.
 - Prices of electricity, hydrogen and district heat, and the carbon price.
+- With Input Data, the capital cost, efficiency and lifetime of the plants
+  Balmorel built, and investment in energy supply (see
+  [below](#report-capital-costs-efficiencies-and-investment-with-input-data)).
 
 Totals such as `Final Energy`, `Primary Energy` and `Emissions|CO2` count
 only what Balmorel models, so they can be lower than a whole-economy
 model's. A Conversion Note says so. Variables whose definition reaches
-beyond what Balmorel models are left out. So are investment and capital
-costs, because MainResults holds only their annuities. Only modelled years
-are reported.
+beyond what Balmorel models are left out. Capital costs and investment
+need Input Data, because MainResults holds only their annuities. Only
+modelled years are reported.
 
 Capacity Additions follow IAMC's definition: new installations per year, not
 the net change in capacity. pybalmorel takes the rise in the capacity that
@@ -178,7 +181,7 @@ data, notes = results.to_iamc('Balmorel-DTU', input_data={'SC1': 'SC1_input_data
                                                           'SC2': 'SC2_input_data.gdx'})
 ```
 
-pybalmorel reads only `DE` and `DH` from it
+For this split, pybalmorel reads `DE` and `DH` from it
 ([ADR 0020](../adr/0020-optional-input-data-splits-exogenous-demand-by-demand-user.md)):
 
 - Each region's exogenous electricity is split by its Demand Users
@@ -261,6 +264,58 @@ data, notes = results.to_iamc('Balmorel-DTU', input_data='base/model/base_input_
 Separate several sectors with `;`. The header of
 [demand_users.csv](https://github.com/Mathias157/pybalmorel/blob/master/src/pybalmorel/iamc/rule_tables/demand_users.csv)
 explains every column.
+
+### Report capital costs, efficiencies and investment with Input Data
+
+The same Input Data (see [above](#split-final-energy-by-sector-with-input-data))
+also give, per country and model year
+([ADR 0021](../adr/0021-new-plant-parameters-are-means-over-what-balmorel-built.md)):
+
+- `Capital Cost|…` (per kW), `Efficiency|…` (%) and `Lifetime|…` (years) of
+  electricity, district heat and hydrogen plants. Balmorel offers many units
+  under one IAMC Variable, of several sizes and vintages, so each value is
+  the mean over the units Balmorel built, weighted by their Capacity
+  Additions. The first model year has no Capacity Additions, so there the
+  weight is all the capacity Balmorel invested in by then. A parent, e.g.
+  `Capital Cost|Heat`, is the mean over all its units. Where Balmorel built
+  nothing under a variable, it is left empty.
+- `Investment|Energy Supply|…`: Capacity Additions times their capital cost,
+  per year, plus investment in electricity storage and transmission lines.
+  `Investment|Energy Supply` is the sum of its electricity, heat and
+  hydrogen parts. Plain `Investment` counts the whole economy, so it is not
+  reported.
+
+pybalmorel reads GDATA's `GDINVCOST0`, `GDFE`, `GDCB`, `GDLIFETIME` and
+`GDSTOHUNLD`, and `GINVCOST`, `GEFFRATE` and `XINVCOST` where the file has
+them. `GINVCOST` replaces a unit's cost in an area where it is above 0, and
+`GEFFRATE` scales its efficiency, as in Balmorel.
+
+- A unit that makes several commodities counts under one. Combined heat and
+  power plants count under electricity, with their cost per kW of
+  electricity. Electrolysers that also make heat count under hydrogen, with
+  their cost per kW of hydrogen.
+- `Heat` is district heat, as for Capacity.
+- A back-pressure plant's efficiency is its electrical efficiency, GDFE
+  times Cb/(1 + Cb). An extraction plant's is GDFE, its electrical
+  efficiency without heat.
+- Heat pumps give their coefficient of performance, so above 100%. Wind,
+  solar, hydro and waste heat have no efficiency.
+- Storage counts its energy: its Capacity Additions times its hours of
+  storage times its cost per MWh.
+- Half of a transmission line's investment counts for the country at each
+  end, as Balmorel's objective charges it.
+- A unit without an investment cost counts as costing 0, and a Conversion
+  Note names it. Investment in heat and hydrogen storage and in hydrogen
+  pipelines is not reported, with a Conversion Note.
+
+Capital costs and lifetimes leave no trace in the results, so nothing shows
+whether they are the ones the results were made with. Efficiencies do:
+for each unit that makes one commodity, its output over its fuel input must
+match GDFE times GEFFRATE within 0.1%. Where one doesn't, or GDATA lacks a
+unit Balmorel built, none of the four families is reported for that
+Balmorel scenario, and a Conversion Note says why. Otherwise a note names
+the file the values come from. Make sure it is the one the results were
+made with.
 
 ### Report OptiFlow results
 
@@ -409,7 +464,7 @@ Conversion has three layers
 
 | Table | What its rows give |
 | --- | --- |
-| `fuels` | Per Balmorel fuel: its Fuel Category (e.g. `Gas`), how it counts as Primary Energy, and its Final Energy carrier |
+| `fuels` | Per Balmorel fuel: its Fuel Category (e.g. `Gas`), how it counts as Primary Energy, its Final Energy carrier, and whether its units have an efficiency |
 | `mapping` | Per technology type, fuel, commodity or unit-name pattern: the segments below the stem, e.g. `Wind\|Offshore` or `{category}\|w/ CCS` |
 | `stems` | Per quantity, commodity and area kind: the stem, e.g. `Secondary Energy\|Electricity`, and the total it counts towards, or `-` to leave it out on purpose, with a Conversion Note saying why |
 | `aggregates` | Which Sources sum to an aggregate, e.g. `Coal`, `Gas` and `Oil` to `Fossil` |

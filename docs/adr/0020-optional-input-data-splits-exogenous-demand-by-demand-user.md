@@ -9,8 +9,9 @@ the model uses them, so the `.inc` files don't.
 
 So `to_iamc` and `sankey_flows` take an optional `input_data`: the path to
 a compiled `<scenario>_input_data.gdx`, or a dict of paths per Balmorel
-scenario. The Reader takes only `DE` and `DH` from it; everything else
-still comes from the results (ADR 0016). Exogenous electricity in a region
+scenario. For the split, the Reader takes `DE` and `DH` from it (ADR 0021
+adds the technology data of the units built); everything else still comes
+from the results (ADR 0016). Exogenous electricity in a region
 and year is split by `DEUSER` only where the users add up to the results'
 `EXOGENOUS` within 0.1%. Each individual area's On-Site Fuel Use, On-Site
 Use electricity, Heat Exchange in and demand-side emissions are split

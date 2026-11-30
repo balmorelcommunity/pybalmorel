@@ -102,6 +102,20 @@ input_data_symbols = [
 input_data_columns = ["year", "place", "demand_user", "value"]
 # From the MWh of Input Data to the TWh of results
 input_data_factor = 1e-6
+# The technology data of Input Data that New-Plant Parameters and Investment are read from (ADR
+# 0021): each unit's GDATA, by the GDATASET entries kept here; the area's own investment cost
+# (GINVCOST, which overrides GDINVCOST0 where nonzero) and efficiency rate (GEFFRATE, which scales
+# GDFE), which not every version of Balmorel has; and the investment cost of transmission lines
+# (XINVCOST, per year, sending and receiving region), with the results' transmission capacity it
+# applies to. Investment costs are in Mmoney/MW, XINVCOST in money/MW.
+technology_symbol = "GDATA"
+technology_columns = {"GDINVCOST0": "investment_cost", "GDFE": "efficiency", "GDCB": "power_heat_ratio",
+                      "GDLIFETIME": "lifetime", "GDSTOHUNLD": "storage_hours"}
+area_symbols = {"GINVCOST": "investment_cost", "GEFFRATE": "efficiency_rate"}
+line_symbol = "XINVCOST"
+line_results_symbol = "X_CAP_YCR"
+line_cost_factor = 1e-6
+technology_unit = "Mmoney/MW"
 # The demand category of the results that the Demand Users of Input Data add up to, and those
 # that some versions of Balmorel's output code give part of it in instead: EXO_TRANS, the demand
 # of the transport add-on's Demand Users (TRANS_TRAINS, TRANS_BUS, TRANS_EV)
@@ -369,29 +383,13 @@ def read_input_data(results: "MainResults",
             row with demand_user '' and value 0; users at a place without exogenous demand in
             the results have results 0. No rows if no scenario has Input Data.
     """
-    if isinstance(input_data, dict):
-        unknown = [scenario for scenario in input_data if scenario not in results.sc]
-        if unknown:
-            raise Exception(f"Input Data is given for scenarios {unknown}, which the results don't have "
-                            f"({results.sc}).")
-    if scenarios is not None:
-        results = select_scenarios(results, [scenarios] if isinstance(scenarios, str) else scenarios)
-    sources = {scenario: input_data.get(scenario) if isinstance(input_data, dict) else input_data
-               for scenario in results.sc}
-    sources = {scenario: Path(source) for scenario, source in sources.items() if source is not None}
+    results, sources = input_data_sources(results, input_data, scenarios)
 
     # Symbols read per file, as scenarios often share one
     read = {}
     for source in dict.fromkeys(sources.values()):
-        if not source.exists():
-            scenarios_of = [scenario for scenario, path in sources.items() if path == source]
-            raise Exception(f"No Input Data at '{source}' for scenarios {scenarios_of}.")
-        container = gt.Container(system_directory=getattr(results, "_gams_system_directory", None))
         symbols = [spec["symbol"] for spec in input_data_symbols]
-        try:
-            container.read(str(source.absolute()), symbols=symbols)
-        except Exception as error:
-            raise Exception(f"Could not read {symbols} from the Input Data '{source}': {error}")
+        container = read_input_file(results, source, symbols)
         read[source] = {}
         for symbol in symbols:
             records = container[symbol].records
@@ -444,6 +442,156 @@ def read_input_data(results: "MainResults",
     return pd.concat(tables, ignore_index=True)
 
 
+def read_technology_data(results: "MainResults",
+                         input_data: str | Path | dict[str, str | Path | None],
+                         scenarios: str | list[str] | None = None) -> dict[str, pd.DataFrame]:
+    """Read the technology data of units and transmission lines from Input Data.
+
+    Investment costs are in Mmoney/MW (technology_unit): per MW of the unit's capacity in
+    GDATA, which for hydrogen units is their fuel input, and per MW of transmission capacity.
+
+    Args:
+        results (MainResults): The loaded result files.
+        input_data (str | Path | dict[str, str | Path | None]): The Input Data GDX of every
+            scenario, or one per scenario; None, or a scenario not listed, for none.
+        scenarios (str | list[str] | None, optional): Read only these scenarios. Defaults to
+            None, all scenarios.
+
+    Returns:
+        dict[str, pd.DataFrame]: Tables of the scenarios with Input Data, without rows if none
+            has any:
+            'units', one row per scenario and unit of GDATA, with scenario, unit_name and the
+            columns of technology_columns' values, NaN where GDATA has no value (which GAMS
+            reads as 0).
+            'areas', one row per scenario, area and unit that GINVCOST or GEFFRATE gives a
+            value for, with scenario, area, unit_name, investment_cost and efficiency_rate (NaN
+            where the symbol has none or the file lacks it).
+            'lines', the results' transmission capacity (X_CAP_YCR) per sending and receiving
+            region, with scenario, year, country (of the sending region), balmorel_region,
+            to_balmorel_region, demand_category, value_unit, value and cost (XINVCOST in the
+            year, NaN where it has none).
+            'files', one row per scenario with scenario and file, the Input Data read for it.
+    """
+    results, sources = input_data_sources(results, input_data, scenarios)
+
+    units, areas, costs = {}, {}, {}
+    for source in dict.fromkeys(sources.values()):
+        container = read_input_file(results, source, [technology_symbol], list(area_symbols) + [line_symbol])
+
+        records = container[technology_symbol].records
+        if records is None:
+            records = pd.DataFrame({"unit_name": pd.Series(dtype=str), "dataset": pd.Series(dtype=str),
+                                    "value": pd.Series(dtype=float)})
+        records = records.set_axis(["unit_name", "dataset", "value"], axis=1).astype({"unit_name": str, "dataset": str})
+        records = records[records["dataset"].isin(technology_columns)]
+        table = records.pivot(index="unit_name", columns="dataset", values="value")
+        units[source] = (table.reindex(columns=list(technology_columns)).rename(columns=technology_columns)
+                         .rename_axis(index="unit_name", columns=None).reset_index())
+
+        given = []
+        for symbol, column in area_symbols.items():
+            records = container[symbol].records if symbol in container.data else None
+            if records is None or records.empty:
+                continue
+            records = records.set_axis(["area", "unit_name", column], axis=1).astype({"area": str, "unit_name": str})
+            given.append(records.set_index(["area", "unit_name"]))
+        table = pd.concat(given, axis=1).reset_index() if given else pd.DataFrame(columns=["area", "unit_name"])
+        areas[source] = table.reindex(columns=["area", "unit_name"] + list(area_symbols.values()))
+
+        records = container[line_symbol].records if line_symbol in container.data else None
+        if records is None:
+            records = pd.DataFrame({column: pd.Series(dtype=str) for column in ["year", "balmorel_region",
+                                                                                "to_balmorel_region"]})
+            records["cost"] = pd.Series(dtype=float)
+        records = records.set_axis(["year", "balmorel_region", "to_balmorel_region", "cost"], axis=1)
+        records = records.astype({"year": str, "balmorel_region": str, "to_balmorel_region": str})
+        costs[source] = records.astype({"year": int}).assign(cost=records["cost"] * line_cost_factor)
+
+    lines = []
+    if sources and any(has_symbol(results, scenario, line_results_symbol) for scenario in sources):
+        capacity = results.get_result(line_results_symbol)
+        if not capacity.empty:
+            capacity = capacity.rename(columns={"Scenario": "scenario", "Year": "year", "Country": "country",
+                                                "From": "balmorel_region", "To": "to_balmorel_region",
+                                                "Category": "demand_category", "Unit": "value_unit", "Value": "value"})
+            capacity = capacity.astype({column: str for column in capacity.columns if column != "value"})
+            capacity = capacity.astype({"year": int})
+            for scenario, source in sources.items():
+                of_scenario = capacity[capacity["scenario"] == scenario]
+                if not of_scenario.empty:
+                    lines.append(of_scenario.merge(costs[source], on=["year", "balmorel_region", "to_balmorel_region"],
+                                                   how="left"))
+    return {
+        "units": stack([units[source].assign(scenario=scenario) for scenario, source in sources.items()],
+                       ["scenario", "unit_name"], list(technology_columns.values())),
+        "areas": stack([areas[source].assign(scenario=scenario) for scenario, source in sources.items()],
+                       ["scenario", "area", "unit_name"], list(area_symbols.values())),
+        "lines": stack(lines, ["scenario", "year", "country", "balmorel_region", "to_balmorel_region",
+                               "demand_category", "value_unit"], ["value", "cost"]),
+        "files": pd.DataFrame({"scenario": list(sources), "file": [str(source) for source in sources.values()]}),
+    }
+
+
+def input_data_sources(results: "MainResults",
+                       input_data: str | Path | dict[str, str | Path | None],
+                       scenarios: str | list[str] | None = None) -> tuple["MainResults", dict[str, Path]]:
+    """Find the Input Data file of each scenario and check that it exists.
+
+    Args:
+        results (MainResults): The loaded result files.
+        input_data (str | Path | dict[str, str | Path | None]): The Input Data GDX of every
+            scenario, or one per scenario; None, or a scenario not listed, for none.
+        scenarios (str | list[str] | None, optional): Only these scenarios. Defaults to None,
+            all scenarios.
+
+    Returns:
+        tuple[MainResults, dict[str, Path]]: The results, narrowed to scenarios if given, and
+            the Input Data file of each of their scenarios that has one.
+    """
+    if isinstance(input_data, dict):
+        unknown = [scenario for scenario in input_data if scenario not in results.sc]
+        if unknown:
+            raise Exception(f"Input Data is given for scenarios {unknown}, which the results don't have "
+                            f"({results.sc}).")
+    if scenarios is not None:
+        results = select_scenarios(results, [scenarios] if isinstance(scenarios, str) else scenarios)
+    sources = {scenario: input_data.get(scenario) if isinstance(input_data, dict) else input_data
+               for scenario in results.sc}
+    sources = {scenario: Path(source) for scenario, source in sources.items() if source is not None}
+    for source in dict.fromkeys(sources.values()):
+        if not source.exists():
+            scenarios_of = [scenario for scenario, path in sources.items() if path == source]
+            raise Exception(f"No Input Data at '{source}' for scenarios {scenarios_of}.")
+    return results, sources
+
+
+def read_input_file(results: "MainResults", source: Path, symbols: list[str],
+                    optional: list[str] | None = None) -> gt.Container:
+    """Read symbols from one Input Data file.
+
+    Args:
+        results (MainResults): The loaded result files, whose GAMS system directory is used.
+        source (Path): The Input Data GDX.
+        symbols (list[str]): The symbols to read, which the file must have.
+        optional (list[str] | None, optional): Symbols to read too where the file has them.
+            Defaults to None.
+
+    Returns:
+        gt.Container: The symbols read.
+    """
+    system_directory = getattr(results, "_gams_system_directory", None)
+    try:
+        if optional:
+            listing = gt.Container(system_directory=system_directory)
+            listing.read(str(source.absolute()), records=False)
+            symbols = symbols + [symbol for symbol in optional if symbol in listing.data]
+        container = gt.Container(system_directory=system_directory)
+        container.read(str(source.absolute()), symbols=symbols)
+    except Exception as error:
+        raise Exception(f"Could not read {symbols} from the Input Data '{source}': {error}")
+    return container
+
+
 #%% ------------------------------- ###
 ###            3. Helpers           ###
 ### ------------------------------- ###
@@ -460,3 +608,23 @@ def has_symbol(results: "MainResults", scenario: str, symbol: str) -> bool:
         bool: True if the file has the symbol, even if it is empty.
     """
     return any(item.name == symbol for item in results.db[scenario])
+
+
+def stack(tables: list[pd.DataFrame], labels: list[str], numbers: list[str]) -> pd.DataFrame:
+    """Stack tables into one with these columns, numbers as floats.
+
+    Args:
+        tables (list[pd.DataFrame]): The tables, which may lack some columns or rows.
+        labels (list[str]): The columns of labels, first.
+        numbers (list[str]): The columns of numbers.
+
+    Returns:
+        pd.DataFrame: The rows of all tables with only these columns; no rows if no table has
+            any.
+    """
+    tables = [table for table in tables if not table.empty]
+    if not tables:
+        return pd.DataFrame({column: pd.Series(dtype=float if column in numbers else object)
+                             for column in labels + numbers})
+    stacked = pd.concat(tables, ignore_index=True).reindex(columns=labels + numbers)
+    return stacked.astype({column: float for column in numbers})

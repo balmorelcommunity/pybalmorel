@@ -28,7 +28,12 @@ def example3_input_data(demand_user_shares: dict[tuple[str, str], dict[str, floa
     """An Input Data GDX for the example results MainResults_Example3.gdx, in MWh as Balmorel's:
     DE splits the exogenous electricity demand of each region, DH that of heat in each area, by
     demand_user_shares, as DTU's data have users in every area. The users of region DK1 have 1%
-    more than its results, so it isn't split. Needs GAMS."""
+    more than its results, so it isn't split.
+
+    GDATA is that of examples/files/all_endofmodel.gdx, a related run whose efficiencies match
+    Example3's, with the six offshore wind units it lacks copied from Belgium's. GINVCOST gives
+    the offshore wind unit of DK1 a cost of its own; XINVCOST gives each line of the results a
+    cost in money/MW, in every model year. Needs GAMS."""
     import gams.transfer as gt
     from pybalmorel import MainResults
     from pybalmorel.iamc import load_rules
@@ -50,6 +55,22 @@ def example3_input_data(demand_user_shares: dict[tuple[str, str], dict[str, floa
         records["value"] = records["Value"] * records["share"] * 1e6
         records.loc[records[place] == "DK1", "value"] *= 1.01
         gt.Parameter(container, symbol, domain=["*", "*", "*"], records=records[["Year", place, "user", "value"]])
+
+    related = gt.Container(system_directory=system_directory)
+    related.read("examples/files/all_endofmodel.gdx", symbols=["GDATA"])
+    technology = related["GDATA"].records.set_axis(["unit", "dataset", "value"], axis=1).astype(
+        {"unit": str, "dataset": str})
+    lacking = [f"{country}-OFF1_WT_WIND_OFF_L-RG2_Y-{year}" for country, year in
+               (("BG", 2020), ("BG", 2050), ("GR", 2020), ("GR", 2050), ("IE", 2050), ("RO", 2050))]
+    copies = [technology[technology["unit"] == f"BE{unit[2:]}"].assign(unit=unit) for unit in lacking]
+    technology = pd.concat([technology] + copies, ignore_index=True)
+    gt.Parameter(container, "GDATA", domain=["*", "*"], records=technology)
+    gt.Parameter(container, "GINVCOST", domain=["*", "*"],
+                 records=pd.DataFrame([("DK1_VRE-OFF1_RG2_50", "DK1-OFF1_WT_WIND_OFF_L-RG2_Y-2050", 5.0)]))
+    lines = results.get_result("X_CAP_YCR").astype({"Year": str, "From": str, "To": str})
+    lines = lines[["Year", "From", "To"]].drop_duplicates().reset_index(drop=True)
+    lines["value"] = 1e6 * (0.5 + 0.1 * (lines.index % 5))
+    gt.Parameter(container, "XINVCOST", domain=["*", "*", "*"], records=lines)
     path = tmp_path_factory.mktemp("input_data") / "Input_Example3.gdx"
     container.write(str(path))
     return path

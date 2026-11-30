@@ -553,3 +553,115 @@ def test_input_data_splits_by_sector(results: MainResults, split: tuple[pd.DataF
                               "the results' EXOGENOUS demand in Balmorel regions DK1 of Denmark").any()
     assert not texts.str.contains("The HEAT demand of the Demand Users").any()
     assert not notes["Note"].str.contains("has no row in the 'demand_users' rules").any()
+
+
+#%% ------------------------------- ###
+###   New Plants and Investment     ###
+### ------------------------------- ###
+
+plant_families = ("Capital Cost", "Efficiency", "Lifetime", "Investment")
+
+
+@pytest.fixture(scope="module")
+def plants(results: MainResults, example3_input_data: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """The IAMC data with Input Data for Example3 only, in Balmorel's money (USD_2010 worth 1)."""
+    return results.to_iamc("Balmorel", input_data={"Example3": example3_input_data}, currency={"USD_2010": 1.0})
+
+
+@pytest.fixture(scope="module")
+def costs(example3_input_data: Path) -> dict[str, pd.Series]:
+    """The investment costs of example3_input_data in Mmoney/MW: GDATA's per unit, GINVCOST's
+    per area and unit, and XINVCOST's per year, sending and receiving region."""
+    import gams.transfer as gt
+    container = gt.Container(system_directory=gams_system_directory)
+    container.read(str(example3_input_data), symbols=["GDATA", "GINVCOST", "XINVCOST"])
+    technology = container["GDATA"].records.set_axis(["unit_name", "dataset", "value"], axis=1).astype(
+        {"unit_name": str, "dataset": str})
+    units = technology[technology["dataset"] == "GDINVCOST0"].set_index("unit_name")["value"]
+    areas = container["GINVCOST"].records.set_axis(["area", "unit_name", "value"], axis=1).astype(
+        {"area": str, "unit_name": str}).set_index(["area", "unit_name"])["value"]
+    lines = container["XINVCOST"].records.set_axis(["year", "balmorel_region", "to_balmorel_region", "value"], axis=1)
+    lines = lines.astype({"year": int, "balmorel_region": str, "to_balmorel_region": str}).set_index(
+        ["year", "balmorel_region", "to_balmorel_region"])["value"] * 1e-6
+    return {"units": units, "areas": areas, "lines": lines}
+
+
+def test_investment_equals_raw_results(results: MainResults, raw: pd.DataFrame, region_countries: pd.Series,
+                                       plants: tuple[pd.DataFrame, pd.DataFrame],
+                                       costs: dict[str, pd.Series]) -> None:
+    """Investment in wind and solar power is the rise of their invested capacity since 2020,
+    per year, times their cost, GINVCOST's where it gives one; that in transmission half the
+    rise of a line's invested capacity times its cost, for the sending region's country. Only
+    Example3, which has Input Data, reports Capital Cost, Efficiency, Lifetime and Investment,
+    and the efficiencies of its units match its results."""
+    data, notes = plants
+    capacity = raw[(raw["scenario"] == "Example3") & (raw["quantity"] == "capacity")
+                   & (raw["demand_category"] == "ENDOGENOUS") & (raw["commodity"] == "ELECTRICITY")
+                   & raw["fuel"].isin(["WIND", "SUN"]) & raw["country"].isin(region_countries)]
+    assert set(capacity["value_unit"]) == {"GW"}
+    by_year = capacity.pivot_table(index=["area", "unit_name", "fuel"], columns="year", values="value",
+                                   aggfunc="sum", fill_value=0.0).reindex(columns=[2020, 2050], fill_value=0.0)
+    rises = ((by_year[2050] - by_year[2020]).clip(lower=0.0) / 30).reset_index(name="rise")
+    given = pd.MultiIndex.from_frame(rises[["area", "unit_name"]])
+    cost = pd.Series(costs["areas"].reindex(given).to_numpy(), index=rises.index)
+    cost = cost.where(cost > 0, rises["unit_name"].map(costs["units"]))
+    assert cost.notna().all()
+    assert (rises["unit_name"] == "DK1-OFF1_WT_WIND_OFF_L-RG2_Y-2050").any()
+    investment = (rises["rise"] * cost).groupby(rises["fuel"]).sum()
+    for fuel, variable in (("WIND", "Investment|Energy Supply|Electricity|Wind"),
+                           ("SUN", "Investment|Energy Supply|Electricity|Solar")):
+        assert investment[fuel] > 0
+        assert total(data, variable)["Example3"] == pytest.approx(investment[fuel], rel=1e-5), variable
+
+    lines = results.get_result("X_CAP_YCR").astype({"Scenario": str, "Year": int, "Country": str, "From": str,
+                                                     "To": str, "Category": str})
+    lines = lines[(lines["Scenario"] == "Example3") & (lines["Category"] == "ENDOGENOUS")
+                  & lines["Country"].isin(set(region_countries))]
+    by_year = lines.pivot_table(index=["From", "To"], columns="Year", values="Value", aggfunc="sum",
+                                fill_value=0.0).reindex(columns=[2020, 2050], fill_value=0.0)
+    rises = (by_year[2050] - by_year[2020]).clip(lower=0.0) / 30
+    line_costs = costs["lines"].xs(2050, level="year").reindex(rises.index)
+    transmission = (rises * 0.5 * line_costs).sum()
+    assert transmission > 0
+    assert total(data, "Investment|Energy Supply|Electricity|Transmission and Distribution")["Example3"] == \
+        pytest.approx(transmission, rel=1e-9)
+
+    reported = data[data["Variable"].str.startswith(plant_families)]
+    assert set(reported.dropna(how="all", subset=[2020, 2050])["Scenario"]) == {"Example3"}
+    assert reported[2020].dropna().index.isin(reported[~reported["Variable"].str.startswith("Investment")].index).all()
+    texts = notes.loc[notes["Scenario"] == "Example3", "Note"]
+    assert texts.str.contains(r"The efficiencies of the \d+ units that could be checked").any()
+    assert not notes["Note"].str.contains("are not reported for Balmorel scenario").any()
+
+
+def test_capital_cost_is_investment_per_capacity_added(plants: tuple[pd.DataFrame, pd.DataFrame]) -> None:
+    """Of power plants, which Capacity Additions and Investment count alike, Capital Cost is
+    Investment over Capacity Additions in each region where they add at least 10 MW a year;
+    and their efficiencies are within (0, 100]%."""
+    data, _ = plants
+    rows = data[(data["Scenario"] == "Example3")].set_index(["Region", "Variable"])[2050]
+    capital_cost = rows[rows.index.get_level_values("Variable").str.startswith("Capital Cost|Electricity|")]
+    checked = 0
+    for (region, variable), cost in capital_cost.dropna().items():
+        segments = variable.removeprefix("Capital Cost|")
+        additions = rows.get((region, f"Capacity Additions|{segments}"))
+        if additions is None or not additions >= 0.01:
+            continue
+        investment = rows[(region, f"Investment|Energy Supply|{segments}")]
+        assert cost == pytest.approx(investment / additions * 1e3, rel=1e-3), (region, variable)
+        checked += 1
+    assert checked > 20
+
+    efficiency = rows[rows.index.get_level_values("Variable").str.startswith("Efficiency|Electricity|")].dropna()
+    assert len(efficiency) > 0
+    assert ((efficiency > 0) & (efficiency <= 100)).all()
+
+
+def test_input_data_of_another_run_are_withheld(results: MainResults) -> None:
+    """GDATA that lacks units Balmorel built gives none of Capital Cost, Efficiency, Lifetime and
+    Investment, and a Conversion Note names the units."""
+    data, notes = results.to_iamc("Balmorel", input_data={"Example3": "examples/files/all_endofmodel.gdx"})
+    assert not data["Variable"].str.startswith(plant_families).any()
+    withheld = notes.loc[notes["Note"].str.contains("are not reported for Balmorel scenario Example3"), "Note"]
+    assert len(withheld) == 1
+    assert "its GDATA lacks units Balmorel built: BG-OFF1_WT_WIND_OFF_L-RG2_Y-2020" in withheld.iloc[0]

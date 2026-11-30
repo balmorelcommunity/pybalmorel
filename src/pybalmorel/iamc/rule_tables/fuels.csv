@@ -17,36 +17,40 @@
 #   (nuclear, wind, water, waste heat). A Mapping Rule's own carrier overrides the fuel's.
 #   MUNIWASTE counts as Waste, though the common definitions also count waste with biomass.
 #
+# efficiency (optional): 'no' for fuels whose units have no efficiency to report under
+#   Efficiency|<commodity>|..., as they turn no fuel into energy: wind, solar, hydro and waste
+#   heat. Their capital cost, lifetime and investment are reported all the same.
+#
 # Override rows with to_iamc(..., rules={'fuels': <table with these columns>}). A row passed for a
 # fuel replaces the shipped row, its primary included.
-fuel,category,primary,carrier
-BIOGAS,Biomass,,Gases|Biomass
-BIOMETHANE,Biomass,no,Gases|Biomass
-BIOOIL,Biomass,,Liquids|Biomass
-COAL,Coal,,Solids|Coal
-DUMMY,Other,,Other
-ELECTRIC,Electricity,no,
-FUELOIL,Oil,,Liquids|Oil
-HEAT,Heat,no,
-HEAVYFUELOIL,Oil,,Liquids|Oil
-HYDROGEN,Hydrogen,no,
-IMPORT_H2,Hydrogen,no,
-LIGHTOIL,Oil,,Liquids|Oil
-LIGNITE,Coal,,Solids|Coal
-LNG,Gas,,Gases|Gas
-MUNIWASTE,Biomass,,Waste
-NATGAS,Gas,,Gases|Gas
-NUCLEAR,Nuclear,output,
-OTHERGAS,Gas,,Gases|Gas
-PEAT,Coal,,Solids|Coal
-RETORTGAS,Gas,,Gases|Gas
-SHALE,Coal,,Solids|Coal
-STRAW,Biomass,,Solids|Biomass
-SUN,Solar,output,Solar
-WASTEHEAT,Other,no,
-WATER,Hydro,output,
-WIND,Wind,output,
-WOOD,Biomass,,Solids|Biomass
-WOODCHIPS,Biomass,,Solids|Biomass
-WOODPELLETS,Biomass,,Solids|Biomass
-WOODWASTE,Biomass,,Solids|Biomass
+fuel,category,primary,carrier,efficiency
+BIOGAS,Biomass,,Gases|Biomass,
+BIOMETHANE,Biomass,no,Gases|Biomass,
+BIOOIL,Biomass,,Liquids|Biomass,
+COAL,Coal,,Solids|Coal,
+DUMMY,Other,,Other,
+ELECTRIC,Electricity,no,,
+FUELOIL,Oil,,Liquids|Oil,
+HEAT,Heat,no,,
+HEAVYFUELOIL,Oil,,Liquids|Oil,
+HYDROGEN,Hydrogen,no,,
+IMPORT_H2,Hydrogen,no,,
+LIGHTOIL,Oil,,Liquids|Oil,
+LIGNITE,Coal,,Solids|Coal,
+LNG,Gas,,Gases|Gas,
+MUNIWASTE,Biomass,,Waste,
+NATGAS,Gas,,Gases|Gas,
+NUCLEAR,Nuclear,output,,
+OTHERGAS,Gas,,Gases|Gas,
+PEAT,Coal,,Solids|Coal,
+RETORTGAS,Gas,,Gases|Gas,
+SHALE,Coal,,Solids|Coal,
+STRAW,Biomass,,Solids|Biomass,
+SUN,Solar,output,Solar,no
+WASTEHEAT,Other,no,,no
+WATER,Hydro,output,,no
+WIND,Wind,output,,no
+WOOD,Biomass,,Solids|Biomass,
+WOODCHIPS,Biomass,,Solids|Biomass,
+WOODPELLETS,Biomass,,Solids|Biomass,
+WOODWASTE,Biomass,,Solids|Biomass,

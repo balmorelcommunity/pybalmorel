@@ -20,9 +20,11 @@ from typing import TYPE_CHECKING
 import numpy as np
 import pandas as pd
 
-from .reader import exogenous_apart, exogenous_category, invested_category, read_input_data, read_mainresults
+from .reader import (exogenous_apart, exogenous_category, invested_category, read_input_data, read_mainresults,
+                     read_technology_data, technology_unit)
 from .rules import (addon_origin, base_origin, carrier_placeholder, default_area_kind, fill_carrier,
-                    fill_demand_carrier, fill_source, final_quantity, import_unit, load_definitions, load_rules,
+                    fill_demand_carrier, fill_source, final_quantity, has_children, import_unit, load_definitions,
+                    load_rules,
                     load_template, match_area_kinds, match_demand_categories, match_mapping_rules,
                     match_optiflow_rules, not_reported,
                     on_site_final, optiflow_targets, optiflow_unit, passed_origin, per_year, pool_roles, ratio_unit,
@@ -44,6 +46,8 @@ unit_factors = {
     ("Mt CO2", "Mt CO2/yr"): 1.0,
     ("money/MWh", "money/GJ"): 1 / 3.6,
     ("Mmoney/kt CO2", "money/t CO2"): 1e3,
+    ("Mmoney/MW", "money/kW"): 1e3,
+    ("Mmoney/yr", "billion money/yr"): 1e-3,
 }
 # Balmorel's money in units; the currency argument says what it is worth in IAMC currencies
 money = "money"
@@ -86,8 +90,12 @@ per_unit_quantities = carbon_quantities + ("primary", final_quantity)
 shared_separator = "+"
 # Fuel Category of the fuels whose captured CO2 is removed from the atmosphere when stored
 biogenic_category = "Biomass"
+# New-Plant Parameters from the Input Data (docs/adr/0021), means over the units Balmorel built
+plant_means = ("capital_cost", "efficiency", "lifetime")
+# Investment from the Input Data: in units, in storage units, and in transmission lines
+plant_amounts = ("investment", "storage_investment", "transmission_investment")
 # Quantities that are means rather than amounts, so Conversion Notes don't sum them
-mean_quantities = ("price",)
+mean_quantities = ("price",) + plant_means
 # Quantity of the rows the OptiFlow Mapping reports
 optiflow_quantity = "optiflow"
 # Quantity of capacity additions, derived from capacity (derive_additions)
@@ -95,7 +103,9 @@ additions_quantity = "additions"
 # How Conversion Notes name quantities that aren't plain words
 quantity_labels = {"captured": "captured CO2", "removal": "stored CO2 from biomass", "stored": "stored CO2",
                    "input": "fuel input", "primary": "primary energy", "imports": "net imports", "tax": "CO2 tax",
-                   final_quantity: "on-site fuel use", additions_quantity: "capacity additions"}
+                   final_quantity: "on-site fuel use", additions_quantity: "capacity additions",
+                   "capital_cost": "capital cost", "storage_investment": "investment in storage",
+                   "transmission_investment": "investment in transmission"}
 # The commodity whose exchange between areas is Heat Exchange; exchange of the others is trade
 heat_commodity = "HEAT"
 # Demand category of the heat district heating sends net to an individual or industry area
@@ -109,6 +119,33 @@ balance_tolerance = 1e-2
 # Relative difference between the demand of a place's Demand Users in the Input Data and the
 # results' exogenous demand there above which the place isn't split by Demand User
 user_tolerance = 1e-3
+# Relative difference between a unit's output over its fuel input in the results and its
+# efficiency in the Input Data (GDFE times GEFFRATE) above which the Input Data aren't those
+# the results were made with
+efficiency_tolerance = 1e-3
+# MW per unit of capacity in the long table, which new plants are weighted by and investment
+# costs are per
+capacity_to_mw = {"GW": 1e3, "MW": 1.0}
+# The commodity a unit that makes several counts under in New-Plant Parameters and Investment:
+# the first of these it has invested capacity of, so combined heat and power plants count under
+# electricity, and electrolysers that also make heat under hydrogen
+counting_order = ["ELECTRICITY", "HYDROGEN", "HEAT"]
+# Technology type of back-pressure combined heat and power plants, whose electrical efficiency is
+# GDFE times Cb/(1 + Cb): Balmorel sets their GDCV to 1, so they use (power + heat)/GDFE of fuel.
+# Their GDCV in the Input Data depends on when the file was written, so it can't tell them apart.
+back_pressure_type = "CHP-BACK-PRESSURE"
+# Unit of investment per year, in Balmorel's money
+investment_unit = "Mmoney/yr"
+# Commodity of the transmission lines whose investment is reported (X_CAP_YCR, XINVCOST)
+line_commodity = "ELECTRICITY"
+# Share of a line's investment cost each direction carries, as Balmorel's objective charges it
+line_share = 0.5
+# What the totals of note_totals leave out
+totals_tail = (". What Balmorel doesn't model, such as the energy use and emissions of sectors it leaves out, or "
+               "what the OptiFlow add-on does that its Mapping doesn't report, is not in it, nor in the IAMC "
+               "Variables between it and those it sums, so they can be lower than a whole-economy model's.")
+investment_tail = (". Investment in what Balmorel doesn't model, such as fuel extraction, liquids, gases, solids or "
+                   "the distribution grid, is not in it, so it can be lower than a whole-economy model's.")
 
 
 #%% ------------------------------- ###
@@ -178,8 +215,16 @@ def to_iamc(results: "MainResults",
     shadow price is not in MainResults. Prices are converted from Balmorel's money (EUR_2016) to
     the IAMC unit's currency at the worth `currency` gives, else by pybalmorel's price-level
     tables (backcasting/pricelevel.py) for EUR or USD of a year they cover, with a Conversion
-    Note giving the worth; otherwise they are left out. Investment and capital costs are not
-    reported, as MainResults holds only the annuities of capital costs. Conversion Notes say
+    Note giving the worth; otherwise they are left out. With Input Data, the capital cost,
+    efficiency and lifetime of the units Balmorel built (e.g. Capital Cost|Electricity|Wind|Onshore)
+    are means weighted by the capacity they added since the previous model year (all invested
+    capacity in the first), and Investment|Energy Supply is their capacity additions times their
+    cost, with electricity storage and transmission lines (docs/adr/0021). A unit counts under
+    the first of electricity, hydrogen and heat it has invested capacity of, so combined heat
+    and power plants count under electricity. Where the results' output over fuel input doesn't
+    match the Input Data's efficiencies within 0.1%, they aren't the Input Data the results were
+    made with, and a Conversion Note says why none of these are reported. Without Input Data,
+    MainResults holds only the annuities of capital costs, so none are reported. Conversion Notes say
     what was put under Other, what was left out, how backup units, import units and Heat
     Exchange were treated, and where a commodity's supply and demand don't add up; the first of
     them are printed. Values that can't be known without missing rules are left empty.
@@ -215,9 +260,10 @@ def to_iamc(results: "MainResults",
             price-level tables, which give EUR and USD of the years they cover. Prices in other
             currencies are left out. Defaults to None.
         input_data (str | Path | dict[str, str | Path | None] | None, optional): The Input Data
-            GDX holding DE and DH of every Balmorel scenario, or one per scenario (None, or a
-            scenario not listed, for none), to split exogenous demand by Demand User
-            (read_input_data). Defaults to None.
+            GDX holding DE, DH and GDATA of every Balmorel scenario, or one per scenario (None, or
+            a scenario not listed, for none), to split exogenous demand by Demand User
+            (read_input_data) and report New-Plant Parameters and Investment
+            (read_technology_data). Defaults to None.
 
     Returns:
         tuple[pd.DataFrame, pd.DataFrame]: The IAMC data, and the Conversion Notes (columns
@@ -225,8 +271,9 @@ def to_iamc(results: "MainResults",
     """
     long = read_mainresults(results, optiflow)
     users = read_input_data(results, input_data) if input_data is not None else None
+    technology = read_technology_data(results, input_data) if input_data is not None else None
     return convert(long, model, scenarios, template, definitions, rules, backup_units, backup_pattern, currency,
-                   users)
+                   users, technology)
 
 
 def convert(long: pd.DataFrame,
@@ -238,13 +285,16 @@ def convert(long: pd.DataFrame,
             backup_units: str = "supply",
             backup_pattern: str = "GNR_BACKUP",
             currency: dict[str, float] | None = None,
-            input_data: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+            input_data: pd.DataFrame | None = None,
+            technology_data: dict[str, pd.DataFrame] | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Convert the Reader's long table to IAMC data. See to_iamc for the arguments.
 
     Args:
         long (pd.DataFrame): The long table from read_mainresults.
         input_data (pd.DataFrame | None, optional): The Demand Users' demand from
             read_input_data. Defaults to None.
+        technology_data (dict[str, pd.DataFrame] | None, optional): The tables of
+            read_technology_data, for New-Plant Parameters and Investment. Defaults to None.
 
     Returns:
         tuple[pd.DataFrame, pd.DataFrame]: The IAMC data and the Conversion Notes.
@@ -269,6 +319,7 @@ def convert(long: pd.DataFrame,
     priced = long["quantity"].isin(["price", "tax"])
     prices = long[priced]
     long, carried, linked = drop_optiflow_units(long[~priced].drop(columns="weight"), tables["mapping"], notes)
+    plants, withheld_years = derive_plants(long, technology_data, tables["mapping"], tables["fuels"], notes)
     note_stated_units(pd.concat((long, prices)), notes)
     prices = pd.concat((prices, long[long["quantity"] == "emissions"]), ignore_index=True)
     flows = long[long["quantity"] == "flow"]
@@ -303,16 +354,26 @@ def convert(long: pd.DataFrame,
     prices = report_prices(prices, tables, regions, variables, currency, notes)
     if not prices.empty:
         long = pd.concat((long, prices), ignore_index=True)
+    plants = report_plants(plants, withheld_years, tables, regions, variables, currency, notes)
 
     data = sum_to_variables(long, variables, tables["aggregates"])
+    if not plants.empty:
+        data = pd.concat((data, plants), ignore_index=True)
     data = derive_ratios(data, tables["ratios"], variables, notes)
     if template is not None:
         data = limit_to_template(data, template, notes)
     additions_stems = reporting.loc[reporting["quantity"] == additions_quantity, "stem"]
     added = {variable for variable in data["Variable"].unique()
              if any(variable == stem or variable.startswith(f"{stem}|") for stem in additions_stems)}
-    data = to_wide(data, model, modelled_years, set(prices["variable"]) | set(tables["ratios"]["variable"]), added,
-                   first_years)
+    # New-Plant Parameters are means, so years without new plants stay empty; investment is an
+    # amount, so like Capacity Additions, it is empty in the first model years
+    mean_stems = reporting.loc[reporting["quantity"].isin(plant_means), "stem"]
+    plant_variables = set(plants["Variable"])
+    means = {variable for variable in plant_variables
+             if any(variable == stem or variable.startswith(f"{stem}|") for stem in mean_stems)}
+    added |= plant_variables - means
+    data = to_wide(data, model, modelled_years, set(prices["variable"]) | set(tables["ratios"]["variable"]) | means,
+                   added, first_years)
 
     notes = pd.DataFrame(notes, columns=note_columns).drop_duplicates(ignore_index=True)
     print_notes(notes)
@@ -1809,8 +1870,10 @@ def attach_stems(long: pd.DataFrame, stems: pd.DataFrame, names: set[str],
 
     A stem row's note becomes a Conversion Note in every IAMC Scenario with values under its
     stem. A stem with the Source placeholder, e.g. 'Primary Energy|{source}|Electricity', is
-    filled in by attach_segments, which also gives its note. The carrier is filled into a stem
-    with the carrier placeholder (match_stems). A stem row's sector is left for attach_sectors,
+    filled in by attach_segments, which also gives its note. A stem that isn't an IAMC Variable
+    but has some below it, e.g. 'Capital Cost|Electricity', is kept: its rows are reported under
+    those, as the segments give them. The carrier is filled into a stem with the carrier
+    placeholder (match_stems). A stem row's sector is left for attach_sectors,
     which also gives its note under the sector.
 
     Args:
@@ -1825,8 +1888,9 @@ def attach_stems(long: pd.DataFrame, stems: pd.DataFrame, names: set[str],
     """
     long = match_stems(long, stems, names, notes)
     templated = long["stem"].str.contains(source_placeholder, regex=False)
-    kept = long["stem"].isin(names) | templated
-    noted = long["stem"].isin(names) & (long["stem_note"] != "") & (long["value"].abs() >= noise)
+    reportable = long["stem"].isin(reportable_stems(long["stem"], names))
+    kept = reportable | templated
+    noted = reportable & (long["stem_note"] != "") & (long["value"].abs() >= noise)
     for (scenario, stem, text), _ in long[noted].groupby(["iamc_scenario", "stem", "stem_note"]):
         notes.append(note(scenario, "", stem, text))
     return long.assign(stem_note=long["stem_note"].where(templated | (long["stem_sector"] != ""), ""))[kept]
@@ -1899,7 +1963,7 @@ def match_stems(long: pd.DataFrame, stems: pd.DataFrame, names: set[str], notes:
         if by_region.empty:
             continue
         text = (f"Not reported, as the 'stems' rules have no row for it: {what}, "
-                f"{amounts(by_region.sum())} {value_unit} in {list_regions(by_region.index)}.")
+                f"{amounts(by_region.sum())} {name_money(value_unit)} in {list_regions(by_region.index)}.")
         if quantity == "primary":
             text += f" Fuels: {list_names(rows.loc[rows['value'].abs() >= noise, 'fuel'])}."
         notes.append(note(scenario, "", "", text))
@@ -1912,16 +1976,31 @@ def match_stems(long: pd.DataFrame, stems: pd.DataFrame, names: set[str], notes:
         for (what, value_unit), part in rows.groupby(["what", "value_unit"]):
             by_region = per_region(part)
             if not by_region.empty:
-                parts.append(f"{what} ({amounts(by_region.sum())} {value_unit})")
+                parts.append(f"{what} ({amounts(by_region.sum())} {name_money(value_unit)})")
                 places |= set(by_region.index)
         if parts:
             notes.append(note(scenario, "", "", f"{reason} Not reported: {'; '.join(parts)}; in {list_regions(places)}."))
 
     templated = long["stem"].str.contains(source_placeholder, regex=False)
-    lacking = ~long["stem"].isin(["", not_reported]) & ~long["stem"].isin(names) & ~templated
+    lacking = (~long["stem"].isin(["", not_reported]) & ~long["stem"].isin(reportable_stems(long["stem"], names))
+               & ~templated)
     for (scenario, stem), _ in long[lacking].groupby(["iamc_scenario", "stem"]):
         notes.append(note(scenario, "", stem, "This stem is not in the Definitions Snapshot; not reported."))
     return long
+
+
+def reportable_stems(stems: pd.Series, names: set[str]) -> set[str]:
+    """Find the stems rows can be reported under: IAMC Variables, and stems with some below them.
+
+    Args:
+        stems (pd.Series): Stems of the long table.
+        names (set[str]): IAMC Variables in the Definitions Snapshot.
+
+    Returns:
+        set[str]: The stems in `names`, or with an IAMC Variable below them, e.g.
+            'Capital Cost|Electricity', which the snapshot has only per technology.
+    """
+    return {stem for stem in set(stems) - {"", not_reported} if stem in names or has_children(stem, names)}
 
 
 def share_stems(long: pd.DataFrame, stems: pd.DataFrame, names: set[str], notes: list[dict]) -> pd.DataFrame:
@@ -2359,8 +2438,9 @@ def attach_segments(long: pd.DataFrame, tables: dict[str, pd.DataFrame], names: 
 
     'path' holds the segments the Mapping Rules give, and 'variable' the longest of its
     prefixes in the snapshot, or '<stem>|Other' when even its first segment is missing. Rows
-    without a unit skip the Mapping Rules: demand, trade and net imports are reported under the
-    stem itself, and heat Heat Exchange could trace to no unit under Other. On-site fuel use,
+    without a unit skip the Mapping Rules: demand, trade, net imports and investment in storage
+    and transmission are reported under the stem itself, and heat Heat Exchange could trace to
+    no unit under Other. On-site fuel use,
     and demand in a category with a carrier, take the rest of their carrier as their path
     instead, e.g. 'Gas' under 'Final Energy|Gases'.
 
@@ -2402,7 +2482,8 @@ def attach_segments(long: pd.DataFrame, tables: dict[str, pd.DataFrame], names: 
     unmatched = ~no_unit & (long["template"] == "")
     long.loc[unmatched, "reason"] = "no Mapping Rule matches"
     long.loc[unmatched, "template"] = "Other"
-    under_stem = no_unit & long["quantity"].isin(["demand", "trade", "imports"])
+    under_stem = no_unit & long["quantity"].isin(["demand", "trade", "imports", "storage_investment",
+                                                  "transmission_investment"])
     long.loc[under_stem, "template"] = long.loc[under_stem, "carrier"]
     long.loc[no_unit & ~under_stem, "template"] = "Other"
     long.loc[no_unit & ~under_stem, "reason"] = "Heat Exchange traced it to no unit"
@@ -2687,40 +2768,65 @@ def report_prices(prices: pd.DataFrame, tables: dict[str, pd.DataFrame], regions
             f"{list_names(rows['year'].astype(str))}. Check those results."
         )))
 
-    # Into the IAMC unit's currency, as `currency` values Balmorel's money, else by the price-level tables
-    currency = {balmorel_currency: 1.0} | (currency or {})
+    # Into the IAMC unit's currency
     means["unit"] = means["stem"].map(variables.set_index("variable")["unit"])
+    means = convert_currency(means, "Prices", currency, notes)
+    return means.assign(path="", variable=means["stem"]).reindex(columns=columns)
+
+
+def convert_currency(rows: pd.DataFrame, what: str, currency: dict[str, float] | None,
+                     notes: list[dict]) -> pd.DataFrame:
+    """Convert rows from Balmorel's money to the currency of their IAMC unit.
+
+    At the worth `currency` gives Balmorel's money (balmorel_currency) in that currency, else by
+    pybalmorel's price-level tables (table_worth). Conversion Notes give the worth the tables
+    gave, and name the rows no worth was found for, which are left out.
+
+    Args:
+        rows (pd.DataFrame): Rows with 'iamc_scenario', 'stem', 'value_unit' (in money), 'unit'
+            (the IAMC unit) and 'value'.
+        what (str): What the notes call the rows, e.g. 'Prices'.
+        currency (dict[str, float] | None): What one unit of Balmorel's money is worth, per
+            currency, as in to_iamc; one balmorel_currency is always worth 1 of itself. It beats
+            the price-level tables.
+        notes (list[dict]): Conversion Notes, appended to.
+
+    Returns:
+        pd.DataFrame: The rows a worth was found for, with 'value' in and 'value_unit' set to
+            their IAMC unit.
+    """
+    currency = {balmorel_currency: 1.0} | (currency or {})
     factors, by_tables = {}, {}
-    for from_unit, to_unit in means[["value_unit", "unit"]].drop_duplicates().itertuples(index=False):
+    for from_unit, to_unit in rows[["value_unit", "unit"]].drop_duplicates().itertuples(index=False):
         found = money_factor(from_unit, to_unit, currency)
         worth = table_worth(to_unit) if found is None else None
         if worth is not None:
             found = money_factor(from_unit, to_unit, {worth[0]: worth[1]})
             by_tables[to_unit] = worth
         factors[(from_unit, to_unit)] = found
-    means["factor"] = [factors[pair] for pair in zip(means["value_unit"], means["unit"])]
-    means["by_tables"] = means["unit"].map(lambda unit: by_tables.get(unit, ("",))[0])
+    rows = rows.assign(factor=[factors[pair] for pair in zip(rows["value_unit"], rows["unit"])],
+                       by_tables=rows["unit"].map(lambda unit: by_tables.get(unit, ("",))[0]))
     worths = {name: (worth, how) for name, worth, how in by_tables.values()}
-    for (scenario, name), rows in means[means["by_tables"] != ""].groupby(["iamc_scenario", "by_tables"]):
+    for (scenario, name), found in rows[rows["by_tables"] != ""].groupby(["iamc_scenario", "by_tables"]):
         worth, how = worths[name]
         notes.append(note(scenario, "", "", (
             f"Converted from {balmorel_currency} (Balmorel's money) to {name} by pybalmorel's price-level tables "
-            f"(backcasting/pricelevel.py: {how}): one {balmorel_currency} is worth {worth:.4g} {name}. Prices: "
-            f"{list_names(rows['stem'])}. Pass currency={{'{name}': <worth>}} to use another worth."
+            f"(backcasting/pricelevel.py: {how}): one {balmorel_currency} is worth {worth:.4g} {name}. {what}: "
+            f"{list_names(found['stem'])}. Pass currency={{'{name}': <worth>}} to use another worth."
         )))
-    unconverted = means[means["factor"].isna()]
-    for scenario, rows in unconverted.groupby("iamc_scenario"):
-        wanted = list_names(rows["unit"].str.split("/").str[0])
+    unconverted = rows[rows["factor"].isna()]
+    for scenario, found in unconverted.groupby("iamc_scenario"):
+        wanted = list_names(found["unit"].str.split("/").str[0].str.split(" ").str[-1])
         notes.append(note(scenario, "", "", (
             f"Not reported, as neither currency nor pybalmorel's price-level tables give a worth in {wanted}: "
-            f"{list_names(rows['stem'])}. Pass currency={{'<currency>': <worth>}}, what one {balmorel_currency} "
+            f"{list_names(found['stem'])}. Pass currency={{'<currency>': <worth>}}, what one {balmorel_currency} "
             f"(Balmorel's money) is worth in it, or, for EUR or USD of a year the tables don't cover "
             f"(they cover {min(pricelevel.hicp_euro_area)} to {max(pricelevel.hicp_euro_area)}), extend them in "
             "pybalmorel/backcasting/pricelevel.py."
         )))
-    means = means[means["factor"].notna()]
-    return means.assign(path="", variable=means["stem"], value_unit=means["unit"],
-                        value=means["value"] * means["factor"]).reindex(columns=columns)
+    rows = rows[rows["factor"].notna()]
+    return rows.assign(value=rows["value"] * rows["factor"], value_unit=rows["unit"]).drop(
+        columns=["factor", "by_tables"])
 
 
 def derive_carbon_price(long: pd.DataFrame, notes: list[dict]) -> pd.DataFrame:
@@ -2811,6 +2917,18 @@ def money_factor(from_unit: str, to_unit: str, currency: dict[str, float] | None
     return None
 
 
+def name_money(unit: str) -> str:
+    """Name Balmorel's money in a unit for a Conversion Note, e.g. 'MEUR_2016/yr' for 'Mmoney/yr'.
+
+    Args:
+        unit (str): A unit of the long table.
+
+    Returns:
+        str: The unit with balmorel_currency for money.
+    """
+    return unit.replace(money, balmorel_currency)
+
+
 def table_worth(unit: str) -> tuple[str, float, str] | None:
     """What one unit of Balmorel's money is worth in an IAMC unit's currency, by pybalmorel's
     price-level tables (backcasting/pricelevel.py).
@@ -2838,11 +2956,388 @@ def table_worth(unit: str) -> tuple[str, float, str] | None:
 
 
 #%% ------------------------------- ###
-###          8. Summing Up          ###
+###  8. New Plants and Investment   ###
+### ------------------------------- ###
+
+def derive_plants(long: pd.DataFrame, technology: dict[str, pd.DataFrame] | None, mapping: pd.DataFrame,
+                  fuels: pd.DataFrame, notes: list[dict]) -> tuple[pd.DataFrame, pd.Series]:
+    """Derive the New-Plant Parameters and Investment of the units and lines Balmorel built.
+
+    Units are weighted by weigh_plants. A unit's capital cost is GINVCOST where the Input Data
+    give one for its area, else GDATA's GDINVCOST0; for units counted under hydrogen, whose
+    GDATA capacity is their input, it is divided by GDFE to be per capacity of hydrogen. A cost
+    the Input Data lack, or give as 0, counts as 0, and a Conversion Note names those units. Its
+    efficiency is GDFE times GEFFRATE where they give one for the area, in %. That of
+    back-pressure combined heat and power plants (back_pressure_type, GDCB above 0), counted
+    under electricity, is their electrical efficiency, so it is also times Cb/(1 + Cb). Units of
+    fuels with 'no' in the 'efficiency' column of the 'fuels' rules have none. Its lifetime is
+    GDLIFETIME. A missing efficiency or lifetime is left out, with a Conversion Note. Investment is a unit's capacity additions times its
+    cost. Storage units (GDSTOHUNLD above 0) have only investment, without a unit: their
+    capacity additions times their hours of storage times their cost per energy. Investment in
+    lines comes from derive_transmission. Import units and OptiFlow's units are left out.
+
+    Balmorel scenarios whose Input Data check_efficiency finds aren't those of their results are
+    withheld: none of their rows are returned.
+
+    Args:
+        long (pd.DataFrame): The long table with IAMC Scenarios and capacity additions, without
+            OptiFlow's units (drop_optiflow_units).
+        technology (dict[str, pd.DataFrame] | None): The tables of read_technology_data; None
+            for none.
+        mapping (pd.DataFrame): The 'mapping' rule table.
+        fuels (pd.DataFrame): The 'fuels' rule table.
+        notes (list[dict]): Conversion Notes, appended to.
+
+    Returns:
+        tuple[pd.DataFrame, pd.Series]: Rows of the quantities in plant_means, with a 'weight'
+            (MW per year, or MW in a Balmorel scenario's first model year), and of those in
+            plant_amounts, in investment_unit, for the Balmorel scenarios with Input Data that
+            aren't withheld; and the model years of the withheld ones, as lists per IAMC
+            Scenario.
+    """
+    columns = ["scenario", "iamc_scenario", "year", "country", "area", "unit_name", "tech_type", "fuel", "commodity",
+               "quantity", "value_unit", "value", "weight"]
+    nothing = pd.DataFrame(columns=columns + optional_columns), pd.Series(dtype=object)
+    if technology is None or technology["files"].empty:
+        return nothing
+    long = long[long["scenario"].isin(technology["files"]["scenario"])]
+    units = long.loc[long["unit_name"] != "", unit_columns].drop_duplicates().reset_index(drop=True)
+    outside = units[match_mapping_rules(units, mapping).isin([import_unit, optiflow_unit])]
+    if not outside.empty:
+        long = long[~pd.MultiIndex.from_frame(long[unit_columns]).isin(pd.MultiIndex.from_frame(outside))]
+    if long.empty:
+        return nothing
+
+    built = weigh_plants(long)
+    withheld = check_efficiency(long, technology, built, notes)
+    by_scenario = long[["scenario", "iamc_scenario"]].drop_duplicates()
+    years = long.groupby("scenario")["year"].unique()
+    withheld_years = (by_scenario[by_scenario["scenario"].isin(withheld)]
+                      .assign(year=lambda rows: rows["scenario"].map(years)).explode("year")
+                      .groupby("iamc_scenario")["year"].agg(lambda found: sorted(set(found))))
+    long = long[~long["scenario"].isin(withheld)]
+    built = built[~built["scenario"].isin(withheld)]
+
+    # The Input Data of each unit, and of its area where they give some; 0 there means none
+    built = built.merge(technology["units"], on=["scenario", "unit_name"])
+    built = built.merge(technology["areas"].rename(columns={"investment_cost": "area_cost"}),
+                        on=["scenario", "area", "unit_name"], how="left")
+    area_cost, rate = built.pop("area_cost"), built.pop("efficiency_rate")
+    cost = area_cost.where(area_cost.notna() & (area_cost != 0), built["investment_cost"])
+    rate = rate.where(rate.notna() & (rate != 0), 1.0)
+    gdfe = built["efficiency"].where(built["efficiency"] > 0)
+    storage = built["storage_hours"].fillna(0.0) > 0
+    hydrogen = built["commodity"] == "HYDROGEN"
+    per_output = cost.where(~hydrogen | storage, cost / gdfe).where(lambda costs: costs != 0)
+
+    costless = built[per_output.isna()]
+    for scenario, rows in costless.groupby("iamc_scenario"):
+        notes.append(note(scenario, "", "", (
+            f"Counted as costing nothing, as the Input Data give no investment cost (GINVCOST for the area, else "
+            "GDATA's GDINVCOST0, and for hydrogen units GDFE, to give it per capacity of hydrogen) for units "
+            f"Balmorel built: {list_names(rows['unit_name'])}. They weigh in the means of Capital Cost as costing 0, "
+            "and add nothing to Investment|Energy Supply.")))
+    per_output = per_output.fillna(0.0)
+
+    # Electrical efficiency of back-pressure combined heat and power plants
+    ratio = built["power_heat_ratio"].fillna(0.0)
+    back_pressure = (built["tech_type"] == back_pressure_type) & (built["commodity"] == "ELECTRICITY") & (ratio > 0)
+    efficiency = gdfe * rate * (ratio / (1 + ratio)).where(back_pressure, 1.0) * 100
+    without = built["fuel"].map(fuels.set_index("fuel")["efficiency"]).fillna("") == "no"
+    lifetime = built["lifetime"].where(built["lifetime"] > 0)
+    for quantity, values, symbol, scope in (("efficiency", efficiency, "GDFE", ~storage & ~without),
+                                            ("lifetime", lifetime, "GDLIFETIME", ~storage)):
+        lacking = built[scope & values.isna()]
+        for scenario, rows in lacking.groupby("iamc_scenario"):
+            notes.append(note(scenario, "", "", (
+                f"Left out of the means of {quantity.capitalize()}, as GDATA in the Input Data gives no {symbol} for "
+                f"units Balmorel built: {list_names(rows['unit_name'])}.")))
+
+    plants = built[~storage]
+    added = built["added"] & ~storage
+    stored = built[built["added"] & storage]
+    tables = [
+        plants.assign(quantity="capital_cost", value_unit=technology_unit, value=per_output[~storage]),
+        plants[efficiency[~storage].notna() & ~without[~storage]].assign(quantity="efficiency", value_unit="%",
+                                                                         value=efficiency),
+        plants[lifetime[~storage].notna()].assign(quantity="lifetime", value_unit="years", value=lifetime),
+        built[added].assign(quantity="investment", value_unit=investment_unit,
+                            value=built["weight"] * per_output, weight=np.nan),
+        stored.assign(quantity="storage_investment", value_unit=investment_unit,
+                      value=stored["weight"] * stored["storage_hours"] * per_output[built["added"] & storage],
+                      weight=np.nan, area="", unit_name="", tech_type="", fuel=""),
+        derive_transmission(technology["lines"], long, notes),
+    ]
+    plants = pd.concat([table.reindex(columns=columns) for table in tables], ignore_index=True)
+    plants[["area", "unit_name", "tech_type", "fuel"]] = plants[["area", "unit_name", "tech_type", "fuel"]].fillna("")
+    for column in optional_columns:
+        plants[column] = ""
+    plants["year"] = plants["year"].astype(int)
+    return plants, withheld_years
+
+
+def weigh_plants(long: pd.DataFrame) -> pd.DataFrame:
+    """Weigh the units Balmorel built in each model year, under the commodity each counts under.
+
+    A unit that makes several commodities counts under the first of counting_order it has
+    invested capacity (invested_category) of, in any year and area. It weighs the capacity of
+    that commodity it added since the previous model year (capacity additions), in MW per year,
+    or, in its Balmorel scenario's first model year, all of it Balmorel invested in by then, in
+    MW. Weights below noise, or below relative_noise of the scenario's weights of the commodity
+    that year, are solver residue and left out.
+
+    Args:
+        long (pd.DataFrame): The long table with IAMC Scenarios and capacity additions.
+
+    Returns:
+        pd.DataFrame: One row per Balmorel scenario, year, area and unit built, with its
+            'commodity', 'weight' and 'added' (True where it weighs its capacity additions).
+    """
+    keys = ["scenario", "iamc_scenario", "year", "country", "area", "unit_name", "tech_type", "fuel", "commodity"]
+    invested = long[(long["quantity"] == "capacity") & (long["demand_category"] == invested_category)]
+    by_commodity = invested.groupby(["scenario", "unit_name", "commodity"], as_index=False)["value"].sum()
+    by_commodity = by_commodity[(by_commodity["value"] > noise) & by_commodity["commodity"].isin(counting_order)]
+    counting = (by_commodity.assign(rank=by_commodity["commodity"].map(counting_order.index)).sort_values("rank")
+                .drop_duplicates(["scenario", "unit_name"])[["scenario", "unit_name", "commodity"]])
+    first = invested["year"] == invested["scenario"].map(long.groupby("scenario")["year"].min())
+    stock = pd.concat((invested[first], long[long["quantity"] == additions_quantity]), ignore_index=True)
+    stock = stock.merge(counting, on=["scenario", "unit_name", "commodity"])
+    if stock.empty:
+        return pd.DataFrame(columns=keys + ["added", "weight"])
+    stock_unit = stock["value_unit"].astype(str).str.removesuffix(per_year)
+    unknown = set(stock_unit) - set(capacity_to_mw)
+    if unknown:
+        raise Exception(f"No factor from capacity in {sorted(unknown)} to MW; add it to capacity_to_mw in {__name__}.")
+    stock = stock.assign(weight=stock["value"] * stock_unit.map(capacity_to_mw),
+                         added=stock["quantity"] == additions_quantity)
+    weights = stock.groupby(keys + ["added"], as_index=False)["weight"].sum()
+    totals = weights.groupby(["scenario", "year", "commodity"])["weight"].transform("sum")
+    return weights[(weights["weight"] > noise) & (weights["weight"] >= relative_noise * totals)]
+
+
+def check_efficiency(long: pd.DataFrame, technology: dict[str, pd.DataFrame], built: pd.DataFrame,
+                     notes: list[dict]) -> set[str]:
+    """Check that the Input Data are those the results were made with, by the units' efficiencies.
+
+    A unit's output over its fuel input in a year and area must match its efficiency in the
+    Input Data, GDFE times GEFFRATE where it gives one for the area, within
+    efficiency_tolerance. Only units that make one commodity there and store nothing are
+    checked, where GDATA gives them a GDFE, their output and fuel input are in one unit, and
+    each is at least relative_noise of the scenario's that year, as solver residue gives no
+    ratio. Wind, solar and hydro count what they make as their fuel input, so they check a GDFE
+    of 1. Capital costs and lifetimes leave no trace in MainResults, so they can't be checked.
+
+    A Balmorel scenario is withheld if a unit fails the check, or GDATA lacks a unit Balmorel
+    built, and a Conversion Note says why. Each of the others gets one naming its Input Data
+    and what was checked.
+
+    Args:
+        long (pd.DataFrame): The long table of the Balmorel scenarios with Input Data.
+        technology (dict[str, pd.DataFrame]): The tables of read_technology_data.
+        built (pd.DataFrame): The units Balmorel built, from weigh_plants.
+        notes (list[dict]): Conversion Notes, appended to.
+
+    Returns:
+        set[str]: The Balmorel scenarios withheld.
+    """
+    keys = ["scenario", "year", "area", "unit_name"]
+    output = long[(long["quantity"] == "output") & (long["unit_name"] != "")]
+    fuel_input = long[(long["quantity"] == "input") & (long["unit_name"] != "")]
+    made = output.groupby(keys + ["commodity", "value_unit"], as_index=False)["value"].sum()
+    made = made[made["value"] > noise]
+    made = made[made.groupby(keys)["commodity"].transform("size") == 1]
+    used = fuel_input.groupby(keys + ["value_unit"], as_index=False)["value"].sum()
+    pairs = made.merge(used, on=keys + ["value_unit"], suffixes=("", "_used"))
+    totals = pd.MultiIndex.from_frame(pairs[["scenario", "year"]])
+    pairs = pairs[(pairs["value_used"] > noise)
+                  & (pairs["value"] >= relative_noise * output.groupby(["scenario", "year"])["value"].sum()
+                     .reindex(totals).to_numpy())
+                  & (pairs["value_used"] >= relative_noise * fuel_input.groupby(["scenario", "year"])["value"].sum()
+                     .reindex(totals).to_numpy())]
+    pairs = pairs.merge(technology["units"][["scenario", "unit_name", "efficiency", "storage_hours"]],
+                        on=["scenario", "unit_name"])
+    pairs = pairs.merge(technology["areas"][["scenario", "area", "unit_name", "efficiency_rate"]],
+                        on=["scenario", "area", "unit_name"], how="left")
+    rate = pairs["efficiency_rate"].where(pairs["efficiency_rate"].notna() & (pairs["efficiency_rate"] != 0), 1.0)
+    pairs = pairs.assign(ratio=pairs["value"] / pairs["value_used"] / (pairs["efficiency"] * rate))
+    pairs = pairs[(pairs["storage_hours"].fillna(0.0) <= 0) & (pairs["efficiency"] > 0)]
+    pairs = pairs.assign(off=(pairs["ratio"] - 1).abs() > efficiency_tolerance)
+
+    known = pd.MultiIndex.from_frame(technology["units"][["scenario", "unit_name"]])
+    built = built[["scenario", "unit_name"]].drop_duplicates()
+    missing = built[~pd.MultiIndex.from_frame(built).isin(known)]
+    files = technology["files"].set_index("scenario")["file"]
+    withheld = set()
+    for scenario, iamc_scenario in long[["scenario", "iamc_scenario"]].drop_duplicates().itertuples(index=False):
+        checked = pairs[pairs["scenario"] == scenario]
+        off = checked[checked["off"]]
+        lacking = missing.loc[missing["scenario"] == scenario, "unit_name"]
+        if off.empty and lacking.empty:
+            if checked.empty:
+                found = ("No unit's efficiency could be checked against the results, as none makes one commodity "
+                         "from fuel it uses without storing it")
+            else:
+                found = (f"The efficiencies of the {checked['unit_name'].nunique()} units that could be checked, those "
+                         "that make one commodity and store nothing, match their output over fuel input in the "
+                         f"results within {efficiency_tolerance:.1%}")
+            notes.append(note(iamc_scenario, "", "", (
+                "Capital Cost, Efficiency, Lifetime and Investment|Energy Supply of Balmorel scenario "
+                f"{scenario} come from the Input Data in '{files[scenario]}'. {found}. Capital costs and lifetimes "
+                "leave no trace in the results, so they can't be checked: make sure the file holds the Input Data "
+                "the results were made with.")))
+            continue
+        withheld.add(scenario)
+        reasons = []
+        if not off.empty:
+            ratios = [f"{unit} in {area}, {year}: {ratio:.4g}" for unit, area, year, ratio in
+                      off[["unit_name", "area", "year", "ratio"]].itertuples(index=False)]
+            reasons.append(f"the output over fuel input of {off['unit_name'].nunique()} units differs from their "
+                           f"efficiency there (GDFE times GEFFRATE) by more than {efficiency_tolerance:.1%} "
+                           f"(results over Input Data: {list_names(ratios)})")
+        if not lacking.empty:
+            reasons.append(f"its GDATA lacks units Balmorel built: {list_names(lacking)}")
+        notes.append(note(iamc_scenario, "", "", (
+            "Capital Cost, Efficiency, Lifetime and Investment|Energy Supply are not reported for Balmorel scenario "
+            f"{scenario}, as the Input Data in '{files[scenario]}' aren't those its results were made with: "
+            f"{'; and '.join(reasons)}. Pass the Input Data of this run as input_data.")))
+    return withheld
+
+
+def derive_transmission(lines: pd.DataFrame, long: pd.DataFrame, notes: list[dict]) -> pd.DataFrame:
+    """Derive investment in transmission lines from the rise in their invested capacity.
+
+    Per direction of a line, the rise in its invested capacity (invested_category of X_CAP_YCR)
+    since the previous model year of its Balmorel scenario, per year between them, times
+    line_share of XINVCOST in the later year, as Balmorel's objective charges each direction
+    half a line's cost; it counts to the country of the sending region, so a line between two
+    countries counts half to each. A fall adds nothing, and a Balmorel scenario's first model
+    year has no year before it. A rise in a line without XINVCOST counts as costing nothing,
+    and a Conversion Note names those lines.
+
+    Args:
+        lines (pd.DataFrame): The 'lines' table of read_technology_data.
+        long (pd.DataFrame): The long table of the Balmorel scenarios to report, for their
+            model years and IAMC Scenarios.
+        notes (list[dict]): Conversion Notes, appended to.
+
+    Returns:
+        pd.DataFrame: Rows of quantity 'transmission_investment' of line_commodity, in
+            investment_unit, per sending country, without area or unit.
+    """
+    columns = ["scenario", "iamc_scenario", "year", "country", "commodity", "quantity", "value_unit", "value"]
+    invested = lines[(lines["demand_category"] == invested_category) & lines["scenario"].isin(long["scenario"])]
+    if invested.empty:
+        return pd.DataFrame(columns=columns)
+    unknown = set(invested["value_unit"]) - set(capacity_to_mw)
+    if unknown:
+        raise Exception(f"No factor from line capacity in {sorted(unknown)} to MW; add it to capacity_to_mw in "
+                        f"{__name__}.")
+    years = long.groupby("scenario")["year"].unique()
+    keys = ["balmorel_region", "to_balmorel_region", "country", "value_unit"]
+    tables = []
+    for scenario, rows in invested.groupby("scenario"):
+        model_years = sorted(years[scenario])
+        if len(model_years) < 2:
+            continue
+        grouped = rows.groupby(keys + ["year"])
+        capacity = grouped["value"].sum().unstack("year", fill_value=0.0).reindex(columns=model_years, fill_value=0.0)
+        cost = grouped["cost"].first().unstack("year").reindex(index=capacity.index, columns=model_years)
+        rises = capacity.diff(axis=1).iloc[:, 1:].clip(lower=0.0) / np.diff(model_years)
+        rises = rises.mul(capacity.index.get_level_values("value_unit").map(capacity_to_mw).to_numpy(), axis=0)
+        rises = rises.reset_index().melt(id_vars=keys, var_name="year", value_name="rise")
+        costs = cost.iloc[:, 1:].reset_index().melt(id_vars=keys, var_name="year", value_name="cost")
+        found = rises.merge(costs, on=keys + ["year"])
+        tables.append(found[found["rise"] > noise].assign(scenario=scenario))
+    if not tables:
+        return pd.DataFrame(columns=columns)
+    found = pd.concat(tables, ignore_index=True)
+    iamc_scenarios = long.drop_duplicates("scenario").set_index("scenario")["iamc_scenario"]
+    found["iamc_scenario"] = found["scenario"].map(iamc_scenarios)
+    for (scenario, iamc_scenario), rows in found[found["cost"].isna()].groupby(["scenario", "iamc_scenario"]):
+        notes.append(note(iamc_scenario, "", "", (
+            f"Counted as costing nothing, as the Input Data of Balmorel scenario {scenario} give no XINVCOST for "
+            "lines whose invested capacity rose: "
+            f"{list_names(rows['balmorel_region'] + '-' + rows['to_balmorel_region'])} (sending-receiving region).")))
+    return found.assign(year=found["year"].astype(int), commodity=line_commodity, quantity="transmission_investment",
+                        value_unit=investment_unit,
+                        value=found["rise"] * line_share * found["cost"].fillna(0.0))[columns]
+
+
+def report_plants(plants: pd.DataFrame, withheld_years: pd.Series, tables: dict[str, pd.DataFrame],
+                  regions: pd.DataFrame, variables: pd.DataFrame, currency: dict[str, float] | None,
+                  notes: list[dict]) -> pd.DataFrame:
+    """Report New-Plant Parameters and Investment per IAMC Region, in the IAMC units.
+
+    Rows go under their stems and the segments the Mapping Rules give, as output does; rows
+    without a unit, investment in storage and lines, under the stem itself. Investment is an
+    amount, summed to every IAMC Variable it counts towards, and to its stem's total,
+    Investment|Energy Supply. A parameter is the mean over the units under an IAMC Variable,
+    weighted by their 'weight', in it and in every parent and aggregate it counts towards.
+    Capital costs and investment are converted from Balmorel's money as prices are
+    (convert_currency). In a withheld Balmorel scenario's model years, every IAMC Variable
+    reported for its IAMC Scenario is left empty.
+
+    Args:
+        plants (pd.DataFrame): Rows from derive_plants.
+        withheld_years (pd.Series): Model years of withheld Balmorel scenarios per IAMC
+            Scenario, from derive_plants.
+        tables (dict[str, pd.DataFrame]): The rule tables.
+        regions (pd.DataFrame): The snapshot's regions (region, iso3).
+        variables (pd.DataFrame): The snapshot's variables (variable, unit).
+        currency (dict[str, float] | None): What one unit of Balmorel's money is worth, per
+            currency, as in to_iamc.
+        notes (list[dict]): Conversion Notes, appended to.
+
+    Returns:
+        pd.DataFrame: Columns Scenario, Region, Variable, Unit, Year, Value.
+    """
+    columns = ["Scenario", "Region", "Variable", "Unit", "Year", "Value"]
+    if plants.empty:
+        return pd.DataFrame(columns=columns)
+    names = set(variables["variable"])
+    plants = name_regions(plants, tables["countries"], regions, notes)
+    plants = attach_area_kinds(plants, tables["areas"])
+    plants = attach_stems(plants, tables["stems"], names, notes)
+    plants = attach_segments(plants, tables, names, notes)
+    unsectored = pd.DataFrame(columns=["iamc_scenario", "stem_total", "commodity", "value_unit", "region", "year",
+                                       "value"])
+    note_totals(plants, reported_stems(tables["stems"]), unsectored, names, notes, tail=investment_tail,
+                source="Balmorel's results and Input Data")
+    plants = copy_to_aggregates(plants, tables["aggregates"], names)
+    plants = plants.assign(unit=plants["variable"].map(variables.set_index("variable")["unit"]))
+    plants = plants[plants["unit"].notna()]
+    priced = plants["quantity"].isin(("capital_cost",) + plant_amounts)
+    plants = pd.concat((plants[~priced], convert_currency(plants[priced], "Capital costs and investment", currency,
+                                                          notes)), ignore_index=True)
+
+    tables_out = []
+    amounts_rows = plants[plants["quantity"].isin(plant_amounts)]
+    if not amounts_rows.empty:
+        tables_out.append(sum_to_variables(amounts_rows, variables, tables["aggregates"]))
+    means = plants[plants["quantity"].isin(plant_means)]
+    if not means.empty:
+        weighted = sum_to_variables(means.assign(value=means["value"] * means["weight"]), variables,
+                                    tables["aggregates"])
+        weights = sum_to_variables(means.assign(value=means["weight"]), variables, tables["aggregates"])
+        both = weighted.merge(weights, on=columns[:-1], suffixes=("", "_weight"))
+        both = both[both["Value_weight"] > noise]
+        tables_out.append(both.assign(Value=both["Value"] / both.pop("Value_weight")))
+    if not tables_out:
+        return pd.DataFrame(columns=columns)
+    data = pd.concat(tables_out, ignore_index=True)
+
+    reported = data[columns[:4]].drop_duplicates()
+    empty = [reported[reported["Scenario"] == scenario].assign(Year=year, Value=np.nan)
+             for scenario, years in withheld_years.items() for year in years]
+    return pd.concat([data] + empty, ignore_index=True)[columns]
+
+
+#%% ------------------------------- ###
+###          9. Summing Up          ###
 ### ------------------------------- ###
 
 def note_totals(long: pd.DataFrame, stems: pd.DataFrame, unsectored: pd.DataFrame, names: set[str],
-                notes: list[dict]) -> None:
+                notes: list[dict], tail: str = totals_tail, source: str = "Balmorel's results") -> None:
     """Say what a stem's total (stems.csv) or a sector's total counts, for every IAMC Scenario with values under it.
 
     A total only counts what the stems that name it count, as Balmorel models it, and what the
@@ -2858,18 +3353,19 @@ def note_totals(long: pd.DataFrame, stems: pd.DataFrame, unsectored: pd.DataFram
             attach_sectors.
         names (set[str]): IAMC Variables in the Definitions Snapshot; totals not in it get no note.
         notes (list[dict]): Conversion Notes, appended to.
+        tail (str, optional): What the totals leave out, ending each note. Defaults to
+            totals_tail.
+        source (str, optional): What gives the quantities the stems count. Defaults to
+            "Balmorel's results".
     """
     counted = long[(long["stem_total"].isin(names)) & (long["value"].abs() >= noise)]
     # OptiFlow's rows don't have the columns count_sector describes Balmorel's rows by
     counted = counted.assign(**{column: counted[column].fillna("") if column in counted.columns else ""
                                 for column in ["demand_category", "demand_user", "area_kind", "to_area_kind"]})
     stem_totals = set(stems["total"]) - {""}
-    tail = (". What Balmorel doesn't model, such as the energy use and emissions of sectors it leaves out, or what "
-            "the OptiFlow add-on does that its Mapping doesn't report, is not in it, nor in the IAMC Variables "
-            "between it and those it sums, so they can be lower than a whole-economy model's.")
     for (scenario, total), rows in counted.groupby(["iamc_scenario", "stem_total"]):
         if total in stem_totals:
-            text = f"Counts only {count_stems(stems[stems['total'] == total])}, as Balmorel's results give them"
+            text = f"Counts only {count_stems(stems[stems['total'] == total])}, as {source} give them"
         else:
             text = f"Counts only {count_sector(rows[rows['quantity'] != optiflow_quantity])}"
         if (rows["quantity"] == optiflow_quantity).any():
@@ -3234,7 +3730,7 @@ def to_wide(data: pd.DataFrame, model: str, modelled_years: pd.Series, unfilled:
 
 
 #%% ------------------------------- ###
-###        9. Conversion Notes      ###
+###       10. Conversion Notes      ###
 ### ------------------------------- ###
 
 def note(scenario: str, region: str, variable: str, text: str) -> dict:

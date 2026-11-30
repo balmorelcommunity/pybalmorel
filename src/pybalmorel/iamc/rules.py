@@ -26,8 +26,8 @@ definitions_dir = Path(__file__).parent / "definitions"
 # Columns of each rule table, the columns a table may leave out (read as empty), and the key
 # whose rows a caller's rows replace
 rule_tables = {
-    "fuels": {"columns": ["fuel", "category", "primary", "carrier"], "optional": ["primary", "carrier"],
-              "key": ["fuel"]},
+    "fuels": {"columns": ["fuel", "category", "primary", "carrier", "efficiency"],
+              "optional": ["primary", "carrier", "efficiency"], "key": ["fuel"]},
     "mapping": {"columns": ["tech_type", "fuel", "commodity", "unit_pattern", "segments", "primary", "carrier"],
                 "optional": ["primary", "carrier"], "key": None},
     "stems": {"columns": ["quantity", "commodity", "area_kind", "stem", "total", "sector", "note"],
@@ -76,6 +76,9 @@ final_choices = ("yes", "no", on_site_final)
 # its fuel input, by what it makes (direct equivalent), or not at all; empty is left to the
 # next rule, and to 'input' in the end
 primary_choices = ("input", "output", "no")
+# What the 'efficiency' column of the 'fuels' table may say: 'no' for fuels whose units have no
+# efficiency to report (Efficiency|…), such as wind and solar; empty for the others
+efficiency_choices = ("no",)
 # Placeholder in a stem for the Source: the first segment the Mapping Rules give, e.g. 'Gas'
 source_placeholder = "{source}"
 # Placeholder at the end of a stem of on-site fuel use for the first segment of the fuel's
@@ -196,6 +199,12 @@ def load_rules(overrides: dict[str, str | Path | pd.DataFrame] | None = None) ->
                 f"The '{name}' rules need one of {list(primary_choices)}, or nothing, under primary:\n"
                 f"{tables[name][unclear].to_string()}"
             )
+    unclear = ~tables["fuels"]["efficiency"].isin(efficiency_choices + ("",))
+    if unclear.any():
+        raise Exception(
+            f"The 'fuels' rules need one of {list(efficiency_choices)}, or nothing, under efficiency:\n"
+            f"{tables['fuels'][unclear].to_string()}"
+        )
     per_commodity = ((mapping["primary"] != "") | (mapping["carrier"] != "")) & (mapping["commodity"] != "")
     if per_commodity.any():
         raise Exception(
@@ -313,6 +322,22 @@ def load_rules(overrides: dict[str, str | Path | pd.DataFrame] | None = None) ->
             raise Exception(f"The 'areas' pattern '{pattern}' is no regular expression: {error}")
     check_optiflow_rules(tables["optiflow"])
     return tables
+
+
+def has_children(stem: str, names: set[str]) -> bool:
+    """Whether the Definitions Snapshot has IAMC Variables below a stem.
+
+    A stem the snapshot lacks can still report what the Mapping Rules put below it, e.g.
+    'Capital Cost|Electricity', which the common definitions have only per technology.
+
+    Args:
+        stem (str): The stem, e.g. 'Capital Cost|Electricity'.
+        names (set[str]): IAMC Variables in the Definitions Snapshot.
+
+    Returns:
+        bool: True if a variable starts with '<stem>|'.
+    """
+    return any(name.startswith(f"{stem}|") for name in names)
 
 
 def reported_stems(stems: pd.DataFrame) -> pd.DataFrame:
@@ -725,8 +750,9 @@ def check_rules(definitions: str | Path | None = None,
 
     templated = [stem for stem in stems if source_placeholder in stem]
     for stem in stems:
-        if stem not in names and stem not in templated and carrier_placeholder not in stem:
-            problems.append(("stems", stem, "stem is not an IAMC Variable"))
+        if (stem not in names and stem not in templated and carrier_placeholder not in stem
+                and not has_children(stem, names)):
+            problems.append(("stems", stem, "stem is not an IAMC Variable, nor a parent of one"))
     totals = tables["stems"].loc[tables["stems"]["total"] != "", ["stem", "total"]].drop_duplicates()
     for total in totals["total"].unique():
         if total not in names:

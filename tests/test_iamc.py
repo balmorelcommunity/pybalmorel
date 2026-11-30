@@ -2417,3 +2417,247 @@ def test_ratio_rules_are_checked(intensity_definitions: Path) -> None:
                                     "Emission Intensity|CO2|Energy|Supply|Moonlight"]
     assert "are not IAMC Variables" in listed["Emission Intensity|CO2|Energy|Supply|Moonlight"]
     assert "unit 'Mt CO2/EJ' is not that of" in listed["Emission Intensity|CO2|Energy|Supply|Electricity"]
+
+
+#%% ------------------------------- ###
+###   New Plants and Investment     ###
+### ------------------------------- ###
+
+plant_segments = ["", "|Gas", "|Gas|w/o CCS", "|Wind", "|Wind|Onshore", "|Wind|Offshore", "|Biomass",
+                  "|Biomass|w/o CCS"]
+plant_names = (
+    [f"{stem}|Electricity{segment}" for stem in ("Capital Cost", "Efficiency", "Lifetime")
+     for segment in plant_segments[1:]]
+    + [f"{stem}|{commodity}{segment}" for stem in ("Capital Cost", "Efficiency", "Lifetime")
+       for commodity, segment in (("Heat", ""), ("Heat", "|Gas"), ("Heat", "|Electricity"), ("Hydrogen", ""),
+                                  ("Hydrogen", "|Electricity"))]
+)
+investment_names = (
+    ["Investment|Energy Supply", "Investment|Energy Supply|Electricity|Storage",
+     "Investment|Energy Supply|Electricity|Transmission and Distribution", "Investment|Energy Supply|Heat",
+     "Investment|Energy Supply|Heat|Gas", "Investment|Energy Supply|Hydrogen",
+     "Investment|Energy Supply|Hydrogen|Electricity"]
+    + [f"Investment|Energy Supply|Electricity{segment}" for segment in plant_segments]
+)
+plant_units = {"Capital Cost": "USD_2010/kW", "Efficiency": "%", "Lifetime": "years",
+               "Investment": "billion USD_2010/yr"}
+
+
+@pytest.fixture
+def plant_definitions(additions_definitions: Path) -> Path:
+    """The small Definitions Snapshot with Capacity Additions and some New-Plant Parameters and
+    Investment, without Capital Cost|Electricity (Efficiency, Lifetime) roots, as the common
+    definitions have them."""
+    variables = pd.read_csv(additions_definitions / "variables.csv")
+    names = plant_names + investment_names
+    plants = pd.DataFrame({"variable": names, "unit": [plant_units[name.split("|")[0]] for name in names]})
+    pd.concat((variables, plants)).to_csv(additions_definitions / "variables.csv", index=False)
+    return additions_definitions
+
+
+@pytest.fixture
+def plant_long(capacity_long: pd.DataFrame) -> pd.DataFrame:
+    """capacity_long, with:
+
+    - A back-pressure wood chip plant invested in by 2030, of 1 GW electric and 2 GW heat.
+    - A heat pump in district heating, 0.5 GW invested in by 2030.
+    - A gas boiler in an individual area, 1 GW invested in by 2050.
+    - Electricity storage, 0.1 GW invested in by 2050.
+    - Output and fuel input of the gas plant and onshore wind, for the efficiency check.
+    """
+    rows = [
+        capacity_row(2030, "GNR_BP_WOOD", "CHP-BACK-PRESSURE", "WOODCHIPS", "ENDOGENOUS", 1),
+        capacity_row(2030, "GNR_BP_WOOD", "CHP-BACK-PRESSURE", "WOODCHIPS", "ENDOGENOUS", 2, "HEAT"),
+        capacity_row(2030, "GNR_HP_ELEC", "HEAT-PUMP", "ELECTRIC", "ENDOGENOUS", 0.5, "HEAT"),
+        capacity_row(2050, "GNR_BO_NGAS_IDVU", "BOILERS", "NATGAS", "ENDOGENOUS", 1, "HEAT")
+        | {"area": "DK_IDVU-SPACEHEAT"},
+        capacity_row(2050, "GNR_ESTO", "INTRASEASONAL-ELECT-STORAGE", "ELECTRIC", "ENDOGENOUS", 0.1),
+    ]
+    rows += unit_rows("S1", 2030, "DENMARK", "GNR_CC_NGAS", "CONDENSING", "NATGAS", None, 6)
+    rows += unit_rows("S1", 2050, "DENMARK", "GNR_WT_ON", "WIND-ON", "WIND", None, 6)
+    rows += [input_row("GNR_CC_NGAS", "CONDENSING", "NATGAS", 10, area="DENMARK_A"),
+             input_row("GNR_WT_ON", "WIND-ON", "WIND", 6, 2050, area="DENMARK_A")]
+    return pd.concat((capacity_long, pd.DataFrame(rows)), ignore_index=True)
+
+
+@pytest.fixture
+def technology() -> dict[str, pd.DataFrame]:
+    """The tables read_technology_data would give for plant_long, with costs in Mmoney/MW (per
+    MWh of storage). Onshore wind costs 1.0 in DENMARK_A by GINVCOST, rather than GDATA's 1.2.
+    The line from DK1 to DE4 rises from 1 to 2 GW by 2050, as does the one back; a line within
+    Denmark rises without a cost."""
+    units = pd.DataFrame([
+        ("GNR_WT_ON", 1.2, 1.0, np.nan, 25, np.nan),
+        ("GNR_WT_OFF", 2.0, 1.0, np.nan, 30, np.nan),
+        ("GNR_CC_NGAS", 0.8, 0.6, np.nan, 25, np.nan),
+        ("GNR_BO_NGAS", 0.1, 1.0, np.nan, 20, np.nan),
+        ("GNR_BO_NGAS_IDVU", 0.2, 1.0, np.nan, 20, np.nan),
+        ("GNR_ELYS", 0.7, 0.7, np.nan, 15, np.nan),
+        ("GNR_BP_WOOD", 3.0, 0.9, 0.5, 30, np.nan),
+        ("GNR_HP_ELEC", 0.9, 3.0, np.nan, 20, np.nan),
+        ("GNR_ESTO", 0.2, 0.9, np.nan, 15, 4),
+    ], columns=["unit_name", "investment_cost", "efficiency", "power_heat_ratio", "lifetime",
+                "storage_hours"]).assign(scenario="S1")
+    areas = pd.DataFrame([("DENMARK_A", "GNR_WT_ON", 1.0, np.nan)],
+                         columns=["area", "unit_name", "investment_cost", "efficiency_rate"]).assign(scenario="S1")
+    lines = pd.DataFrame([
+        (year, country, sending, receiving, capacity, cost)
+        for year, capacity in ((2030, 1), (2040, 1), (2050, 2))
+        for country, sending, receiving, cost in (("DENMARK", "DK1", "DE4", 0.5), ("GERMANY", "DE4", "DK1", 0.5),
+                                                  ("DENMARK", "DK1", "DK2", np.nan))
+    ], columns=["year", "country", "balmorel_region", "to_balmorel_region", "value", "cost"]).assign(
+        scenario="S1", demand_category="ENDOGENOUS", value_unit="GW")
+    files = pd.DataFrame({"scenario": ["S1"], "file": ["S1_input_data.gdx"]})
+    return {"units": units, "areas": areas, "lines": lines, "files": files}
+
+
+def test_new_plant_parameters(plant_long: pd.DataFrame, plant_definitions: Path,
+                              technology: dict[str, pd.DataFrame]) -> None:
+    """Capital Cost, Efficiency and Lifetime are means over the units built, weighted by their
+    capacity additions, or in the first model year by their invested capacity; parents are
+    means too, and years without new plants stay empty."""
+    data, notes = convert(plant_long, "Balmorel", definitions=plant_definitions, currency={"USD_2010": 2.0},
+                          technology_data=technology)
+
+    # First model year: invested capacity weighs; GDATA's cost in Mmoney/MW is 1000 money/kW
+    assert value(data, "Capital Cost|Electricity|Gas", 2030) == pytest.approx(0.8 * 1e3 * 2)
+    assert value(data, "Efficiency|Electricity|Gas", 2030) == pytest.approx(60)
+    # Back-pressure CHP: per kW electric, its electrical efficiency, under Electricity only
+    assert value(data, "Capital Cost|Electricity|Biomass", 2030) == pytest.approx(3.0 * 1e3 * 2)
+    assert value(data, "Efficiency|Electricity|Biomass", 2030) == pytest.approx(90 * 0.5 / 1.5)
+    # Heat pumps report their COP, and the CHP's heat counts under no Heat variable
+    assert value(data, "Efficiency|Heat|Electricity", 2030) == pytest.approx(300)
+    assert value(data, "Capital Cost|Heat", 2030) == pytest.approx((1 * 0.1 + 0.5 * 0.9) / 1.5 * 1e3 * 2)
+    # Electrolysers: per kW of hydrogen
+    assert value(data, "Capital Cost|Hydrogen|Electricity", 2030) == pytest.approx(0.7 / 0.7 * 1e3 * 2)
+    assert value(data, "Efficiency|Hydrogen", 2030) == pytest.approx(70)
+
+    # Later years: capacity additions weigh; GINVCOST beats GDATA
+    assert value(data, "Capital Cost|Electricity|Wind|Onshore", 2040) == pytest.approx(1.0 * 1e3 * 2)
+    assert value(data, "Capital Cost|Electricity|Wind", 2050) == pytest.approx((0.3 * 1.0 + 0.4 * 2.0) / 0.7 * 2e3)
+    assert value(data, "Lifetime|Electricity|Wind", 2050) == pytest.approx((0.3 * 25 + 0.4 * 30) / 0.7)
+    # Nothing built: empty, not 0
+    assert is_empty(data, "Capital Cost|Electricity|Gas", 2040)
+    assert is_empty(data, "Capital Cost|Hydrogen", 2050)
+    # Wind has no efficiency; storage none of the three
+    assert not data["Variable"].str.startswith("Efficiency|Electricity|Wind").any()
+    assert value(data, "Capital Cost|Electricity|Wind", 2050) == pytest.approx(1100 / 0.7 * 2)
+    # The individual area's boiler isn't district heating
+    assert value(data, "Capital Cost|Heat|Gas", 2050) == pytest.approx(0.1 * 1e3 * 2)
+
+    units = data.drop_duplicates("Variable").set_index("Variable")["Unit"]
+    assert units["Capital Cost|Heat"] == "USD_2010/kW"
+    assert units["Efficiency|Heat"] == "%"
+    assert units["Lifetime|Heat"] == "years"
+    assert notes["Note"].str.contains("The efficiencies of the 2 units that could be checked").any()
+    assert notes["Note"].str.contains("come from the Input Data in 'S1_input_data.gdx'").any()
+
+
+def test_investment(plant_long: pd.DataFrame, plant_definitions: Path, technology: dict[str, pd.DataFrame]) -> None:
+    """Investment is capacity additions times cost, empty in the first model year; storage counts
+    its hours, and a line half its cost to each end's country."""
+    data, notes = convert(plant_long, "Balmorel", definitions=plant_definitions, currency={"USD_2010": 2.0},
+                          technology_data=technology)
+    billion = 1e-3 * 2
+
+    assert is_empty(data, "Investment|Energy Supply", 2030)
+    wind = 300 * 1.0 + 400 * 2.0
+    assert value(data, "Investment|Energy Supply|Electricity|Wind", 2050) == pytest.approx(wind * billion)
+    assert value(data, "Investment|Energy Supply|Electricity|Wind|Offshore", 2040) == 0.0
+    storage = 10 * 4 * 0.2
+    assert value(data, "Investment|Energy Supply|Electricity|Storage", 2050) == pytest.approx(storage * billion)
+    line = 100 * 0.5 * 0.5
+    transmission = "Investment|Energy Supply|Electricity|Transmission and Distribution"
+    assert value(data, transmission, 2050) == pytest.approx(line * billion)
+    assert value(data, transmission, 2050, "Germany") == pytest.approx(line * billion)
+    assert value(data, transmission, 2040) == 0.0
+    heat = 200 * 0.1
+    assert value(data, "Investment|Energy Supply|Heat", 2050) == pytest.approx(heat * billion)
+    assert value(data, "Investment|Energy Supply|Electricity", 2050) == pytest.approx(
+        (wind + storage + line) * billion)
+    assert value(data, "Investment|Energy Supply", 2050) == pytest.approx((wind + storage + line + heat) * billion)
+    assert value(data, "Investment|Energy Supply", 2050, "Germany") == pytest.approx(line * billion)
+    assert set(data.loc[data["Variable"].str.startswith("Investment"), "Unit"]) == {"billion USD_2010/yr"}
+
+    texts = notes["Note"]
+    assert texts.str.contains("give no XINVCOST for lines whose invested capacity rose: DK1-DK2").any()
+    assert texts.str.contains("Not reported: investment of HEAT in individual areas (2050: 20 MEUR_2016/yr)",
+                              regex=False).any()
+    total = notes.loc[notes["Variable"] == "Investment|Energy Supply", "Note"]
+    assert total.str.startswith("Counts only investment of ELECTRICITY, HEAT in district heating areas, HYDROGEN; "
+                                "and investment in storage of ELECTRICITY; and investment in transmission of "
+                                "ELECTRICITY, as Balmorel's results and Input Data give them.").any()
+
+
+def test_no_new_plants_without_input_data(plant_long: pd.DataFrame, plant_definitions: Path) -> None:
+    """Without Input Data, none of the four families is reported, and no note says so."""
+    data, notes = convert(plant_long, "Balmorel", definitions=plant_definitions, currency={"USD_2010": 2.0})
+    assert not data["Variable"].str.startswith(("Capital Cost", "Efficiency", "Lifetime", "Investment")).any()
+    assert not notes["Note"].str.contains("Input Data").any()
+
+
+@pytest.mark.parametrize("case", ["efficiency", "missing"])
+def test_input_data_of_another_run_are_withheld(plant_long: pd.DataFrame, plant_definitions: Path,
+                                                technology: dict[str, pd.DataFrame], case: str) -> None:
+    """Input Data whose efficiencies don't match the results, or that lack a unit Balmorel built,
+    give none of the four families for that Balmorel scenario."""
+    units = technology["units"]
+    if case == "efficiency":
+        units.loc[units["unit_name"] == "GNR_CC_NGAS", "efficiency"] = 0.5
+    else:
+        technology["units"] = units[units["unit_name"] != "GNR_WT_OFF"]
+    data, notes = convert(plant_long, "Balmorel", definitions=plant_definitions, currency={"USD_2010": 2.0},
+                          technology_data=technology)
+
+    assert not data["Variable"].str.startswith(("Capital Cost", "Efficiency", "Lifetime", "Investment")).any()
+    assert data["Variable"].str.startswith("Capacity Additions").any()
+    withheld = notes.loc[notes["Note"].str.contains("are not reported for Balmorel scenario S1"), "Note"]
+    assert len(withheld) == 1
+    reason = "GNR_CC_NGAS in DENMARK_A, 2030: 1.2" if case == "efficiency" else "lacks units Balmorel built: GNR_WT_OFF"
+    assert reason in withheld.iloc[0]
+
+
+def test_withheld_run_leaves_its_years_empty(plant_long: pd.DataFrame, plant_definitions: Path,
+                                             technology: dict[str, pd.DataFrame]) -> None:
+    """Of Balmorel scenarios combined into one IAMC Scenario, a withheld one leaves its own model
+    years empty."""
+    later_run = plant_long.assign(scenario="S2", year=plant_long["year"] + 5)
+    wrong = technology["units"].assign(scenario="S2")
+    wrong.loc[wrong["unit_name"] == "GNR_CC_NGAS", "efficiency"] = 0.5
+    technology = technology | {"units": pd.concat((technology["units"], wrong)),
+                               "files": pd.DataFrame({"scenario": ["S1", "S2"], "file": ["S1.gdx", "S2.gdx"]})}
+    data, notes = convert(pd.concat((plant_long, later_run)), "Balmorel", scenarios={"S1": "LTS", "S2": "LTS"},
+                          definitions=plant_definitions, currency={"USD_2010": 2.0}, technology_data=technology)
+
+    assert value(data, "Capital Cost|Electricity|Gas", 2030) == pytest.approx(1600)
+    assert is_empty(data, "Capital Cost|Electricity|Gas", 2035)
+    assert value(data, "Investment|Energy Supply", 2050) > 0
+    assert is_empty(data, "Investment|Energy Supply", 2055)
+    assert notes["Note"].str.contains("are not reported for Balmorel scenario S2").any()
+
+
+def test_costless_units_count_as_zero(plant_long: pd.DataFrame, plant_definitions: Path,
+                                      technology: dict[str, pd.DataFrame]) -> None:
+    """A unit without investment cost weighs in the means as costing 0, with a note; one without
+    lifetime is left out of them, with a note."""
+    units = technology["units"]
+    units.loc[units["unit_name"] == "GNR_WT_OFF", "investment_cost"] = 0.0
+    units.loc[units["unit_name"] == "GNR_WT_ON", "lifetime"] = np.nan
+    data, notes = convert(plant_long, "Balmorel", definitions=plant_definitions, currency={"USD_2010": 2.0},
+                          technology_data=technology)
+
+    assert value(data, "Capital Cost|Electricity|Wind", 2050) == pytest.approx(0.3 * 1.0 / 0.7 * 2e3)
+    assert value(data, "Lifetime|Electricity|Wind", 2050) == pytest.approx(30)
+    assert notes["Note"].str.contains("Counted as costing nothing, as the Input Data give no investment cost").any()
+    assert notes["Note"].str.contains("Left out of the means of Lifetime, as GDATA in the Input Data gives no "
+                                      "GDLIFETIME for units Balmorel built: GNR_WT_ON").any()
+
+
+def test_extraction_plants_report_condensing_efficiency(plant_long: pd.DataFrame, plant_definitions: Path,
+                                                        technology: dict[str, pd.DataFrame]) -> None:
+    """Only back-pressure plants report their electrical efficiency at Cb: an extraction plant's
+    GDFE is already its electrical efficiency, in condensing mode."""
+    extraction = plant_long.assign(tech_type=plant_long["tech_type"].replace("CHP-BACK-PRESSURE", "CHP-EXTRACTION"))
+    data, _ = convert(extraction, "Balmorel", definitions=plant_definitions, currency={"USD_2010": 2.0},
+                      technology_data=technology)
+    assert value(data, "Efficiency|Electricity|Biomass", 2030) == pytest.approx(90)
