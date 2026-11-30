@@ -636,13 +636,14 @@ def test_final_electricity(electricity_long: pd.DataFrame, definitions: Path) ->
     # Exogenous demand, electric vehicles, the heat pump outside district heating and carbon capture
     assert value(data, "Final Energy|Electricity", 2030) == pytest.approx((15 + 2 + 3 + 1) * twh)
     assert value(data, "Final Energy|Electricity", 2030, "Germany") == pytest.approx(8 * twh)
-    # Carbon capture and electric vehicles also by sector, but not the sectors' totals over all carriers
+    # Carbon capture and electric vehicles also by sector, and towards the sectors' totals over all carriers
     assert value(data, "Final Energy|Transportation|Electricity", 2030) == pytest.approx(2 * twh)
     assert is_empty(data, "Final Energy|Transportation|Electricity", 2030, "Germany")
     assert value(data, "Final Energy|Carbon Management|Electricity", 2030) == pytest.approx(1 * twh)
     assert value(data, "Final Energy|Carbon Management|Carbon Capture and Storage|Electricity",
                  2030) == pytest.approx(1 * twh)
-    assert "Final Energy|Carbon Management" not in set(data["Variable"])
+    assert value(data, "Final Energy|Carbon Management", 2030) == pytest.approx(1 * twh)
+    assert value(data, "Final Energy|Transportation", 2030) == pytest.approx(2 * twh)
     # The heat pump in the individual area is the Residential and Commercial sector's
     assert value(data, "Final Energy|Residential and Commercial|Electricity", 2030) == pytest.approx(3 * twh)
     assert is_empty(data, "Final Energy|Residential and Commercial|Electricity", 2030, "Germany")
@@ -750,14 +751,14 @@ def test_hydrogen_variables(hydrogen_long: pd.DataFrame, definitions: Path) -> N
     assert value(data, "Secondary Energy|Hydrogen", 2030, "Germany") == pytest.approx(2 * twh)
     # Fuel cells, losses and storage are not final
     assert value(data, "Final Energy|Hydrogen", 2030) == pytest.approx(9 * twh)
-    # The transport add-on's hydrogen is that of liquid fuels, in the Transportation sector, not
-    # Final Energy|Hydrogen, and no sector total is reported
+    # The transport add-on's hydrogen is that of liquid fuels, in the Transportation sector and its
+    # total, not Final Energy|Hydrogen
     assert value(data, "Final Energy|Hydrogen", 2030, "Germany") == pytest.approx(6 * twh)
     assert value(data, "Final Energy|Liquids|Hydrogen", 2030, "Germany") == pytest.approx(0.5 * twh)
     assert value(data, "Final Energy|Liquids", 2030, "Germany") == pytest.approx(0.5 * twh)
     assert value(data, "Final Energy|Transportation|Liquids|Hydrogen", 2030, "Germany") == pytest.approx(0.5 * twh)
     assert value(data, "Final Energy|Transportation|Liquids", 2030, "Germany") == pytest.approx(0.5 * twh)
-    assert "Final Energy|Transportation" not in set(data["Variable"])
+    assert value(data, "Final Energy|Transportation", 2030, "Germany") == pytest.approx(0.5 * twh)
     assert is_empty(data, "Final Energy|Liquids|Hydrogen", 2030)
     # Net exports: transmission between countries, less imports from outside the model
     assert value(data, "Trade|Secondary Energy|Hydrogen [Volume]", 2030) == pytest.approx((6 - 1 - 3) * twh)
@@ -768,8 +769,10 @@ def test_hydrogen_variables(hydrogen_long: pd.DataFrame, definitions: Path) -> N
     assert "doesn't add up" not in text
     assert "have no row for it" not in text
     noted = notes[notes["Note"].str.contains("ENDO_OTHERTRANS")]
-    assert set(noted["Variable"]) == {"Final Energy|Liquids|Hydrogen", "Final Energy|Transportation|Liquids|Hydrogen"}
-    assert "losses are not in it" in noted["Note"].iloc[0]
+    assert set(noted["Variable"]) == {"Final Energy|Liquids|Hydrogen", "Final Energy|Transportation|Liquids|Hydrogen",
+                                      "Final Energy|Transportation"}
+    assert noted.loc[noted["Variable"] == "Final Energy|Liquids|Hydrogen", "Note"].str.contains(
+        "losses are not in it").all()
 
 
 def test_hydrogen_transport_counts_once(hydrogen_long: pd.DataFrame, total_definitions: Path) -> None:
@@ -1507,13 +1510,19 @@ def test_check_rules_lists_missing_totals(definitions: Path) -> None:
 
 def test_final_energy_total(electricity_long: pd.DataFrame, total_definitions: Path) -> None:
     """Final Energy sums final demand of electricity, district heat and hydrogen once: carbon
-    capture's electricity, also reported by sector, doesn't count again. A note says what it
-    counts."""
+    capture's electricity, also reported by sector, doesn't count again, but counts towards the
+    sector's total. Notes say what the totals count, and the sector's what is under no sector."""
     data, notes = convert(electricity_long, "Balmorel", definitions=total_definitions)
 
     assert value(data, "Final Energy", 2030) == pytest.approx((21 + 2 + 2) * twh)
     assert value(data, "Final Energy", 2030, "Germany") == pytest.approx(8 * twh)
-    assert "Final Energy|Carbon Management" not in set(data["Variable"])
+    assert value(data, "Final Energy|Carbon Management", 2030) == pytest.approx(1 * twh)
+    sector = notes.loc[notes["Variable"] == "Final Energy|Carbon Management", "Note"]
+    assert sector.str.startswith("Counts only demand of ELECTRICITY (ENDO_CCS), as Balmorel's results give them. "
+                                 "Final demand the results or the Input Data don't split by sector, which is in no "
+                                 "sector's total, is reported under the carriers only: ELECTRICITY 2030: 23 TWh in "
+                                 "2 regions: Denmark, Germany; HEAT 2030: 2 TWh in Denmark; HYDROGEN 2030: 2 TWh in "
+                                 "Denmark.").any()
     total = notes.loc[notes["Variable"] == "Final Energy", "Note"]
     assert total.str.startswith("Counts only demand of ELECTRICITY, HEAT in district heating areas, HYDROGEN; and "
                                 "on-site fuel use for HEAT in individual and industry areas, as Balmorel's results "
@@ -1524,8 +1533,8 @@ def test_optiflow_report_rows_by_sector(electricity_long: pd.DataFrame, total_de
     """An OptiFlow Mapping 'report' row with a Final Energy Sector reports its flow under its
     carrier and under the sector's variables, as final demand with a sector: direct air capture's
     3 PJ of heat and 1 PJ of electricity from OptiFlow's buffers count towards Final Energy|Heat,
-    |Electricity and Final Energy once, and by sector beside carbon capture's electricity, still
-    without the sector's total over all carriers. Heat other processes take is not reported."""
+    |Electricity and Final Energy once, and by sector beside carbon capture's electricity, and
+    towards the sector's totals over all carriers once. Heat other processes take is not reported."""
     variables = pd.read_csv(total_definitions / "variables.csv")
     sector = pd.DataFrame({
         "variable": ["Final Energy|Carbon Management|Heat", "Final Energy|Carbon Management|Direct Air Capture",
@@ -1561,8 +1570,8 @@ def test_optiflow_report_rows_by_sector(electricity_long: pd.DataFrame, total_de
     assert value(data, "Final Energy|Carbon Management|Electricity", 2030) == pytest.approx(1 * twh + 1 * pj)
     assert value(data, "Final Energy|Carbon Management|Carbon Capture and Storage|Electricity",
                  2030) == pytest.approx(1 * twh)
-    assert not {"Final Energy|Carbon Management",
-                "Final Energy|Carbon Management|Direct Air Capture"} & set(data["Variable"])
+    assert value(data, "Final Energy|Carbon Management", 2030) == pytest.approx(1 * twh + 4 * pj)
+    assert value(data, "Final Energy|Carbon Management|Direct Air Capture", 2030) == pytest.approx(4 * pj)
 
     # The sector's variables must be in the snapshot
     problems = check_rules(definitions=total_definitions,
@@ -1605,7 +1614,7 @@ def test_base_optiflow_mapping_co2_compression(electricity_long: pd.DataFrame, t
 def test_on_site_fuel_use(on_site_long: pd.DataFrame, final_definitions: Path) -> None:
     """The fuel heat units in individual and industry areas burn is final energy by carrier, and
     under Residential and Commercial or Industry, or the sector's Other where it has no such
-    variable. A CHP unit's is split by its output, and the heat sent into district heating takes
+    variable, and in the sector's total. A CHP unit's is split by its output, and the heat sent into district heating takes
     its share of the fuel and electricity out. District heating's own fuel is not final energy."""
     data, notes = convert(on_site_long, "Balmorel", definitions=final_definitions)
 
@@ -1622,11 +1631,14 @@ def test_on_site_fuel_use(on_site_long: pd.DataFrame, final_definitions: Path) -
         # The heat pump sends a quarter of its heat into district heating
         "Final Energy|Electricity": 0.75, "Final Energy|Heat": 6, "Secondary Energy|Heat": 6,
         "Final Energy": 2.5 + 1 + 6.25 + 0.75 + 6,
+        # The heat pump is in the industry area
+        "Final Energy|Industry": 6.25 + 0.75, "Final Energy|Residential and Commercial": 2.5 + 1,
     }
     for variable, twh_value in expected.items():
         assert value(data, variable, 2030) == pytest.approx(twh_value * twh), variable
-    for sector in ("Industry", "Residential and Commercial"):
-        assert f"Final Energy|{sector}" not in set(data["Variable"])
+    industry = notes.loc[notes["Variable"] == "Final Energy|Industry", "Note"]
+    assert industry.str.startswith("Counts only demand of ELECTRICITY (ON_SITE in industry areas); and on-site fuel "
+                                   "use for HEAT (in industry areas), as Balmorel's results give them.").any()
 
     text = " ".join(notes["Note"])
     other = notes[notes["Variable"] == "Final Energy|Residential and Commercial|Other"]
@@ -1689,6 +1701,135 @@ def test_unclear_left_out_stems_are_refused(change: dict) -> None:
     with pytest.raises(Exception, match="not reported on purpose"):
         load_rules({"stems": pd.DataFrame([row | change])})
     assert "-" in set(load_rules({"stems": pd.DataFrame([row])})["stems"]["stem"])
+
+
+def user_rows(country: str, balmorel_region: str, area: str, commodity: str, results: float,
+              demand: dict[str, float]) -> list[dict]:
+    """Rows of the Demand Users' demand (TWh) at one place in scenario S1 in 2030, as from
+    read_input_data: 'results' is the results' exogenous demand there."""
+    return [{"scenario": "S1", "year": 2030, "country": country, "balmorel_region": balmorel_region, "area": area,
+             "commodity": commodity, "demand_category": "EXOGENOUS", "demand_user": user, "value": amount,
+             "results": results, "value_unit": "TWh"} for user, amount in demand.items()]
+
+
+@pytest.fixture
+def sector_definitions(final_definitions: Path) -> Path:
+    """The Definitions Snapshot of final_definitions, with Residential, Commercial, Industry and
+    Other Sector: their totals, Electricity, Solids, Solids|Biomass and Other (but Industry's
+    Electricity only), and the emissions of Residential and Commercial."""
+    variables = pd.read_csv(final_definitions / "variables.csv")
+    names = [f"Final Energy|{sector}{carrier}" for sector in ("Residential", "Commercial", "Other Sector")
+             for carrier in ("", "|Electricity", "|Solids", "|Solids|Biomass", "|Other")]
+    names += ["Final Energy|Residential and Commercial|Electricity"]
+    emissions = ["Emissions|CO2|Energy|Demand|Residential", "Emissions|CO2|Energy|Demand|Commercial"]
+    sectors = pd.DataFrame({"variable": names + emissions, "unit": ["EJ/yr"] * len(names) + ["Mt CO2/yr"] * 2})
+    pd.concat((variables, sectors)).drop_duplicates("variable").to_csv(final_definitions / "variables.csv",
+                                                                       index=False)
+    return final_definitions
+
+
+def test_input_data_splits_electricity_by_demand_user(electricity_long: pd.DataFrame,
+                                                      sector_definitions: Path) -> None:
+    """The Demand Users of the Input Data split the exogenous electricity demand per region by
+    their shares, under their rules' sectors and the sectors' totals; Final Energy|Electricity is
+    unchanged. A user without a rule counts under no sector, and a region where the users don't
+    add up to the results isn't split. Each gets a Conversion Note."""
+    users = pd.DataFrame(
+        user_rows("DENMARK", "DK1", "", "ELECTRICITY", 10, {"RESE": 4, "PII": 2, "OTHER": 3, "DATACENTER": 1})
+        # Off by 0.05%: scaled to the results
+        + user_rows("DENMARK", "DK2", "", "ELECTRICITY", 5, {"RESE": 3.5, "MYSTERY": 1.5025})
+        # Off by 12.5%: not split
+        + user_rows("GERMANY", "DE", "", "ELECTRICITY", 8, {"RESE": 3, "OTHER": 4}))
+    data, notes = convert(electricity_long, "Balmorel", definitions=sector_definitions, input_data=users)
+
+    residential = 4 + 3.5 * 5 / 5.0025
+    expected = {
+        "Final Energy|Residential|Electricity": residential, "Final Energy|Residential": residential,
+        "Final Energy|Commercial|Electricity": 1, "Final Energy|Commercial": 1,
+        "Final Energy|Industry|Electricity": 2, "Final Energy|Industry": 2,
+        "Final Energy|Other Sector|Electricity": 3, "Final Energy|Other Sector": 3,
+        # Their sum, with the heat pump in the individual area
+        "Final Energy|Residential and Commercial|Electricity": residential + 1 + 3,
+        "Final Energy|Residential and Commercial": residential + 1 + 3,
+        "Final Energy|Electricity": 15 + 2 + 3 + 1,
+    }
+    for variable, twh_value in expected.items():
+        assert value(data, variable, 2030) == pytest.approx(twh_value * twh), variable
+    for variable in ("Final Energy|Residential|Electricity", "Final Energy|Other Sector"):
+        assert is_empty(data, variable, 2030, "Germany"), variable
+    assert value(data, "Final Energy|Electricity", 2030, "Germany") == pytest.approx(8 * twh)
+
+    text = " ".join(notes["Note"])
+    rese = notes.loc[notes["Variable"] == "Final Energy|Residential|Electricity", "Note"]
+    assert rese.str.startswith("Demand User RESE of the Input Data, assumed to be households' electricity").any()
+    unruled = notes.loc[notes["Variable"] == "Final Energy|Electricity", "Note"]
+    assert unruled.str.startswith("Demand User MYSTERY of the Input Data has no row in the 'demand_users' rules, so "
+                                  "its ELECTRICITY demand counts under no Final Energy Sector: 2030: 1.502 TWh in "
+                                  "Denmark.").any()
+    assert ("The ELECTRICITY demand of the Demand Users in the Input Data is not within 0.1% of the results' "
+            "EXOGENOUS demand in Balmorel regions DE of Germany: 2030: 7 TWh against 2030: 8 TWh. They aren't split "
+            "by Demand User, as without Input Data.") in text
+    # What no sector holds: the unruled user's part and Germany's demand
+    sector = notes.loc[notes["Variable"] == "Final Energy|Residential", "Note"]
+    assert sector.str.contains("ELECTRICITY 2030: 9.502 TWh in 2 regions: Denmark, Germany").any()
+
+
+def individual_users(demand: dict[str, float], results: float = 3) -> pd.DataFrame:
+    """The heat Demand Users of the individual area of on_site_long, whose heat units make 3 TWh."""
+    return pd.DataFrame(user_rows("DENMARK", "DK1", "DK_IDVU-SPACEHEAT", "HEAT", results, demand))
+
+
+def test_input_data_splits_individual_areas(on_site_long: pd.DataFrame, sector_definitions: Path) -> None:
+    """What an individual area uses with a sector, and its emissions, also count under its heat
+    Demand Users' sectors and emissions by their shares of its heat demand; Residential and
+    Commercial, which the area's rows have already, and Final Energy, are unchanged. A sector
+    variable the snapshot lacks falls back to the sector's Other, as without Input Data."""
+    individual = "DK_IDVU-SPACEHEAT"
+    long = pd.concat((on_site_long, pd.DataFrame([
+        carbon_row("IDVU_BO_WOODCHIPS", "BOILERS", "WOODCHIPS", "emissions", 10, area=individual)])))
+    data, notes = convert(long, "Balmorel", definitions=sector_definitions,
+                          input_data=individual_users({"RESIDENTIAL": 1.8, "TERTIARY": 1.2}))
+
+    expected = {
+        "Final Energy|Residential|Solids|Biomass": 1.5, "Final Energy|Residential|Solids": 1.5,
+        "Final Energy|Residential|Other": 0.6, "Final Energy|Residential": 2.1,
+        "Final Energy|Commercial|Solids|Biomass": 1, "Final Energy|Commercial|Solids": 1,
+        "Final Energy|Commercial|Other": 0.4, "Final Energy|Commercial": 1.4,
+        "Final Energy|Residential and Commercial|Solids|Biomass": 2.5, "Final Energy|Residential and Commercial": 3.5,
+        "Final Energy": 2.5 + 1 + 6.25 + 0.75 + 6,
+    }
+    for variable, twh_value in expected.items():
+        assert value(data, variable, 2030) == pytest.approx(twh_value * twh), variable
+    for variable, kt in (("Residential", 6), ("Commercial", 4), ("Residential and Commercial", 10)):
+        assert value(data, f"Emissions|CO2|Energy|Demand|{variable}", 2030) == pytest.approx(kt / 1e3), variable
+
+    residential = notes.loc[notes["Variable"] == "Final Energy|Residential|Solids", "Note"]
+    assert residential.str.startswith("The share of what Balmorel's individual areas use for heat that their Demand "
+                                      "User RESIDENTIAL").any()
+    other = notes.loc[notes["Variable"] == "Final Energy|Residential|Other", "Note"]
+    assert (other == "Reported under Other, as the Definitions Snapshot has no 'Final Energy|Residential|Solar'.").any()
+
+
+@pytest.mark.parametrize("case", ["unruled", "mismatch"])
+def test_individual_areas_split_only_where_users_fit(on_site_long: pd.DataFrame, sector_definitions: Path,
+                                                     case: str) -> None:
+    """An individual area isn't split where a Demand User with demand has no rule, or where its
+    users' demand isn't within 0.1% of the results'; a Conversion Note names it."""
+    demand = {"RESIDENTIAL": 1.2, "TERTIARY": 0.8} | ({"GREENHOUSE": 1} if case == "unruled" else {})
+    data, notes = convert(on_site_long, "Balmorel", definitions=sector_definitions,
+                          input_data=individual_users(demand, 3 if case == "unruled" else 2.5))
+
+    assert is_empty(data, "Final Energy|Residential", 2030)
+    assert is_empty(data, "Final Energy|Commercial|Solids", 2030)
+    assert value(data, "Final Energy|Residential and Commercial", 2030) == pytest.approx(3.5 * twh)
+    text = " ".join(notes["Note"])
+    if case == "unruled":
+        assert ("Demand Users GREENHOUSE of HEAT in the Input Data have no row in the 'demand_users' rules, so "
+                "Balmorel areas DK_IDVU-SPACEHEAT of Denmark, where they have demand, aren't split by Demand User."
+                ) in text
+    else:
+        assert ("The HEAT demand of the Demand Users in the Input Data is not within 0.1% of the results' EXOGENOUS "
+                "demand in Balmorel areas DK_IDVU-SPACEHEAT of Denmark: 2030: 2 TWh against 2030: 2.5 TWh.") in text
 
 
 def test_carbon_totals(carbon_long: pd.DataFrame, flows: pd.DataFrame, optiflow_rules: pd.DataFrame,

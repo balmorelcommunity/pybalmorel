@@ -51,7 +51,13 @@ The how-to guides below cover the other arguments of `to_iamc`. The
   by Source and with or without CCS. IAMC calls district heat `Heat`.
 - Capacity Additions of electricity, district heat and hydrogen: new
   installations per year (see below).
-- Final Energy by carrier, and by sector where Balmorel knows the sector.
+- Final Energy by carrier and by sector, with each sector's total over all
+  carriers, e.g. `Final Energy|Industry`. Balmorel's results give the sector
+  of carbon capture, of transport and of the areas below. With Input Data,
+  they also give that of exogenous demand (see
+  [below](#split-final-energy-by-sector-with-input-data)). A Conversion Note
+  on each sector's total says what it counts, and gives the final demand
+  that no sector got.
   Heat that individual and industry areas make where it is used is not
   reported as heat, because the common definitions count only centralized
   heat under `Heat`. What those areas take in is reported instead, as Final
@@ -66,7 +72,11 @@ The how-to guides below cover the other arguments of `to_iamc`. The
   `Final Energy|Hydrogen`.
 - Primary Energy by Source and use. Nuclear and the non-biomass renewables
   count by what they make (direct equivalent).
-- Emissions|CO2, Carbon Capture and Carbon Removal.
+- Emissions|CO2, Carbon Capture and Carbon Removal. `Carbon Capture` sums
+  the CO2 captured by units and by direct air capture, and so do its parts
+  such as `Carbon Capture|Energy|Supply`. The stored CO2,
+  `Carbon Capture|Geological Storage`, is part of that, so it isn't added
+  again. `Carbon Removal` has no total.
 - The emission intensity of electricity: its emissions per electricity made,
   `Emission Intensity|CO2|Energy|Supply|Electricity`. An intensity can't be
   summed. To aggregate regions, divide their summed emissions by their summed
@@ -143,6 +153,90 @@ Your row replaces the shipped row with the same key, e.g. the same `fuel`.
 rows are different: they replace the base OptiFlow Mapping as a whole (see
 below). Then run `check_rules(rules=rules)`. It lists the rows whose IAMC Variables
 are not in the Definitions Snapshot.
+
+### Split final energy by sector with Input Data
+
+Balmorel's results sum exogenous demand over the Demand Users of the Input
+Data, e.g. households, industry and data centres. To report that demand by
+Final Energy Sector, e.g. `Final Energy|Residential|Electricity`, pass the
+Input Data the scenarios ran with: the `<scenario>_input_data.gdx` that
+Balmorel compiles. `Balmorel.load_incfiles` writes one to
+`<scenario>/model/`.
+
+```python
+data, notes = results.to_iamc('Balmorel-DTU', input_data='base/model/base_input_data.gdx')
+# or one file per Balmorel scenario
+data, notes = results.to_iamc('Balmorel-DTU', input_data={'SC1': 'SC1_input_data.gdx',
+                                                          'SC2': 'SC2_input_data.gdx'})
+```
+
+pybalmorel reads only `DE` and `DH` from it
+([ADR 0020](../adr/0020-optional-input-data-splits-exogenous-demand-by-demand-user.md)):
+
+- Each region's exogenous electricity is split by its Demand Users
+  (`DEUSER`). Each user's part is also reported under that user's sectors.
+  For example, `RESE`'s part counts under
+  `Final Energy|Residential|Electricity` and
+  `Final Energy|Residential and Commercial|Electricity`.
+- Each individual area's use is split between `Residential` and
+  `Commercial` by its heat Demand Users' (`DHUSER`) shares. That use is the
+  fuel its heat units burn, the electricity they use and the district heat
+  the area gets. The area's demand-side emissions are split the same way.
+- `Residential and Commercial` is reported as the sum of the two, since the
+  common definitions make it their sibling, not their parent.
+- District heat demand isn't split, since district heating areas have only
+  one Demand User. Neither is hydrogen, which has none.
+
+A region or area is split only where its users' demand adds up to the
+results' exogenous demand within 0.1%. Elsewhere it is reported as without
+Input Data, and a Conversion Note names it. So one file can serve several
+scenarios without giving one of them another's split. Where Balmorel's
+INDIVUSERS group shift moves heat demand between a region's individual
+areas, an area's users rarely add up. Those areas stay under
+`Residential and Commercial`.
+
+Each sector's total over all carriers, e.g. `Final Energy|Residential`, is
+reported with or without Input Data. Its Conversion Note says what it
+counts and gives, per carrier and year, the final demand that no sector got.
+A sector's total can therefore be lower than a whole-economy model's.
+
+The 'demand_users' rule table gives each Demand User its Final Energy
+Sectors. Its shipped rows fit DTU's Balmorel data, and rest on these
+assumptions about it:
+
+| Demand User | Reported under | Assumed to hold |
+| --- | --- | --- |
+| `RESE` | Residential | Households' electricity, close to Eurostat's households. Balmorel also puts here the exogenous electricity that no other user holds. |
+| `PII` | Industry | Power-intensive industry only |
+| `DATACENTER` | Commercial | Data centres |
+| `OTHER` | Other Sector | Services, the rest of industry and agriculture together, which the data don't split |
+| `TRANS_TRAINS` | Transportation\|Rail | Electric trains |
+| `TRANS_BUS` | Transportation\|Bus | Electric buses |
+| `EV_DUMB` | Transportation | Electric vehicles that charge without regard to prices |
+| `RESIDENTIAL` (heat) | Residential | Dwellings |
+| `TERTIARY` (heat) | Commercial | Services, which statistics call commercial and public services |
+| `IND-PHH`, `IND-PHM`, `IND-PHL`, `IND-SH` (heat) | Industry | Industry's process heat at high, medium and low temperature, and its space heating. Industry areas are under Industry already, so these rows add nothing. They only keep a Conversion Note from saying these users have no row. |
+
+With DTU's data, `Commercial` is therefore small and `Other Sector` large,
+because services' own electricity is in `OTHER`. The rows' Conversion Notes
+say so.
+
+A Demand User without a row counts under its carrier only, and a Conversion
+Note gives its amounts. An individual area with such a heat user isn't
+split. For other data, pass your own rows. Each replaces the shipped row
+with the same `commodity` and `demand_user`:
+
+```python
+rules = {'demand_users': pd.DataFrame([
+    {'commodity': 'ELECTRICITY', 'demand_user': 'OTHER', 'sector': 'Commercial;Residential and Commercial',
+     'emissions': '', 'note': 'Demand User OTHER: services only, in our data.'},
+])}
+data, notes = results.to_iamc('Balmorel-DTU', input_data='base/model/base_input_data.gdx', rules=rules)
+```
+
+Separate several sectors with `;`. The header of
+[demand_users.csv](https://github.com/Mathias157/pybalmorel/blob/master/src/pybalmorel/iamc/rule_tables/demand_users.csv)
+explains every column.
 
 ### Report OptiFlow results
 
@@ -298,5 +392,6 @@ Conversion has three layers
 | `countries` | Balmorel country to ISO3 code, which gives the IAMC Region |
 | `areas` | Area-name patterns for individual and industry areas. Other areas are district heating |
 | `demand_categories` | Which demand categories are final energy, their Final Energy Sector, and the carrier they count as. A row can be for the area kind where the demand is used |
+| `demand_users` | Per Demand User of the Input Data: its Final Energy Sectors, and where its share of an individual area's emissions goes. Read only with `input_data` |
 | `ratios` | IAMC Variables that divide one reported variable by another, e.g. an emission intensity |
 | `optiflow` | The OptiFlow Mapping: which OptiFlow flows to report, and how. The base one is in `optiflow_base.csv`; `optiflow.csv` has the rows for the add-on's own flows |

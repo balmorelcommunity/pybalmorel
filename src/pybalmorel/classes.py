@@ -379,6 +379,7 @@ class MainResults:
                     rules: dict | None = None,
                     optiflow: dict | None = None,
                     definitions: str | Path | None = None,
+                    input_data: str | Path | dict | None = None,
                     **kwargs) -> Tuple[Figure, Axes | np.ndarray]:
         """Draw a Sankey diagram of one scenario and year, or of it beside its IAMC data.
 
@@ -401,12 +402,14 @@ class MainResults:
             rules (dict | None, optional): Rule rows, as in to_iamc. Defaults to None.
             optiflow (dict | None, optional): OptiFlow result files, as in to_iamc. Defaults to None.
             definitions (str | Path | None, optional): Your own Definitions Snapshot. Defaults to None.
+            input_data (str | Path | dict | None, optional): Input Data, as in to_iamc, to draw
+                exogenous demand by its Demand Users' sectors. Defaults to None.
 
         Returns:
             Tuple[Figure, Axes | np.ndarray]: The figure, and its axes, or both panels' axes with iamc=.
         """
         flows = sankey_flows(self, year, scenario, countries, regions, areas, unit, filter, iamc, iamc_scenario,
-                             rules, optiflow, definitions)
+                             rules, optiflow, definitions, input_data)
         if 'title' not in kwargs:
             name = self.sc[scenario] if isinstance(scenario, (int, np.integer)) else scenario
             places = countries if countries is not None else (regions if regions is not None else areas)

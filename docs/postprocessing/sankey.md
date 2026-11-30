@@ -39,7 +39,9 @@ both sides use the same names.
   the OptiFlow Mapping reports it. In IAMC data, a use that Primary Energy is
   reported by is a commodity too.
 - **Final Energy Sectors** such as Residential and Commercial or Industry
-  receive the final demand whose sector Balmorel knows. All other final
+  receive the final demand whose sector Balmorel knows. With Input Data,
+  exogenous electricity and the heat of individual areas also go to their
+  Demand Users' sectors, such as Residential and Commercial. All other final
   demand goes to **Final Energy**.
 - **Imports** and **Exports** hold transmission into and out of the countries,
   regions or areas you chose, in each direction.
@@ -150,6 +152,34 @@ flows = results.sankey_flows(2050, countries='DENMARK')
 | Biomass | District Heat | flow | 14.02 |
 | Electricity | Final Energy | flow | 66.07 |
 | ... | ... | ... | ... |
+
+### Split final energy by sector with Input Data
+
+Balmorel's results don't say which sector exogenous demand is for. Pass the
+Input Data the scenario ran with as `input_data`, as for `to_iamc` (see
+[Split final energy by sector with Input Data](iamc.md#split-final-energy-by-sector-with-input-data)):
+
+```python
+results.plot_sankey(2050, countries='DENMARK', input_data='base/model/base_input_data.gdx')
+```
+
+Exogenous electricity then flows to its Demand Users' sectors, such as
+Residential, Commercial and Other Sector, instead of to Final Energy.
+On-site Heat in individual areas flows to Residential and Commercial by the
+shares of the areas' heat Demand Users. Each user's demand goes to the first
+of its sectors that isn't a sum of others. `RESE`'s, for example, goes to
+Residential only, not also to Residential and Commercial. A region or area is
+split only where `to_iamc` splits it too. Everywhere else it is drawn as
+without Input Data.
+
+IAMC data has no `input_data` here, since `to_iamc` splits it. Its diagram
+draws Residential, Commercial and, for Residential and Commercial, only
+what those two don't account for. To compare, split both sides:
+
+```python
+data, notes = results.to_iamc('Balmorel', input_data='base/model/base_input_data.gdx')
+results.plot_sankey(2050, countries='DENMARK', iamc=data, input_data='base/model/base_input_data.gdx')
+```
 
 ### Compare with the IAMC data
 

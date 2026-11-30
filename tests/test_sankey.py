@@ -245,6 +245,45 @@ def test_unit_and_filter(long: pd.DataFrame):
         finish_flows(flows, "TWh", "Nonsense > 1")
 
 
+def user_rows(area: str, commodity: str, results: float, demand: dict[str, float]) -> list[dict]:
+    """Rows of the Demand Users' demand (TWh) at one place of the long fixture, as from
+    read_input_data: 'results' is the results' exogenous demand there."""
+    return [{"scenario": "S1", "year": 2050, "country": "DENMARK", "balmorel_region": "DK1", "area": area,
+             "commodity": commodity, "demand_category": "EXOGENOUS", "demand_user": user, "value": amount,
+             "results": results, "value_unit": "TWh"} for user, amount in demand.items()]
+
+
+def test_mainresults_flows_split_by_users(long: pd.DataFrame):
+    # Exogenous electricity goes to its users' sectors, the first that isn't a sum of others, and
+    # a user without a rule's to Final Energy; the individual area's heat to its users' sectors
+    users = pd.DataFrame(user_rows("", "ELECTRICITY", 7, {"RESE": 3, "DATACENTER": 1, "OTHER": 2, "MYSTERY": 1})
+                         + user_rows(individual, "HEAT", 2, {"RESIDENTIAL": 1.5, "TERTIARY": 0.5}))
+    flows = as_dict(mainresults_flows(long, 2050, "S1", countries="DENMARK", users=users))
+    unsplit = as_dict(mainresults_flows(long, 2050, "S1", countries="DENMARK"))
+    split = {
+        ("Electricity", "Residential", "flow"): 3.0,
+        ("Electricity", "Commercial", "flow"): 1.0,
+        ("Electricity", "Other Sector", "flow"): 2.0,
+        ("Electricity", "Final Energy", "flow"): 1.0,
+        ("On-site Heat", "Residential", "flow"): 1.5,
+        ("On-site Heat", "Commercial", "flow"): 0.5,
+    }
+    expected = {link: value for link, value in unsplit.items()
+                if link != ("On-site Heat", "Residential and Commercial", "flow")} | split
+    assert flows.keys() == expected.keys()
+    for link, value in expected.items():
+        assert flows[link] == pytest.approx(value), link
+
+
+def test_mainresults_flows_split_only_where_users_fit(long: pd.DataFrame):
+    # Electricity users that don't add up to the results, and an area with a user without a
+    # rule, aren't split, as in to_iamc
+    users = pd.DataFrame(user_rows("", "ELECTRICITY", 7, {"RESE": 3, "OTHER": 2})
+                         + user_rows(individual, "HEAT", 2, {"RESIDENTIAL": 1, "TERTIARY": 0.5, "GREENHOUSE": 0.5}))
+    flows = mainresults_flows(long, 2050, "S1", countries="DENMARK", users=users)
+    pd.testing.assert_frame_equal(flows, mainresults_flows(long, 2050, "S1", countries="DENMARK"))
+
+
 #%% ------------------------------- ###
 ###          3. IAMC Flows          ###
 ### ------------------------------- ###
@@ -268,6 +307,27 @@ def test_iamc_flows(iamc: pd.DataFrame):
     assert flows.keys() == expected.keys()
     for link, value in expected.items():
         assert flows[link] == pytest.approx(value), link
+
+
+def test_iamc_residential_and_commercial_remainder(iamc: pd.DataFrame):
+    # Residential and Commercial is their sum: drawn are its parts, and under it only what they
+    # don't hold, here none of the electricity
+    parts = {"Final Energy|Residential|Gases|Gas": 1.5, "Final Energy|Commercial|Gases|Gas": 0.5,
+             "Final Energy|Residential|Electricity": 2.0, "Final Energy|Residential and Commercial|Electricity": 2.0}
+    rows = pd.DataFrame([["Balmorel", "S1", "Denmark", variable, "EJ/yr", value * twh_to_ej]
+                         for variable, value in parts.items()], columns=iamc.columns)
+    flows = as_dict(sankey_flows(pd.concat([iamc, rows], ignore_index=True), 2050))
+    assert flows[("Gas", "Residential", "flow")] == pytest.approx(1.5)
+    assert flows[("Gas", "Commercial", "flow")] == pytest.approx(0.5)
+    assert flows[("Gas", "Residential and Commercial", "flow")] == pytest.approx(0.5)
+    assert flows[("Electricity", "Residential", "flow")] == pytest.approx(2.0)
+    assert ("Electricity", "Residential and Commercial", "flow") not in flows
+    assert flows[("Electricity", "Final Energy", "flow")] == pytest.approx(5.5 - 2.0)
+
+
+def test_input_data_needs_mainresults(iamc: pd.DataFrame):
+    with pytest.raises(Exception, match="Input Data splits MainResults"):
+        sankey_flows(iamc, 2050, input_data="Input.gdx")
 
 
 def test_iamc_biomethane(iamc: pd.DataFrame):

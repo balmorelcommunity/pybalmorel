@@ -26,10 +26,13 @@
 # amounts of everything it leaves out. Heat made in individual and industry areas is left out this
 # way, as its fuel is reported as on-site fuel use instead (quantity 'final').
 # total (optional): an IAMC Variable above the stem that its rows also count towards, with every
-# variable between them, e.g. Primary Energy, Final Energy or Emissions|CO2. What the OptiFlow
-# Mapping reports under a total counts towards it too. A Conversion Note says what the total
-# counts, as it holds only what Balmorel models. Demand that the sector rules (demand_categories.csv)
-# also report by sector counts towards the total once.
+# variable between them, e.g. Primary Energy, Final Energy, Emissions|CO2 or Carbon Capture. What
+# the OptiFlow Mapping reports under a total counts towards it too, except below a stem without
+# one: stored CO2 (Carbon Capture|Geological Storage) counts where it is captured. A Conversion
+# Note says what the total counts, as it holds only what Balmorel models. Demand that the sector
+# rules (demand_categories.csv, demand_users.csv) also report by sector counts towards the total
+# once; its sector copies count towards the sector's total over all carriers instead, e.g.
+# Final Energy|Industry, whose Conversion Note also gives the final demand under no sector.
 # note (optional): a Conversion Note for every IAMC Scenario with values under the stem, e.g. on
 # what Balmorel's results leave out of it.
 #
@@ -60,7 +63,8 @@
 # 'Final Energy|Gases|Gas' is also reported under 'Final Energy|Industry|Gases|Gas'. Where the
 # sector has no such IAMC Variable, the rows go to the sector's Other, e.g. solar heating to
 # 'Final Energy|Residential and Commercial|Other'. Like demand's, the sector copies don't count
-# towards the total again.
+# towards the total again, but towards the sector's total over all carriers, e.g.
+# Final Energy|Industry.
 #
 # Prices (quantity 'price') are per region or area: a country's is their mean weighted by the
 # commodity's annual demand there, and a country without demand has none. They are reported
@@ -72,7 +76,7 @@ quantity,commodity,area_kind,stem,total,sector,note
 capacity,ELECTRICITY,,Capacity|Electricity
 additions,ELECTRICITY,,Capacity Additions|Electricity,,,"New installations per year: the rise in the capacity Balmorel has invested in since the previous model year, divided by the years between them, so an investment counts once, spread over those years. A unit whose invested capacity falls, as a vintage reaches the end of its lifetime, adds 0; retirements are not subtracted, as Capacity|… holds the capacity in place. Exogenous capacity is input data, so it adds nothing."
 output,ELECTRICITY,,Secondary Energy|Electricity
-demand,ELECTRICITY,,Final Energy|Electricity,Final Energy,,"Balmorel's exogenous electricity demand isn't split by sector, so only the parts of carbon capture, transport and the heat units of individual and industry areas are also reported by sector. Includes the electricity that heat units in individual and industry areas use, and that of carbon capture, electric vehicles and the transport add-on where the results give it; leaves out what the OptiFlow add-on uses, unless the OptiFlow Mapping reports it, e.g. that of direct air capture."
+demand,ELECTRICITY,,Final Energy|Electricity,Final Energy,,"Balmorel's exogenous electricity demand is split by sector only with Input Data, by its Demand Users (demand_users.csv); without, only the parts of carbon capture, transport and the heat units of individual and industry areas are also reported by sector. Includes the electricity that heat units in individual and industry areas use, and that of carbon capture, electric vehicles and the transport add-on where the results give it; leaves out what the OptiFlow add-on uses, unless the OptiFlow Mapping reports it, e.g. that of direct air capture."
 trade,ELECTRICITY,,Trade|Secondary Energy|Electricity [Volume]
 capacity,HEAT,district heating,Capacity|Heat
 additions,HEAT,district heating,Capacity Additions|Heat,,,"New installations per year: the rise in the capacity Balmorel has invested in since the previous model year, divided by the years between them, so an investment counts once, spread over those years. A unit whose invested capacity falls, as a vintage reaches the end of its lifetime, adds 0; retirements are not subtracted, as Capacity|… holds the capacity in place. Exogenous capacity is input data, so it adds nothing."
@@ -94,10 +98,10 @@ emissions,HEAT,district heating,Emissions|CO2|Energy|Supply|Heat,Emissions|CO2
 emissions,HYDROGEN,,Emissions|CO2|Energy|Supply|Hydrogen,Emissions|CO2
 emissions,HEAT,industry,Emissions|CO2|Energy|Demand|Industry,Emissions|CO2,,"Covers only the heat units of Balmorel's industry areas, for the heat they make. Industry's other fuel use is not in Balmorel."
 emissions,HEAT,individual,Emissions|CO2|Energy|Demand|Residential and Commercial,Emissions|CO2,,"Covers only the heat units of Balmorel's individual areas, for the heat they make. Other fuel use in buildings is not in Balmorel."
-captured,ELECTRICITY,,Carbon Capture|Energy|Supply|Electricity
-captured,HEAT,district heating,Carbon Capture|Energy|Supply|Heat
-captured,HYDROGEN,,Carbon Capture|Energy|Supply|Hydrogen
-captured,HEAT,industry,Carbon Capture|Energy|Demand|Industry,,,Covers only the heat units of Balmorel's industry areas.
+captured,ELECTRICITY,,Carbon Capture|Energy|Supply|Electricity,Carbon Capture
+captured,HEAT,district heating,Carbon Capture|Energy|Supply|Heat,Carbon Capture
+captured,HYDROGEN,,Carbon Capture|Energy|Supply|Hydrogen,Carbon Capture
+captured,HEAT,industry,Carbon Capture|Energy|Demand|Industry,Carbon Capture,,Covers only the heat units of Balmorel's industry areas.
 removal,ELECTRICITY,,Carbon Removal|Geological Storage
 removal,HEAT,,Carbon Removal|Geological Storage
 removal,HYDROGEN,,Carbon Removal|Geological Storage

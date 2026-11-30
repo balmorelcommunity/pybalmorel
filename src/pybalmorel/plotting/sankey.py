@@ -28,10 +28,11 @@ from matplotlib.patches import PathPatch, Polygon, Rectangle
 from matplotlib.path import Path as DrawPath
 
 from ..formatting import fuel_colours
-from ..iamc.reader import read_mainresults
+from ..iamc.convert import check_users
+from ..iamc.reader import exogenous_category, read_input_data, read_mainresults
 from ..iamc.rules import (addon_origin, import_unit, load_definitions, load_rules, match_area_kinds,
                           match_demand_categories, match_mapping_rules, match_optiflow_rules, not_reported,
-                          optiflow_unit, reported_stems)
+                          optiflow_unit, reported_stems, sector_sums, user_sectors)
 
 if TYPE_CHECKING:
     from ..classes import MainResults
@@ -109,7 +110,8 @@ def sankey_flows(data: "MainResults | pd.DataFrame | tuple[pd.DataFrame, pd.Data
                  iamc_scenario: str | int | None = None,
                  rules: dict[str, str | Path | pd.DataFrame] | None = None,
                  optiflow: dict[str, str | Path | None] | None = None,
-                 definitions: str | Path | None = None) -> pd.DataFrame:
+                 definitions: str | Path | None = None,
+                 input_data: str | Path | dict[str, str | Path | None] | None = None) -> pd.DataFrame:
     """Make the flow table a Sankey diagram draws, from MainResults or from IAMC data.
 
     From MainResults, sources are units' fuel input by Fuel Category (the Source the Mapping
@@ -119,15 +121,18 @@ def sankey_flows(data: "MainResults | pd.DataFrame | tuple[pd.DataFrame, pd.Data
     on to Losses ('loss'). Heat made in district heating areas goes to District Heat, and heat
     made in areas where it isn't centralized heat to On-site Heat. Final demand goes to its
     Final Energy Sector, or to Final Energy where it has none; transmission to and from places
-    outside the selection to Exports and from Imports, per direction. The OptiFlow add-on's
-    demand goes to OptiFlow, and what the OptiFlow Mapping reports it giving back flows from
-    OptiFlow. Where a commodity's inflow and outflow don't add up, the rest goes to or comes
+    outside the selection to Exports and from Imports, per direction. With Input Data, exogenous
+    demand per region goes to its Demand Users' sectors, and individual areas' demand to
+    Residential and Commercial by their users' shares, where to_iamc splits them too (see
+    split_by_users). The OptiFlow add-on's demand goes to OptiFlow, and what the OptiFlow
+    Mapping reports it giving back flows from OptiFlow. Where a commodity's inflow and outflow don't add up, the rest goes to or comes
     from Unaccounted.
 
     From IAMC data, Secondary Energy flows from its Source (or the commodity it was made of) to
     its commodity, Heat being District Heat; where Primary Energy by Source and use is reported too, the difference is
     'loss'. Final Energy flows from its carrier's node to its sector, or to Final Energy for
-    what no sector holds, and Trade to Exports or from Imports, net. Commodities' residuals go
+    what no sector holds; Residential and Commercial gets only what Residential and Commercial
+    don't hold, as it is their sum. Trade flows to Exports or from Imports, net. Commodities' residuals go
     to Unaccounted, which shows what the IAMC data leaves out, such as what electrolysers take
     in.
 
@@ -162,6 +167,10 @@ def sankey_flows(data: "MainResults | pd.DataFrame | tuple[pd.DataFrame, pd.Data
             Balmorel scenario, as in to_iamc. Defaults to None.
         definitions (str | Path | None, optional): Folder with your own Definitions Snapshot,
             whose regions name the IAMC Regions of Balmorel countries. Defaults to None.
+        input_data (str | Path | dict[str, str | Path | None] | None, optional): The Input Data
+            GDX of the scenario, as in to_iamc, to draw exogenous demand under its Demand Users'
+            sectors. MainResults only; IAMC data is split by to_iamc's input_data. Defaults to
+            None.
 
     Returns:
         pd.DataFrame: Columns From, To, Kind and Value; with `iamc`, From, To, Kind,
@@ -172,12 +181,17 @@ def sankey_flows(data: "MainResults | pd.DataFrame | tuple[pd.DataFrame, pd.Data
             raise Exception("Compare with IAMC data by passing MainResults as the data, not IAMC data.")
         if regions is not None or areas is not None:
             raise Exception("IAMC data is per IAMC Region; choose what to cover with countries, not regions or areas.")
+        if input_data is not None:
+            raise Exception("Input Data splits MainResults; IAMC data is split by Demand User when to_iamc is given "
+                            "input_data.")
         flows = iamc_flows(data, year, scenario, countries, rules, definitions)
         return finish_flows(flows, unit, filter)
 
     scenario = pick(scenario, list(data.sc), "scenario")
     long = read_mainresults(data, optiflow, by_region=True, scenarios=scenario)
-    flows = finish_flows(mainresults_flows(long, year, scenario, countries, regions, areas, rules), unit, filter)
+    users = read_input_data(data, input_data, scenarios=scenario) if input_data is not None else None
+    flows = finish_flows(mainresults_flows(long, year, scenario, countries, regions, areas, rules, users), unit,
+                         filter)
     if iamc is None:
         return flows
     if regions is not None or areas is not None:
@@ -352,7 +366,8 @@ def mainresults_flows(long: pd.DataFrame,
                       countries: str | list[str] | None = None,
                       regions: str | list[str] | None = None,
                       areas: str | list[str] | None = None,
-                      rules: dict[str, str | Path | pd.DataFrame] | None = None) -> pd.DataFrame:
+                      rules: dict[str, str | Path | pd.DataFrame] | None = None,
+                      users: pd.DataFrame | None = None) -> pd.DataFrame:
     """Make the flow table of one scenario and year from the Reader's long table.
 
     Args:
@@ -365,6 +380,8 @@ def mainresults_flows(long: pd.DataFrame,
         areas (str | list[str] | None, optional): Balmorel areas to cover. Defaults to None.
         rules (dict[str, str | Path | pd.DataFrame] | None, optional): Rule rows that take
             precedence over the shipped ones. Defaults to None.
+        users (pd.DataFrame | None, optional): The Demand Users' demand from read_input_data.
+            Defaults to None, none.
 
     Returns:
         pd.DataFrame: The flow table (From, To, Kind, Value) in TWh.
@@ -417,7 +434,9 @@ def mainresults_flows(long: pd.DataFrame,
     links = []
     nodes = set()
     unit_links(rows[rows["inside"]], tables, node_of, links, nodes)
-    demand_links(rows[rows["inside"]], tables, node_of, final_sectors, level == "area", links, nodes)
+    if users is not None and not users.empty:
+        users = users[(users["scenario"] == scenario) & (users["year"].astype(str) == str(year))]
+    demand_links(rows[rows["inside"]], tables, node_of, final_sectors, level == "area", users, links, nodes)
     if level != "area":
         transmission_links(rows, level, names, area_places, node_of, links, nodes)
     heat_exchange_links(rows, level, names, area_places, tables, node_of, links, nodes)
@@ -561,11 +580,12 @@ def source_of(fuel: str, template: str, area_kind: str, categories: dict[str, st
 
 
 def demand_links(rows: pd.DataFrame, tables: dict[str, pd.DataFrame], node_of, final_sectors: dict,
-                 areas_only: bool, links: list, nodes: set) -> None:
+                 areas_only: bool, users: pd.DataFrame | None, links: list, nodes: set) -> None:
     """Links of demand: final demand to its sector, losses to Losses, OptiFlow's to OptiFlow.
 
     Other categories, such as what storage, electrolysers or heat units take, are left out, as
-    units' input gives them.
+    units' input gives them. With Demand Users, what they split goes to their sectors
+    (split_by_users).
 
     Args:
         rows (pd.DataFrame): Rows of the long table in the selection, with 'area_kind'.
@@ -573,26 +593,92 @@ def demand_links(rows: pd.DataFrame, tables: dict[str, pd.DataFrame], node_of, f
         node_of (Callable[[str, str], str]): Node of a commodity in an Area Kind.
         final_sectors (dict): Final Energy Sector of on-site use per (commodity, Area Kind).
         areas_only (bool): Leave out demand per region, as areas are chosen.
+        users (pd.DataFrame | None): The Demand Users' demand of the scenario and year from
+            read_input_data; None for none.
         links (list): Links (From, To, Kind, Value), appended to.
         nodes (set): Commodity nodes to balance, added to.
     """
     demand = rows[rows["quantity"] == "demand"]
     if areas_only:
         demand = demand[demand["area"] != ""]
-    demand = demand.groupby(["commodity", "demand_category", "area_kind"], as_index=False)["value"].sum()
-    rules = match_demand_categories(demand, tables["demand_categories"], demand["area_kind"])
-    for row, final, rule_sector in zip(demand.itertuples(), rules["final"], rules["sector"]):
+    demand = demand.groupby(["commodity", "demand_category", "area_kind", "balmorel_region", "area"],
+                            as_index=False)["value"].sum()
+    rules = match_demand_categories(demand, tables["demand_categories"], demand["area_kind"]).fillna("")
+    sector = rules["sector"].map(lambda rule_sector: rule_sector.split("|")[0])
+    on_site = pd.Series([node_of(commodity, kind).startswith(on_site_prefix)
+                         for commodity, kind in zip(demand["commodity"], demand["area_kind"])], index=demand.index)
+    of_kind = pd.Series([final_sectors.get(key, "") for key in zip(demand["commodity"], demand["area_kind"])],
+                        index=demand.index)
+    demand = demand.assign(final=rules["final"], sector=sector.where((sector != "") | ~on_site, of_kind))
+    if users is not None and not users.empty:
+        demand = split_by_users(demand, users, tables["demand_users"])
+    demand = demand.groupby(["commodity", "demand_category", "area_kind", "final", "sector"],
+                            as_index=False)["value"].sum()
+    for row in demand.itertuples():
         node = node_of(row.commodity, row.area_kind)
         nodes.add(node)
         if row.demand_category in loss_categories:
             links.append((node, losses, "loss", row.value))
         elif row.demand_category == optiflow_category:
             links.append((node, optiflow_node, "flow", row.value))
-        elif final == "yes":
-            sector = rule_sector.split("|")[0] if rule_sector else ""
-            if not sector and node.startswith(on_site_prefix):
-                sector = final_sectors.get((row.commodity, row.area_kind), "")
-            links.append((node, sector or final_energy, "flow", row.value))
+        elif row.final == "yes":
+            links.append((node, row.sector or final_energy, "flow", row.value))
+
+
+def split_by_users(demand: pd.DataFrame, users: pd.DataFrame, demand_users: pd.DataFrame) -> pd.DataFrame:
+    """Move demand to the sectors of the Demand Users it belongs to, where to_iamc splits it too.
+
+    Final exogenous demand per region goes, by each user's part, to the user's sector
+    (drawn_sector), or to none for a user without a 'demand_users' row. Demand under a sum of sectors
+    (sector_sums), such as an individual area's under Residential and Commercial, goes to its
+    users' sectors by their shares of the area's demand, unless a user with demand there has no
+    row. As in to_iamc, a place isn't split where its users don't add up to the results'
+    exogenous demand within user_tolerance (check_users).
+
+    Args:
+        demand (pd.DataFrame): Demand per commodity, demand category, Area Kind, Balmorel region
+            and area, with 'final' and 'sector' (the node it goes to, '' for Final Energy).
+        users (pd.DataFrame): The Demand Users' demand of one scenario and year (read_input_data).
+        demand_users (pd.DataFrame): The 'demand_users' rule table.
+
+    Returns:
+        pd.DataFrame: The same columns, with the split rows in place of what they split.
+    """
+    checked = check_users(users.assign(iamc_scenario=users["scenario"], region=users["country"]), demand_users,
+                          set(), [])
+    checked = checked.assign(drawn=checked["user_sector"].map(drawn_sector))
+    by_region = checked[checked["area"] == ""]
+    by_area = checked[checked["area"] != ""]
+    blocked = by_area.loc[(by_area["user_sector"] == "") & (by_area["value"].abs() >= noise), "area"]
+    by_area = by_area[~by_area["area"].isin(set(blocked))]
+
+    region_keys = ["commodity", "balmorel_region"]
+    in_region = ((demand["demand_category"] == exogenous_category) & (demand["area"] == "")
+                 & (demand["final"] == "yes")
+                 & pd.MultiIndex.from_frame(demand[region_keys]).isin(pd.MultiIndex.from_frame(by_region[region_keys])))
+    in_area = demand["sector"].isin(set(sector_sums)) & demand["area"].isin(set(by_area["area"]))
+    shares = [(demand[in_region], by_region[region_keys + ["share", "drawn"]], region_keys),
+              (demand[in_area], by_area[["area", "share", "drawn"]], ["area"])]
+    split = [rows.merge(parts, on=keys) for rows, parts, keys in shares]
+    split = [rows.assign(value=rows["value"] * rows["share"], sector=rows["drawn"]).drop(columns=["share", "drawn"])
+             for rows in split]
+    return pd.concat([demand[~in_region & ~in_area], *split], ignore_index=True)
+
+
+def drawn_sector(sectors: str) -> str:
+    """The node a Demand User's demand goes to: the first of its sectors that isn't a sum of others.
+
+    Args:
+        sectors (str): The 'sector' cell of its 'demand_users' row, e.g.
+            'Residential;Residential and Commercial'; '' for a user without a row.
+
+    Returns:
+        str: The sector's first segment, e.g. 'Residential' or 'Transportation' for
+            'Transportation|Rail'; '' for none, which goes to Final Energy.
+    """
+    listed = user_sectors(sectors)
+    parts = [sector for sector in listed if sector not in sector_sums] or listed
+    return parts[0].split("|")[0] if parts else ""
 
 
 def transmission_links(rows: pd.DataFrame, level: str, names: list[str] | None, area_places: dict[str, pd.Series],
@@ -925,7 +1011,9 @@ def final_energy_links(values: pd.Series, tables: dict[str, pd.DataFrame], commo
     up to what Biomass flows into Gases, so its biomass doesn't count twice, and from Biomass
     beyond that, as fuel that is Primary Energy where it is used. Only the most detailed
     carriers count, not those with children or aggregates. A sector's Other, and sub-sectors
-    (e.g. 'Final Energy|Carbon Management|Carbon Capture and Storage|...'), are left out.
+    (e.g. 'Final Energy|Carbon Management|Carbon Capture and Storage|...'), are left out. A sum
+    of sectors (sector_sums), such as Residential and Commercial, gets only what its parts
+    don't hold.
 
     Args:
         values (pd.Series): Values by IAMC Variable.
@@ -979,11 +1067,15 @@ def final_energy_links(values: pd.Series, tables: dict[str, pd.DataFrame], commo
     for sector, carriers in by_sector.items():
         if not sector:
             continue
+        parts = [by_sector.get(part, {}) for part in sector_sums.get(sector, ())]
         for carrier in leaves(set(carriers)):
             if carrier == other:
                 continue
-            links += drawn(carrier, sector, carriers[carrier])
-            in_sectors[carrier] = in_sectors.get(carrier, 0.0) + carriers[carrier]
+            value = carriers[carrier] - sum(part.get(carrier, 0.0) for part in parts)
+            if parts and abs(value) <= noise + relative_tolerance * abs(carriers[carrier]):
+                continue
+            links += drawn(carrier, sector, value)
+            in_sectors[carrier] = in_sectors.get(carrier, 0.0) + value
     unsectored = by_sector.get("", {})
     for carrier in leaves(set(unsectored)):
         rest = unsectored[carrier] - in_sectors.get(carrier, 0.0)
@@ -1021,8 +1113,9 @@ styles = {
 # Energy. Commodities are ordered to cross the fewest links, ties in this order.
 source_order = [imports, "Coal", "Gas", "Oil", "Nuclear", "Biomass", "Hydro", "Wind", "Solar", "Geothermal",
                 "Ocean", ambient_heat, other, unaccounted, grid]
-sink_order = ["Residential and Commercial", "Industry", "Transportation", "Carbon Management", "Bunkers",
-              final_energy, optiflow_node, exports, losses, unaccounted, grid]
+sink_order = ["Residential", "Commercial", "Residential and Commercial", "Industry", "Transportation",
+              "Carbon Management", "Other Sector", "Bunkers", final_energy, optiflow_node, exports, losses,
+              unaccounted, grid]
 inner_order = ["Electricity", "Hydrogen", "Gases", "Liquids", district_heat, on_site_prefix + "Heat", optiflow_node]
 # Geometry, in column spacings (x) and shares of the tallest column (y)
 node_width = 0.04

@@ -2,13 +2,16 @@
 GAMS-dependent tests of the IAMC conversion on the example MainResults: the
 IAMC totals of electricity, heat, hydrogen, CO2 and primary energy equal the raw results, as
 do electricity trade per region, centralized heat and hydrogen balances, and the electricity and
-carbon prices, and Mapping Rules and Fuel Categories cover every unit. Needs a GAMS installation and the shipped Definitions Snapshot.
+carbon prices, and Mapping Rules and Fuel Categories cover every unit. With Input Data, final energy is
+split by sector without changing what is reported without it. Needs a GAMS installation and the shipped
+Definitions Snapshot.
 
 Created on 23.11.2026
 @author: Claude, Anthropic
          Mathias Berg Rosendal, PostDoc at DTU Wind and Energy Systems
 """
 import os
+from pathlib import Path
 import pandas as pd
 import pytest
 
@@ -480,3 +483,64 @@ def test_read_only_some_scenarios(results: MainResults, raw: pd.DataFrame) -> No
         read_mainresults(results, scenarios=["Example4"])
     with pytest.raises(Exception, match="OptiFlow results are given for scenarios \\['Example4'\\]"):
         read_mainresults(results, scenarios="Example2", optiflow={"Example4": None})
+
+
+@pytest.fixture(scope="module")
+def split(results: MainResults, example3_input_data: Path) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """The IAMC data with Input Data for Example3 only."""
+    return results.to_iamc("Balmorel", input_data={"Example3": example3_input_data})
+
+
+def test_input_data_leaves_carriers_alone(converted: tuple[pd.DataFrame, pd.DataFrame],
+                                          split: tuple[pd.DataFrame, pd.DataFrame]) -> None:
+    """Input Data adds sectors only: the totals and carriers are those without it, and the
+    scenarios without Input Data are as without."""
+    data, _ = split
+    unsplit, _ = converted
+    for variable in ("Final Energy", "Final Energy|Electricity", "Final Energy|Heat", "Emissions|CO2",
+                     "Emissions|CO2|Energy|Demand"):
+        pd.testing.assert_series_equal(total(data, variable), total(unsplit, variable), check_names=False,
+                                       rtol=1e-9)
+    years = [column for column in data.columns if isinstance(column, int)]
+    without = ["Example1", "Example2"]
+    pd.testing.assert_frame_equal(data[data["Scenario"].isin(without)].dropna(how="all", subset=years)
+                                  .sort_values(["Scenario", "Region", "Variable"]).reset_index(drop=True),
+                                  unsplit[unsplit["Scenario"].isin(without)].dropna(how="all", subset=years)
+                                  .sort_values(["Scenario", "Region", "Variable"]).reset_index(drop=True))
+
+
+def test_input_data_splits_by_sector(results: MainResults, split: tuple[pd.DataFrame, pd.DataFrame],
+                                     region_countries: pd.Series,
+                                     demand_user_shares: dict[tuple[str, str], dict[str, float]]) -> None:
+    """Each region's exogenous electricity goes to its Demand Users' sectors by their shares,
+    but DK1's, whose users don't add up to its results, which a Conversion Note names. All
+    individual areas split, so Residential and Commercial is the sum of its parts, and a heat
+    user's share of their emissions is its share of their heat demand. Industry areas' users
+    have rows, so no note names them."""
+    data, notes = split
+    shares = demand_user_shares[("ELECTRICITY", "")]
+    demand = results.get_result("EL_DEMAND_YCR").astype({"Scenario": str, "Country": str, "Region": str,
+                                                          "Category": str})
+    exogenous = demand[(demand["Scenario"] == "Example3") & (demand["Category"] == "EXOGENOUS")
+                       & demand["Country"].isin(set(region_countries)) & (demand["Region"] != "DK1")]
+    assert exogenous["Value"].sum() > 0
+    other = total(data, "Final Energy|Other Sector|Electricity")
+    assert other["Example3"] == pytest.approx(shares["OTHER"] * exogenous["Value"].sum() * twh_to_ej, rel=1e-9)
+    assert other[["Example1", "Example2"]].eq(0).all()
+
+    for stem in ("Final Energy", "Final Energy|Electricity", "Emissions|CO2|Energy|Demand"):
+        sector = stem.replace("|Electricity", "") if stem != "Final Energy|Electricity" else "Final Energy"
+        carrier = "|Electricity" if stem == "Final Energy|Electricity" else ""
+        parts = (total(data, f"{sector}|Residential{carrier}") + total(data, f"{sector}|Commercial{carrier}"))
+        assert parts["Example3"] > 0, stem
+        assert parts["Example3"] == pytest.approx(
+            total(data, f"{sector}|Residential and Commercial{carrier}")["Example3"], rel=1e-9), stem
+    emissions = total(data, "Emissions|CO2|Energy|Demand|Residential and Commercial")["Example3"]
+    assert total(data, "Emissions|CO2|Energy|Demand|Residential")["Example3"] == pytest.approx(
+        demand_user_shares[("HEAT", "individual")]["RESIDENTIAL"] * emissions, rel=1e-9)
+
+    texts = notes.loc[notes["Scenario"] == "Example3", "Note"]
+    assert texts.str.contains("The ELECTRICITY demand of the Demand Users in the Input Data is not within 0.1% of "
+                              "the results' EXOGENOUS demand in Balmorel regions DK1 of Denmark").any()
+    assert not texts.str.contains("The HEAT demand of the Demand Users").any()
+    assert not notes["Note"].str.contains("has no row in the 'demand_users' rules").any()

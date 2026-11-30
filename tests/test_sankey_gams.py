@@ -6,14 +6,15 @@ Created on 26.11.2026
 
 GAMS-dependent tests of the Sankey on the example MainResults: commodities balance at every
 level of selection, what units make agrees with the IAMC data the converter makes of the same
-results, and the MainResults methods draw. Needs a GAMS installation and the shipped
-Definitions Snapshot.
+results, the MainResults methods draw, and Input Data splits final energy by sector as in the
+IAMC data. Needs a GAMS installation and the shipped Definitions Snapshot.
 """
 #%% ------------------------------- ###
 ###        0. Script Settings       ###
 ### ------------------------------- ###
 
 import os
+from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import numpy as np
@@ -124,3 +125,33 @@ def test_mainresults_methods(results: MainResults, long: pd.DataFrame, converted
 
     with pytest.raises(Exception, match="only be compared for countries"):
         results.sankey_flows(2050, scenario="Example1", regions="DK1", iamc=converted)
+
+
+def test_input_data_splits_final_energy(results: MainResults, long: pd.DataFrame, example3_input_data: Path,
+                                        demand_user_shares: dict[tuple[str, str], dict[str, float]]):
+    # Norway's exogenous electricity goes to its Demand Users' sectors by their shares, and the
+    # heat its individual areas make to Residential and Commercial by theirs, as in the IAMC data
+    flows = results.sankey_flows(2050, scenario="Example3", countries="NORWAY", input_data=example3_input_data)
+    links = flows[flows["Kind"] == "flow"].set_index(["From", "To"])["Value"]
+    exogenous = long.loc[(long["scenario"] == "Example3") & (long["year"] == 2050) & (long["country"] == "NORWAY")
+                         & (long["quantity"] == "demand") & (long["commodity"] == "ELECTRICITY")
+                         & (long["demand_category"] == "EXOGENOUS") & (long["area"] == ""), "value"].sum()
+    assert exogenous > 0
+    for user, sector in (("RESE", "Residential"), ("DATACENTER", "Commercial"), ("OTHER", "Other Sector")):
+        assert links[("Electricity", sector)] == pytest.approx(
+            demand_user_shares[("ELECTRICITY", "")][user] * exogenous, rel=1e-9), sector
+    assert ("Electricity", "Final Energy") not in links.index
+
+    residential, commercial = links[("On-site Heat", "Residential")], links[("On-site Heat", "Commercial")]
+    assert residential / (residential + commercial) == pytest.approx(
+        demand_user_shares[("HEAT", "individual")]["RESIDENTIAL"], rel=1e-9)
+    assert ("On-site Heat", "Residential and Commercial") not in links.index
+    unsplit = results.sankey_flows(2050, scenario="Example3", countries="NORWAY")
+    assert flows.groupby("From")["Value"].sum().to_dict() == pytest.approx(
+        unsplit.groupby("From")["Value"].sum().to_dict(), rel=1e-9)
+
+    split = results.to_iamc("Balmorel", input_data={"Example3": example3_input_data})
+    iamc = sankey_flows(split, 2050, scenario="Example3", countries="NORWAY")
+    iamc_links = iamc[iamc["Kind"] == "flow"].set_index(["From", "To"])["Value"]
+    assert iamc_links[("Electricity", "Other Sector")] == pytest.approx(links[("Electricity", "Other Sector")],
+                                                                        rel=1e-6)

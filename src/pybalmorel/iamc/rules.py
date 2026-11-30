@@ -44,6 +44,8 @@ rule_tables = {
                  "key": None},
     "ratios": {"columns": ["variable", "numerator", "denominator", "note"], "optional": ["note"],
                "key": ["variable"]},
+    "demand_users": {"columns": ["commodity", "demand_user", "sector", "emissions", "note"],
+                     "optional": ["emissions", "note"], "key": ["commodity", "demand_user"]},
 }
 mapping_keys = ["tech_type", "fuel", "commodity", "unit_pattern"]
 not_reported = "-"
@@ -83,6 +85,12 @@ carrier_placeholder = "{carrier}"
 final_quantity = "final"
 # Suffix of IAMC units per year, which cancels in a ratio of two such variables (see ratio_unit)
 per_year = "/yr"
+# Separates the Final Energy Sectors a Demand User counts under ('sector' column of the
+# 'demand_users' table), e.g. 'Residential;Residential and Commercial'
+sector_separator = ";"
+# Final Energy Sectors that the common definitions make the sum of sibling sectors, not their
+# parent; a Sankey diagram draws the siblings, and under the sum only what they don't hold
+sector_sums = {"Residential and Commercial": ("Residential", "Commercial")}
 
 
 #%% ------------------------------- ###
@@ -127,7 +135,7 @@ def load_rules(overrides: dict[str, str | Path | pd.DataFrame] | None = None) ->
     Args:
         overrides (dict[str, str | Path | pd.DataFrame] | None, optional): Rows to add per table,
             keyed by table name ('fuels', 'mapping', 'stems', 'aggregates', 'countries', 'areas',
-            'demand_categories', 'optiflow', 'ratios'), as a CSV path or DataFrame with that table's
+            'demand_categories', 'optiflow', 'ratios', 'demand_users'), as a CSV path or DataFrame with that table's
             columns. 'optiflow' rows replace the base OptiFlow Mapping. Defaults to None.
 
     Returns:
@@ -291,6 +299,13 @@ def load_rules(overrides: dict[str, str | Path | pd.DataFrame] | None = None) ->
             f"A stem's total must be above it, or above or at the part before '{source_placeholder}':\n"
             f"{tables['stems'][misplaced].to_string()}"
         )
+    demand_users = tables["demand_users"]
+    unclear = demand_users["sector"].map(lambda sectors: not user_sectors(sectors))
+    if unclear.any():
+        raise Exception(
+            f"'demand_users' rows need a sector, or several separated by '{sector_separator}':\n"
+            f"{demand_users[unclear].to_string()}"
+        )
     for pattern in tables["areas"]["pattern"]:
         try:
             re.compile(pattern)
@@ -333,6 +348,26 @@ def sector_variables(stem: str, sector: str) -> list[str]:
     return ["|".join([first, *levels[:length], rest]) for length in range(1, len(levels) + 1)]
 
 
+def sector_total(variable: str, sector: str) -> str:
+    """Name the sector's total over all carriers that a sector variable (sector_variables) counts towards.
+
+    Args:
+        variable (str): A sector variable, e.g.
+            'Final Energy|Carbon Management|Carbon Capture and Storage|Electricity'.
+        sector (str): The Final Energy Sector it was made with, e.g.
+            'Carbon Management|Carbon Capture and Storage'.
+
+    Returns:
+        str: The variable cut back to the deepest level of the sector it holds, e.g.
+            'Final Energy|Carbon Management|Carbon Capture and Storage'.
+    """
+    first = variable.split("|")[0]
+    levels = sector.split("|")
+    depth = next(length for length in range(len(levels), 0, -1)
+                 if variable.startswith("|".join([first, *levels[:length]]) + "|"))
+    return "|".join([first, *levels[:depth]])
+
+
 def sector_other(variable: str, sector: str) -> str:
     """Name the sector's Other that a sector variable (sector_variables) falls back to.
 
@@ -344,11 +379,19 @@ def sector_other(variable: str, sector: str) -> str:
         str: The variable cut back to the sector, with 'Other' below it, e.g.
             'Final Energy|Residential and Commercial|Other'.
     """
-    first = variable.split("|")[0]
-    levels = sector.split("|")
-    depth = next(length for length in range(len(levels), 0, -1)
-                 if variable.startswith("|".join([first, *levels[:length]]) + "|"))
-    return "|".join([first, *levels[:depth], "Other"])
+    return f"{sector_total(variable, sector)}|Other"
+
+
+def user_sectors(sectors: str) -> list[str]:
+    """Split the 'sector' cell of a 'demand_users' row into its Final Energy Sectors.
+
+    Args:
+        sectors (str): E.g. 'Residential;Residential and Commercial'.
+
+    Returns:
+        list[str]: E.g. ['Residential', 'Residential and Commercial']; empty for none.
+    """
+    return [sector.strip() for sector in sectors.split(sector_separator) if sector.strip()]
 
 
 def fill_carrier(stem: str, carrier: str) -> tuple[str, str]:
@@ -785,6 +828,21 @@ def check_rules(definitions: str | Path | None = None,
                                                         f"'{carrier}'"))
                 elif variable not in names and sector_other(variable, sector) not in names:
                     problems.append(("stems", variable, f"sector '{sector}' gives no IAMC Variable, nor an Other"))
+
+    # Demand Users: their sectors under the demand stems of their commodity, and their emissions
+    users = tables["demand_users"]
+    for commodity, sectors, emissions in users[["commodity", "sector", "emissions"]].drop_duplicates().itertuples(
+            index=False):
+        for sector in user_sectors(sectors):
+            for stem in demand_stems.loc[demand_stems["commodity"] == commodity, "stem"].unique():
+                for variable in sector_variables(stem, sector):
+                    if variable not in names:
+                        problems.append(("demand_users", variable, f"sector '{sector}' gives no IAMC Variable"))
+                    elif sector_total(variable, sector) not in names:
+                        problems.append(("demand_users", sector_total(variable, sector),
+                                         f"sector '{sector}' has no total over all carriers"))
+        if emissions and emissions not in names:
+            problems.append(("demand_users", emissions, "emissions is not an IAMC Variable"))
 
     units = variables.set_index("variable")["unit"]
     for variable, numerator, denominator in tables["ratios"][["variable", "numerator", "denominator"]].itertuples(

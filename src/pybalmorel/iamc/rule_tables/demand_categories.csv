@@ -12,8 +12,11 @@
 # stem with the sector after its first segment, at each level of the sector: with sector
 # 'Carbon Management|Carbon Capture and Storage', electricity demand is also reported under
 # 'Final Energy|Carbon Management|Electricity' and
-# 'Final Energy|Carbon Management|Carbon Capture and Storage|Electricity'. Sector totals over
-# all carriers are not reported, as the results give no sector all the energy it uses.
+# 'Final Energy|Carbon Management|Carbon Capture and Storage|Electricity'. Each also counts
+# towards the sector's total over all carriers at its level, e.g. Final Energy|Carbon Management.
+# As the results give no sector all the energy it uses, a Conversion Note says what such a total
+# counts, and gives the final demand under no sector. With Input Data, the Demand Users
+# (demand_users.csv) put parts of EXOGENOUS demand under sectors too.
 # carrier (optional, rows marked 'yes' only): the final energy carrier the category's demand is
 # reported as, instead of the commodity: its first segment takes the place of all after the
 # stem's first segment, and the rest goes below it. With carrier 'Liquids|Hydrogen', hydrogen
@@ -86,13 +89,13 @@ HYDROGEN,ENDO_INTERSTO,,no,
 HYDROGEN,DIST_LOSSES,,no,
 HYDROGEN,TRANS_LOSSES,,no,
 ELECTRICITY,EXOGENOUS,,yes,
-ELECTRICITY,EXO_TRANS,,yes,,Transportation,,"The transport add-on's exogenous electricity demand (EXO_TRANS) and that of electric vehicles (ENDO_EV), where the results give them. Balmorel's exogenous electricity demand isn't split by sector, so any transport use within it is not here."
-ELECTRICITY,ENDO_EV,,yes,,Transportation,,"The transport add-on's exogenous electricity demand (EXO_TRANS) and that of electric vehicles (ENDO_EV), where the results give them. Balmorel's exogenous electricity demand isn't split by sector, so any transport use within it is not here."
+ELECTRICITY,EXO_TRANS,,yes,,Transportation,,"The transport add-on's exogenous electricity demand (EXO_TRANS) and that of electric vehicles (ENDO_EV), where the results give them. Without Input Data, Balmorel's exogenous electricity demand isn't split by sector, so any transport use within it is not here; with it, that of its Demand Users for transport (demand_users.csv) is."
+ELECTRICITY,ENDO_EV,,yes,,Transportation,,"The transport add-on's exogenous electricity demand (EXO_TRANS) and that of electric vehicles (ENDO_EV), where the results give them. Without Input Data, Balmorel's exogenous electricity demand isn't split by sector, so any transport use within it is not here; with it, that of its Demand Users for transport (demand_users.csv) is."
 ELECTRICITY,ENDO_DR,,yes,
 ELECTRICITY,ENDOGENOUS_ELECT2HEAT,,on-site,Electricity
 ELECTRICITY,ON_SITE,,yes,
-ELECTRICITY,ON_SITE,individual,yes,,Residential and Commercial,,"Only the electricity that the heat units of Balmorel's individual areas use, such as heat pumps and electric boilers (ON_SITE). Balmorel's exogenous electricity demand isn't split by sector, so other electricity use in buildings is not here."
-ELECTRICITY,ON_SITE,industry,yes,,Industry,,"Only the electricity that the heat units of Balmorel's industry areas use, such as heat pumps and electric boilers (ON_SITE). Balmorel's exogenous electricity demand isn't split by sector, so industry's other electricity use is not here."
+ELECTRICITY,ON_SITE,individual,yes,,Residential and Commercial,,"Only the electricity that the heat units of Balmorel's individual areas use, such as heat pumps and electric boilers (ON_SITE). Without Input Data, Balmorel's exogenous electricity demand isn't split by sector, so other electricity use in buildings is not here; with it, that of its Demand Users for buildings (demand_users.csv) is."
+ELECTRICITY,ON_SITE,industry,yes,,Industry,,"Only the electricity that the heat units of Balmorel's industry areas use, such as heat pumps and electric boilers (ON_SITE). Without Input Data, Balmorel's exogenous electricity demand isn't split by sector, so industry's other electricity use is not here; with it, that of its Demand Users for industry (demand_users.csv) is."
 ELECTRICITY,ENDO_H2,,no,
 ELECTRICITY,ENDO_BIOMETHANE,,no,
 ELECTRICITY,ENDO_CCS,,yes,,Carbon Management|Carbon Capture and Storage,,"Only the electricity Balmorel's CCS units use for the CO2 they capture (ENDO_CCS). Direct air capture and other capture in the OptiFlow add-on use electricity within OptiFlow's demand (ENDO_OPTIFLOW), which is reported here only where the OptiFlow Mapping says so, as the base one does for compressing CO2."

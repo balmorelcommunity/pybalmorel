@@ -92,6 +92,18 @@ optiflow_symbol = "VFLOW_Opti_C"
 optiflow_columns = {"Y": "year", "CCC": "country", "IPROCFROM": "from_process", "IPROCTO": "to_process",
                     "FLOW": "flow", "value": "value"}
 optiflow_prefix = "Optiflow_"
+# The symbols of a scenario's Input Data (its compiled '<scenario>_input_data.gdx') that split
+# exogenous demand by Demand User, in MWh, with the symbol of the same demand in the results and
+# the column there that says where it is. Their domains are year, place and Demand User.
+input_data_symbols = [
+    {"symbol": "DE", "commodity": "ELECTRICITY", "place": "Region", "results": "EL_DEMAND_YCR"},
+    {"symbol": "DH", "commodity": "HEAT", "place": "Area", "results": "H_DEMAND_YCRA"},
+]
+input_data_columns = ["year", "place", "demand_user", "value"]
+# From the MWh of Input Data to the TWh of results
+input_data_factor = 1e-6
+# The demand category of the results that the Demand Users of Input Data add up to
+exogenous_category = "EXOGENOUS"
 # Columns naming where something is, whose country the Country column gives
 place_columns = ["Region", "Area", "From"]
 # Columns that give the Balmorel region of a row, and of where exchange goes, when the Reader
@@ -322,6 +334,112 @@ def read_optiflow(results: "MainResults", optiflow: dict[str, str | Path | None]
         tables.append(flows)
     return pd.concat(tables, ignore_index=True) if tables else pd.DataFrame()
 
+
+#%% ------------------------------- ###
+###          2. Input Data          ###
+### ------------------------------- ###
+
+def read_input_data(results: "MainResults",
+                    input_data: str | Path | dict[str, str | Path | None],
+                    scenarios: str | list[str] | None = None) -> pd.DataFrame:
+    """Read the exogenous demand of each Demand User from Input Data, next to the results'
+    exogenous demand at the same place.
+
+    Electricity demand (DE) is per region and Demand User, heat demand (DH) per area and
+    Demand User. Only places and years the scenario's results have demand for are kept.
+
+    Args:
+        results (MainResults): The loaded result files.
+        input_data (str | Path | dict[str, str | Path | None]): The Input Data GDX of every
+            scenario, or one per scenario; None, or a scenario not listed, for none.
+        scenarios (str | list[str] | None, optional): Read only these scenarios. Defaults to
+            None, all scenarios.
+
+    Returns:
+        pd.DataFrame: One row per scenario, year, place and Demand User, with scenario, year,
+            country, balmorel_region, area ('' for electricity), commodity, demand_category
+            (exogenous_category), demand_user, value (the user's demand), results (the results'
+            exogenous demand at the place and year, on every row of it) and value_unit ('TWh').
+            A place the results have demand for and the Input Data has no users at gets one
+            row with demand_user '' and value 0; users at a place without exogenous demand in
+            the results have results 0. No rows if no scenario has Input Data.
+    """
+    if isinstance(input_data, dict):
+        unknown = [scenario for scenario in input_data if scenario not in results.sc]
+        if unknown:
+            raise Exception(f"Input Data is given for scenarios {unknown}, which the results don't have "
+                            f"({results.sc}).")
+    if scenarios is not None:
+        results = select_scenarios(results, [scenarios] if isinstance(scenarios, str) else scenarios)
+    sources = {scenario: input_data.get(scenario) if isinstance(input_data, dict) else input_data
+               for scenario in results.sc}
+    sources = {scenario: Path(source) for scenario, source in sources.items() if source is not None}
+
+    # Symbols read per file, as scenarios often share one
+    read = {}
+    for source in dict.fromkeys(sources.values()):
+        if not source.exists():
+            scenarios_of = [scenario for scenario, path in sources.items() if path == source]
+            raise Exception(f"No Input Data at '{source}' for scenarios {scenarios_of}.")
+        container = gt.Container(system_directory=getattr(results, "_gams_system_directory", None))
+        symbols = [spec["symbol"] for spec in input_data_symbols]
+        try:
+            container.read(str(source.absolute()), symbols=symbols)
+        except Exception as error:
+            raise Exception(f"Could not read {symbols} from the Input Data '{source}': {error}")
+        read[source] = {}
+        for symbol in symbols:
+            records = container[symbol].records
+            if records is None or records.empty:
+                records = pd.DataFrame({column: pd.Series(dtype=float if column == "value" else str)
+                                        for column in input_data_columns})
+            records = records.set_axis(input_data_columns, axis=1)
+            read[source][symbol] = records.astype({column: str for column in input_data_columns if column != "value"})
+
+    tables = []
+    for spec in input_data_symbols:
+        if not sources or not any(has_symbol(results, scenario, spec["results"]) for scenario in sources):
+            continue
+        demand = results.get_result(spec["results"])
+        if demand.empty:
+            continue
+        place = spec["place"]
+        where = ["Country", "Region"] + (["Area"] if place == "Area" else [])
+        demand = demand.astype({column: str for column in ["Scenario", "Year", "Category"] + where})
+        for scenario, source in sources.items():
+            of_scenario = demand[demand["Scenario"] == scenario]
+            if of_scenario.empty:
+                continue
+            places = of_scenario[where].drop_duplicates(place)
+            exogenous = (of_scenario[of_scenario["Category"] == exogenous_category]
+                         .groupby(["Year", place], as_index=False)["Value"].sum()
+                         .rename(columns={"Year": "year", place: "place", "Value": "results"}))
+            users = read[source][spec["symbol"]]
+            users = users[users["year"].isin(set(of_scenario["Year"])) & users["place"].isin(set(places[place]))]
+            users = users.assign(value=users["value"] * input_data_factor)
+            table = users.merge(exogenous, on=["year", "place"], how="outer")
+            table = table.merge(places.rename(columns={place: "place"}), on="place", how="left")
+            tables.append(pd.DataFrame({
+                "scenario": scenario,
+                "year": table["year"].astype(int),
+                "country": table["Country"],
+                "balmorel_region": table["Region"] if place == "Area" else table["place"],
+                "area": table["place"] if place == "Area" else "",
+                "commodity": spec["commodity"],
+                "demand_category": exogenous_category,
+                "demand_user": table["demand_user"].fillna(""),
+                "value": table["value"].fillna(0.0),
+                "results": table["results"].fillna(0.0),
+                "value_unit": "TWh",
+            }))
+    if not tables:
+        return pd.DataFrame()
+    return pd.concat(tables, ignore_index=True)
+
+
+#%% ------------------------------- ###
+###            3. Helpers           ###
+### ------------------------------- ###
 
 def has_symbol(results: "MainResults", scenario: str, symbol: str) -> bool:
     """Whether one scenario's result file has a symbol.

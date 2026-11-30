@@ -1,0 +1,47 @@
+# The Final Energy Sectors of each Demand User: a user group of Balmorel's exogenous demand in
+# the Input Data (DEUSER of DE for electricity, DHUSER of DH for heat), read only when to_iamc or
+# sankey_flows is given Input Data. A region or area is split by its users only where their
+# demand adds up to the results' EXOGENOUS demand there within 0.1%; a Conversion Note names the
+# others, which are reported as without Input Data.
+#
+# Users of demand per region (electricity) split the commodity's EXOGENOUS demand: each user's
+# part is also reported under its sectors, as a demand category with a sector is
+# (demand_categories.csv), e.g. RESE's under 'Final Energy|Residential|Electricity'. A user
+# without a row counts under the commodity's demand stem only, and a Conversion Note gives its
+# amounts.
+# Users of demand per area (heat) split the area: what is used there with a Final Energy Sector
+# (the electricity and fuel its heat units use, the district heat it gets) also counts under
+# each user's sectors by the user's share of the area's demand, and the emissions of the
+# commodity made there under the user's emissions. An area with a user without a row isn't
+# split, and a Conversion Note names the users. Industry areas' users count under Industry,
+# which their rows have already, so they add nothing; their rows only keep the areas from that
+# note. District heating areas' users, such as RESH, need no row: nothing used there has a sector.
+#
+# sector: the Final Energy Sector, or several separated by ';', each reported at every level as
+# in demand_categories.csv, and counting towards the sector's total over all carriers, e.g.
+# Final Energy|Residential. 'Residential and Commercial' is a sibling of Residential and
+# Commercial in the common definitions, which is their sum, so users of either name it too. A
+# row of a split area counts under each sector once: those it has already (e.g. 'Residential
+# and Commercial' from demand_categories.csv) aren't added again.
+# emissions (optional, for users of demand per area): the IAMC Variable the user's share of the
+# area's emissions also goes under.
+# note (optional): a Conversion Note on the variables the user's demand is reported under.
+#
+# The rows fit DTU's Balmorel data. What each user holds is an assumption about that data, which
+# the notes state: there, RESE is households' electricity (and, as Balmorel requires, whatever
+# no other user holds), PII power-intensive industry only, and OTHER services, the rest of
+# industry and agriculture together. Pass your own rows for other data.
+commodity,demand_user,sector,emissions,note
+ELECTRICITY,RESE,Residential;Residential and Commercial,,"Demand User RESE of the Input Data, assumed to be households' electricity, as in DTU's data, where it is close to Eurostat's households. Balmorel puts exogenous electricity demand no other user holds in RESE too."
+ELECTRICITY,PII,Industry,,"Demand User PII of the Input Data, assumed to be power-intensive industry only, as in DTU's data. The rest of industry's electricity is in OTHER, under Other Sector."
+ELECTRICITY,DATACENTER,Commercial;Residential and Commercial,,"Demand User DATACENTER of the Input Data: data centres, assumed to be commercial. Other services' electricity is in OTHER, under Other Sector, in DTU's data."
+ELECTRICITY,OTHER,Other Sector,,"Demand User OTHER of the Input Data, assumed to be services, the industry that isn't power-intensive and agriculture together, as in DTU's data, which don't split them."
+ELECTRICITY,TRANS_TRAINS,Transportation|Rail,,Demand User TRANS_TRAINS of the Input Data: electric trains.
+ELECTRICITY,TRANS_BUS,Transportation|Bus,,Demand User TRANS_BUS of the Input Data: electric buses.
+ELECTRICITY,EV_DUMB,Transportation,,Demand User EV_DUMB of the Input Data: electric vehicles that charge without regard to prices.
+HEAT,RESIDENTIAL,Residential;Residential and Commercial,Emissions|CO2|Energy|Demand|Residential,"The share of what Balmorel's individual areas use for heat that their Demand User RESIDENTIAL (dwellings) has of their heat demand in the Input Data."
+HEAT,TERTIARY,Commercial;Residential and Commercial,Emissions|CO2|Energy|Demand|Commercial,"The share of what Balmorel's individual areas use for heat that their Demand User TERTIARY (services, which statistics call commercial and public services) has of their heat demand in the Input Data."
+HEAT,IND-PHH,Industry,,"Demand User IND-PHH of the Input Data: industry's process heat above 100 C."
+HEAT,IND-PHM,Industry,,"Demand User IND-PHM of the Input Data: industry's process heat at medium temperature."
+HEAT,IND-PHL,Industry,,"Demand User IND-PHL of the Input Data: industry's process heat below 100 C."
+HEAT,IND-SH,Industry,,"Demand User IND-SH of the Input Data: industry's space heating, below 100 C."

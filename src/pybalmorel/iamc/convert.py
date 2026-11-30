@@ -20,13 +20,14 @@ from typing import TYPE_CHECKING
 import numpy as np
 import pandas as pd
 
-from .reader import invested_category, read_mainresults
+from .reader import exogenous_category, invested_category, read_input_data, read_mainresults
 from .rules import (addon_origin, base_origin, carrier_placeholder, default_area_kind, fill_carrier,
                     fill_demand_carrier, fill_source, final_quantity, import_unit, load_definitions, load_rules,
                     load_template, match_area_kinds, match_demand_categories, match_mapping_rules,
                     match_optiflow_rules, not_reported,
                     on_site_final, optiflow_targets, optiflow_unit, passed_origin, per_year, pool_roles, ratio_unit,
-                    reported_stems, sector_other, sector_variables, source_placeholder, stem_top)
+                    reported_stems, sector_other, sector_total, sector_variables, source_placeholder, stem_top,
+                    user_sectors)
 from ..backcasting import pricelevel
 
 if TYPE_CHECKING:
@@ -70,9 +71,10 @@ relative_noise = 1e-6
 note_columns = ["Scenario", "Region", "Variable", "Note"]
 # Conversion Notes printed at most; to_iamc returns them all
 print_limit = 30
-# Columns only some quantities have, '' for the others
+# Columns only some quantities have, '' for the others; demand_user is the Demand User of the
+# Input Data a sector row (attach_sectors) is the part of
 optional_columns = ["demand_category", "to_area", "to_country", "stated_unit", "from_process", "to_process", "flow",
-                    "carrier"]
+                    "carrier", "demand_user"]
 # Columns that tell units apart
 unit_columns = ["unit_name", "tech_type", "fuel", "commodity"]
 # Quantities of CO2 given per unit but not per commodity
@@ -104,6 +106,9 @@ on_site = "ON_SITE"
 # a Conversion Note says it doesn't add up (and of all its demand that year, for regions with
 # little)
 balance_tolerance = 1e-2
+# Relative difference between the demand of a place's Demand Users in the Input Data and the
+# results' exogenous demand there above which the place isn't split by Demand User
+user_tolerance = 1e-3
 
 
 #%% ------------------------------- ###
@@ -119,7 +124,8 @@ def to_iamc(results: "MainResults",
             backup_units: str = "supply",
             backup_pattern: str = "GNR_BACKUP",
             optiflow: dict[str, str | Path | None] | None = None,
-            currency: dict[str, float] | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+            currency: dict[str, float] | None = None,
+            input_data: str | Path | dict[str, str | Path | None] | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Convert MainResults to IAMC data.
 
     Reports the IAMC Variables that the rule tables cover (see pybalmorel/iamc/rule_tables/), in the
@@ -137,6 +143,14 @@ def to_iamc(results: "MainResults",
     sends to district heating. Demand categories with a Final Energy Sector are also reported
     under that sector, e.g. what carbon capture uses under Final Energy|Carbon Management, and
     the transport add-on's electricity (EXO_TRANS, ENDO_EV) under Final Energy|Transportation.
+    Each sector's total over all carriers, e.g. Final Energy|Industry, sums what is reported
+    under it, and a Conversion Note gives the final demand that has no sector. With Input Data,
+    Balmorel's exogenous electricity demand is also reported under the Final Energy Sectors of
+    its Demand Users ('demand_users' rules), e.g. RESE's under Final Energy|Residential|Electricity
+    and Final Energy|Residential and Commercial|Electricity, and what individual areas use for
+    heat under Residential and under Commercial, by their heat Demand Users' shares, as are their
+    emissions. Where a region's or area's users don't add up to the results' exogenous demand
+    within 0.1%, a Conversion Note says so, and it isn't split.
     The hydrogen its synthetic fuels are made of (ENDO_OTHERTRANS) counts as liquids made of
     hydrogen, Final Energy|Liquids|Hydrogen and Final Energy|Transportation|Liquids|Hydrogen,
     not as Final Energy|Hydrogen. Where OptiFlow makes those fuels, the transport add-on must
@@ -180,7 +194,8 @@ def to_iamc(results: "MainResults",
             (variables.csv, regions.csv). Defaults to the snapshot shipped with pybalmorel.
         rules (dict[str, str | Path | pd.DataFrame] | None, optional): Rule rows that take
             precedence over the shipped ones, keyed by table ('fuels', 'mapping', 'stems',
-            'aggregates', 'countries', 'areas', 'demand_categories', 'ratios', 'optiflow'). 'optiflow' rows
+            'aggregates', 'countries', 'areas', 'demand_categories', 'ratios', 'optiflow',
+            'demand_users'). 'optiflow' rows
             replace the base OptiFlow Mapping as a whole. Defaults to None.
         backup_units (str, optional): 'supply' counts backup units' output as supply under their
             fuel, and reports their emissions; 'exclude' leaves both out. Their capacity is never
@@ -197,13 +212,19 @@ def to_iamc(results: "MainResults",
             them, e.g. {'USD_2010': 1.1} if it is worth 1.1 USD_2010. It beats pybalmorel's
             price-level tables, which give EUR and USD of the years they cover. Prices in other
             currencies are left out. Defaults to None.
+        input_data (str | Path | dict[str, str | Path | None] | None, optional): The Input Data
+            GDX holding DE and DH of every Balmorel scenario, or one per scenario (None, or a
+            scenario not listed, for none), to split exogenous demand by Demand User
+            (read_input_data). Defaults to None.
 
     Returns:
         tuple[pd.DataFrame, pd.DataFrame]: The IAMC data, and the Conversion Notes (columns
             Scenario, Region, Variable, Note).
     """
     long = read_mainresults(results, optiflow)
-    return convert(long, model, scenarios, template, definitions, rules, backup_units, backup_pattern, currency)
+    users = read_input_data(results, input_data) if input_data is not None else None
+    return convert(long, model, scenarios, template, definitions, rules, backup_units, backup_pattern, currency,
+                   users)
 
 
 def convert(long: pd.DataFrame,
@@ -214,11 +235,14 @@ def convert(long: pd.DataFrame,
             rules: dict[str, str | Path | pd.DataFrame] | None = None,
             backup_units: str = "supply",
             backup_pattern: str = "GNR_BACKUP",
-            currency: dict[str, float] | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
+            currency: dict[str, float] | None = None,
+            input_data: pd.DataFrame | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Convert the Reader's long table to IAMC data. See to_iamc for the arguments.
 
     Args:
         long (pd.DataFrame): The long table from read_mainresults.
+        input_data (pd.DataFrame | None, optional): The Demand Users' demand from
+            read_input_data. Defaults to None.
 
     Returns:
         tuple[pd.DataFrame, pd.DataFrame]: The IAMC data and the Conversion Notes.
@@ -256,6 +280,7 @@ def convert(long: pd.DataFrame,
     long = count_trade(long, tables["mapping"], notes)
     long = name_regions(long, tables["countries"], regions, notes)
     flows = name_regions(flows, tables["countries"], regions, notes)
+    users = name_users(input_data, scenarios, tables["countries"], regions, notes)
     long = attach_area_kinds(long, tables["areas"])
     long = exchange_heat(long, tables["mapping"], notes)
     reporting = reported_stems(tables["stems"])
@@ -264,13 +289,14 @@ def convert(long: pd.DataFrame,
     long = select_demand(long, tables["demand_categories"], notes)
     long = net_emissions(long, shares, linked, tables, notes)
     long = attach_stems(long, tables["stems"], names, notes)
-    long = attach_sectors(long, tables["demand_categories"], names, notes)
+    long, unsectored = attach_sectors(long, tables["demand_categories"], tables["demand_users"], users, names,
+                                      notes)
     long = attach_segments(long, tables, names, notes)
     long = treat_backup_units(long, backup_units, backup_pattern, notes)
     reported = report_optiflow(flows, tables["optiflow"], shares, reporting, names, notes)
     if not reported.empty:
         long = pd.concat((long, reported), ignore_index=True)
-    note_totals(long, reporting, notes)
+    note_totals(long, reporting, unsectored, names, notes)
     long = copy_to_aggregates(long, tables["aggregates"], names)
     prices = report_prices(prices, tables, regions, variables, currency, notes)
     if not prices.empty:
@@ -494,6 +520,29 @@ def name_regions(long: pd.DataFrame, countries: pd.DataFrame, regions: pd.DataFr
     return long[long["region"].notna()]
 
 
+def name_users(users: pd.DataFrame | None, scenarios: dict[str, str] | None, countries: pd.DataFrame,
+               regions: pd.DataFrame, notes: list[dict]) -> pd.DataFrame:
+    """Add the IAMC Scenario and IAMC Region of the Demand Users' rows from the Input Data.
+
+    Args:
+        users (pd.DataFrame | None): The Demand Users' demand from read_input_data; None for none.
+        scenarios (dict[str, str] | None): IAMC Scenario per Balmorel scenario.
+        countries (pd.DataFrame): The 'countries' rule table (country, iso3).
+        regions (pd.DataFrame): The snapshot's regions (region, iso3).
+        notes (list[dict]): Conversion Notes, appended to.
+
+    Returns:
+        pd.DataFrame: The rows with an IAMC Region, with 'iamc_scenario' and 'region' columns;
+            no rows without Input Data.
+    """
+    columns = ["scenario", "iamc_scenario", "year", "country", "region", "balmorel_region", "area", "commodity",
+               "demand_category", "demand_user", "value", "results", "value_unit"]
+    if users is None or users.empty:
+        return pd.DataFrame(columns=columns)
+    users = users.assign(iamc_scenario=users["scenario"].map(scenarios or {}).fillna(users["scenario"]))
+    return name_regions(users, countries, regions, notes)[columns]
+
+
 #%% ------------------------------- ###
 ###    3. Areas and Heat Exchange   ###
 ### ------------------------------- ###
@@ -538,7 +587,8 @@ def exchange_heat(long: pd.DataFrame, mapping: pd.DataFrame, notes: list[dict]) 
 
     Heat transmission is netted per pair of areas and year. Heat district heating sends net to
     an individual or industry area becomes demand of the district heating area, in the category
-    NET_EXCHANGE, with the receiving area's kind as 'to_area_kind' (used_in). Heat it receives net becomes output of the district heating area, split over
+    NET_EXCHANGE, with the receiving area as 'to_area' and its kind as 'to_area_kind' (used_in).
+    Heat it receives net becomes output of the district heating area, split over
     the units that made it: the sending area's units, and those of the individual and industry
     areas that sent heat to it, in proportion to the heat each area had (Output-Share Split).
     Units whose output the Mapping Rules don't report (storage) make no heat for this. Heat
@@ -568,7 +618,7 @@ def exchange_heat(long: pd.DataFrame, mapping: pd.DataFrame, notes: list[dict]) 
     into_dh = flows[~from_dh & to_dh]
     among = flows[~from_dh & ~to_dh]
 
-    demand = out_of_dh.assign(quantity="demand", demand_category=net_exchange, to_area="", to_country="")
+    demand = out_of_dh.assign(quantity="demand", demand_category=net_exchange, to_country="")
     supplied = trace_heat(long, into_dh, among, out_of_dh, mapping)
     long = deduct_sent(long, supplied)
     supplied = supplied.drop(columns="origin_area")
@@ -770,8 +820,9 @@ def carve_on_site(long: pd.DataFrame, stems: pd.DataFrame, demand_categories: pd
     output has an 'output' stem for their Area Kind, such as heat pumps in individual and
     industry areas, whose heat isn't centralized heat, are where the energy ends up: their
     fuel input of the row's Fuel Category moves from the category to category ON_SITE, per
-    IAMC Region, year and the units' Area Kind, which ON_SITE rows keep as 'to_area_kind'
-    (used_in). Totals don't change, so the Commodity Balance is checked as before.
+    IAMC Region, year and the units' area, which ON_SITE rows keep as 'to_area', with its Area
+    Kind as 'to_area_kind' (used_in). Totals don't change, so the Commodity Balance is checked
+    as before.
 
     Args:
         long (pd.DataFrame): The long table with Area Kinds, with fuel input.
@@ -815,8 +866,8 @@ def carve_on_site(long: pd.DataFrame, stems: pd.DataFrame, demand_categories: pd
         given = demand.groupby(keys)["value"].sum().reindex(amount.index, fill_value=0.0)
         rest = demand.groupby(keys)["value"].sum().sub(amount, fill_value=0.0)
         carved = amount.reset_index().assign(quantity="demand", commodity=rule.commodity)
-        by_kind = taken.groupby(keys + ["area_kind"], as_index=False)["value"].sum().rename(
-            columns={"area_kind": "to_area_kind"})
+        by_kind = taken.groupby(keys + ["area_kind", "area"], as_index=False)["value"].sum().rename(
+            columns={"area_kind": "to_area_kind", "area": "to_area"})
         moved += [by_kind.assign(quantity="demand", commodity=rule.commodity, demand_category=on_site),
                   carved.assign(demand_category=rule.demand_category, value=-carved["value"])]
 
@@ -1576,7 +1627,8 @@ def report_optiflow(flows: pd.DataFrame, optiflow: pd.DataFrame, shares: pd.Data
     Sector also reports the flow under the sector's variables (sector_variables), e.g.
     'Final Energy|Heat' in sector 'Carbon Management|Direct Air Capture' under
     'Final Energy|Carbon Management|Heat' and 'Final Energy|Carbon Management|Direct Air Capture|Heat';
-    those copies count towards themselves only, so the flow counts towards Final Energy once. A
+    those copies count towards themselves and the sector's total at their level (sector_total)
+    only, e.g. 'Final Energy|Carbon Management', so the flow counts towards Final Energy once. A
     rule's note becomes a Conversion Note on each IAMC Variable it reports values under.
 
     Args:
@@ -1607,11 +1659,11 @@ def report_optiflow(flows: pd.DataFrame, optiflow: pd.DataFrame, shares: pd.Data
         sign = np.where(stored & (target == "emissions"), -1.0, 1.0)
         reported.append(rows.assign(variable=rows[target], value=sign * rows["value"] * share.fillna(0.0),
                                     withheld=share.isna()))
-    reported = pd.concat(reported, ignore_index=True).assign(sector_copy=False)
+    reported = pd.concat(reported, ignore_index=True).assign(sector_copy=False, copy_total="")
     # A 'report' rule with a sector also reports its flow under the sector's variables, as
     # attach_sectors does demand; the copies count towards nothing else
     with_sector = reported[reported["sector"] != ""]
-    copies = [rows.assign(variable=variable, sector_copy=True)
+    copies = [rows.assign(variable=variable, sector_copy=True, copy_total=sector_total(variable, sector))
               for (stem, sector), rows in with_sector.groupby(["variable", "sector"])
               for variable in sector_variables(stem, sector)]
     reported = pd.concat([reported, *copies], ignore_index=True)
@@ -1639,7 +1691,8 @@ def report_optiflow(flows: pd.DataFrame, optiflow: pd.DataFrame, shares: pd.Data
         )))
     direct = direct.merge(placed.drop(columns="parent"), on=["iamc_scenario", "variable"])
     copies = reported[reported["sector_copy"]]
-    copies = copies.assign(stem=copies["variable"], path="", stem_total="", template_stem="", source_path="")
+    copies = copies.assign(stem=copies["variable"], path="", stem_total=copies["copy_total"], template_stem="",
+                           source_path="")
     reported = pd.concat([direct, copies], ignore_index=True)
     return reported.assign(quantity=optiflow_quantity).reindex(columns=columns)
 
@@ -1692,7 +1745,10 @@ def place_reported(variable: str, reported: set[str], stems: pd.DataFrame,
     parent here), it counts towards the variables below that one only, as that one has it
     already: e.g. 'Final Energy|Bunkers|Liquids' when 'Final Energy|Bunkers' is reported too.
     Else it sums up to the longest stem of the 'stems' rules it starts with, or is its own stem,
-    and counts towards the broadest total of the 'stems' rules that is it or above it. Under the
+    and counts towards the broadest total of the 'stems' rules that is it or above it, unless
+    that stem's rows have no total: e.g. 'Carbon Capture|Geological Storage|Fossil' doesn't count
+    towards Carbon Capture, as its stem holds stored CO2, which is counted where it is captured,
+    while 'Carbon Capture|Direct Air Capture' does. Under the
     part of a stem with the Source placeholder before it (e.g. 'Primary Energy'), it takes that
     stem, the one with its use where its segments after the Source start with one (e.g.
     'Primary Energy|{source}|Electricity'), else '<top>|{source}', so that copy_to_aggregates
@@ -1736,6 +1792,8 @@ def place_reported(variable: str, reported: set[str], stems: pd.DataFrame,
 
     plain = [stem for stem in set(stems["stem"]) - templated if variable == stem or variable.startswith(f"{stem}|")]
     stem = max(plain, key=len) if plain else variable
+    if plain and not (stems.loc[stems["stem"] == stem, "total"] != "").any():
+        total = ""
     return "", stem, variable[len(stem) + 1:], total, "", ""
 
 
@@ -1980,73 +2038,99 @@ def common_stem(parts: list[pd.Series | None], names: set[str]) -> tuple[str, st
     return none
 
 
-def attach_sectors(long: pd.DataFrame, demand_categories: pd.DataFrame, names: set[str],
-                   notes: list[dict]) -> pd.DataFrame:
+def attach_sectors(long: pd.DataFrame, demand_categories: pd.DataFrame, demand_users: pd.DataFrame,
+                   users: pd.DataFrame, names: set[str], notes: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Copy final demand in categories with a Final Energy Sector, and rows of stems with one, to the sector's IAMC Variables.
 
     Each copy takes one of the sector's variables (sector_variables) as its stem, so it counts
     towards that variable only, while the row still counts under its own stem, e.g.
-    'Final Energy|Electricity', and towards the stem's total (e.g. Final Energy) once. Demand in
-    a category with a carrier goes under the carrier there too, e.g.
-    'Final Energy|Transportation|Liquids|Hydrogen'. A category's rule is that for the Area Kind
-    where the demand is used (used_in), else that for any: heat district heating sends to
-    individual areas (NET_EXCHANGE) is also reported under
+    'Final Energy|Electricity', and towards the stem's total (e.g. Final Energy) once. Each copy
+    also counts towards the sector's total over all carriers at its level (sector_total), e.g.
+    'Final Energy|Carbon Management'. Demand in a category with a carrier goes under the carrier
+    there too, e.g. 'Final Energy|Transportation|Liquids|Hydrogen'. A category's rule is that
+    for the Area Kind where the demand is used (used_in), else that for any: heat district
+    heating sends to individual areas (NET_EXCHANGE) is also reported under
     'Final Energy|Residential and Commercial|Heat'. A category's note becomes a Conversion Note
     on each sector variable with values under it, and on the variable its carrier puts it under
-    (with or without a sector). The
-    sector of a stem row (stems.csv), e.g. Industry for on-site fuel use in industry areas,
-    copies 'Final Energy|Gases' rows to 'Final Energy|Industry|Gases'; where the snapshot lacks
-    a sector variable, the copies go to the sector's Other (sector_other) without their carrier,
-    e.g. solar heating in individual areas to 'Final Energy|Residential and Commercial|Other'.
-    The stem row's note becomes a Conversion Note on the copies' variables too.
+    (with or without a sector). The sector of a stem row (stems.csv), e.g. Industry for on-site
+    fuel use in industry areas, copies 'Final Energy|Gases' rows to
+    'Final Energy|Industry|Gases'; where the snapshot lacks a sector variable, the copies go to
+    the sector's Other (sector_other) without their carrier, e.g. solar heating in individual
+    areas to 'Final Energy|Residential and Commercial|Other'. The stem row's note becomes a
+    Conversion Note on the copies' variables too.
+
+    With Input Data, the Demand Users split demand too (check_users): those of demand per region
+    the commodity's exogenous demand (split_regions), those of demand per area the rows with a
+    sector used in the area (split_areas), each part copied to the user's sectors like a row
+    with a sector, with the user's note.
 
     Args:
         long (pd.DataFrame): The long table with stems.
         demand_categories (pd.DataFrame): The 'demand_categories' rule table.
+        demand_users (pd.DataFrame): The 'demand_users' rule table.
+        users (pd.DataFrame): The Demand Users' demand from the Input Data (name_users); no
+            rows without.
         names (set[str]): IAMC Variables in the Definitions Snapshot.
         notes (list[dict]): Conversion Notes, appended to.
 
     Returns:
-        pd.DataFrame: The long table with the copies added, without the 'stem_sector' column, and
-            with 'stem_note' kept only for stems with the Source placeholder.
+        tuple[pd.DataFrame, pd.DataFrame]: The long table with the copies added, without the
+            'stem_sector' column, and with 'stem_note' kept only for stems with the Source
+            placeholder; and the final demand without a Final Energy Sector per IAMC Scenario,
+            IAMC Region, commodity, year, value unit and 'stem_total', for note_totals.
     """
     demand = long[long["quantity"] == "demand"]
     rules = match_demand_categories(demand, demand_categories, used_in(demand)).fillna("")
     demand = demand.assign(sector=rules["sector"], note=rules["note"])
     carried = demand[(demand["carrier"] != "") & (demand["note"] != "") & (demand["value"].abs() >= noise)]
-    demand = demand[demand["sector"] != ""]
     for (scenario, stem, carrier, text), _ in carried.groupby(["iamc_scenario", "stem", "carrier", "note"]):
         notes.append(note(scenario, "", resolve(stem, carrier, names), text))
-    copies = [
-        rows.assign(stem=variable, stem_total="")
-        for (stem, sector), rows in demand.groupby(["stem", "sector"])
-        for variable in sector_variables(stem, sector)
-    ]
 
-    # Rows of stems with a sector, under the sector's variable or else its Other
+    # Rows with a sector: demand by its category, and rows of stems with a sector, which fall
+    # back to the sector's Other
     by_stem = long[long["stem_sector"] != ""]
-    for (stem, sector), rows in by_stem.groupby(["stem", "stem_sector"]):
-        rows = rows.assign(sector=sector, note=rows["stem_note"])
+    sectored = pd.concat((demand[demand["sector"] != ""].assign(fallback=False),
+                          by_stem.assign(sector=by_stem["stem_sector"], note=by_stem["stem_note"], fallback=True)),
+                         ignore_index=True)
+    places = sectored["to_area"].where(sectored["to_area"] != "", sectored["area"])
+    checked = check_users(users, demand_users, set(places) - {""}, notes)
+    by_region, assigned = split_regions(long, checked[checked["area"] == ""], notes)
+    by_area, emissions = split_areas(long, sectored.assign(place=places), checked[checked["area"] != ""], notes)
+    sectored = pd.concat([frame for frame in (sectored, by_region, by_area) if not frame.empty] or [sectored],
+                         ignore_index=True)
+
+    keys = ["iamc_scenario", "region", "commodity", "year", "value_unit", "stem_total"]
+    unsectored = [demand.loc[demand["sector"] == "", keys + ["value"]],
+                  long.loc[(long["quantity"] == final_quantity) & (long["stem_sector"] == ""), keys + ["value"]],
+                  assigned[keys].assign(value=-assigned["value"])]
+    unsectored = pd.concat([frame for frame in unsectored if not frame.empty] or unsectored[:1], ignore_index=True)
+    unsectored = unsectored.groupby(keys, as_index=False)["value"].sum()
+
+    copies = []
+    for (stem, sector, fallback), rows in sectored.groupby(["stem", "sector", "fallback"]):
         for variable in sector_variables(stem, sector):
+            total = sector_total(variable, sector)
             other = sector_other(variable, sector)
-            if variable in names or other not in names:
-                copies.append(rows.assign(stem=variable, stem_total=""))
+            if not fallback or variable in names or other not in names:
+                copies.append(rows.assign(stem=variable, stem_total=total))
                 continue
-            copies.append(rows.assign(stem=other, carrier="", stem_total=""))
+            copies.append(rows.assign(stem=other, carrier="", stem_total=total))
             for scenario in rows.loc[rows["value"].abs() >= noise, "iamc_scenario"].unique():
                 notes.append(note(scenario, "", other, (
                     f"Reported under Other, as the Definitions Snapshot has no '{variable}'."
                 )))
+    if not emissions.empty:
+        copies.append(emissions)
     long = long.assign(stem_note=long["stem_note"].where(long["stem_sector"] == "", "")).drop(columns="stem_sector")
     if not copies:
-        return long
+        return long, unsectored
     copies = pd.concat(copies, ignore_index=True).drop(columns="stem_sector")
     copies["stem_note"] = ""
 
     for (scenario, stem), _ in copies[~copies["stem"].isin(names)].groupby(["iamc_scenario", "stem"]):
         notes.append(note(scenario, "", stem, (
-            "The rules report a Final Energy Sector under this IAMC Variable, which is not in the Definitions "
-            "Snapshot; not reported."
+            "The rules report a Final Energy Sector or Demand User under this IAMC Variable, which is not in the "
+            "Definitions Snapshot; not reported."
         )))
     copies = copies[copies["stem"].isin(names)]
     # Demand under its category's carrier gets the note on the carrier's variable; on-site fuel
@@ -2055,7 +2139,150 @@ def attach_sectors(long: pd.DataFrame, demand_categories: pd.DataFrame, names: s
     noted = noted.assign(carrier=noted["carrier"].where(noted["quantity"] == "demand", ""))
     for (scenario, stem, carrier, text), _ in noted.groupby(["iamc_scenario", "stem", "carrier", "note"]):
         notes.append(note(scenario, "", resolve(stem, carrier, names), text))
-    return pd.concat((long, copies.drop(columns=["sector", "note"])), ignore_index=True)
+    return pd.concat((long, copies.drop(columns=["sector", "note", "fallback"])), ignore_index=True), unsectored
+
+
+def check_users(users: pd.DataFrame, demand_users: pd.DataFrame, sectored_areas: set[str],
+                notes: list[dict]) -> pd.DataFrame:
+    """Keep the Demand Users of the places where their demand adds up to the results' exogenous demand.
+
+    A place is a Balmorel region for demand per region, an area for demand per area. It passes
+    where its users' demand in the Input Data is within user_tolerance of the results' exogenous
+    demand there. A Conversion Note names the others per IAMC Scenario and commodity: every
+    region, and the areas with rows with a Final Energy Sector, as only those would be split.
+
+    Args:
+        users (pd.DataFrame): The Demand Users' demand from the Input Data (name_users).
+        demand_users (pd.DataFrame): The 'demand_users' rule table.
+        sectored_areas (set[str]): The areas where rows with a Final Energy Sector are used.
+        notes (list[dict]): Conversion Notes, appended to.
+
+    Returns:
+        pd.DataFrame: The users with demand at the places that pass, with their 'share' of the
+            place's users' demand, 'value' scaled to the results' exogenous demand, and their
+            rule's 'user_sector', 'user_emissions' and 'user_note' ('' without a rule).
+    """
+    rule_columns = {"sector": "user_sector", "emissions": "user_emissions", "note": "user_note"}
+    if users.empty:
+        return users.assign(share=0.0, **{column: "" for column in rule_columns.values()})
+
+    keys = ["iamc_scenario", "region", "year", "commodity", "balmorel_region", "area", "value_unit"]
+    places = users.groupby(keys, as_index=False).agg(total=("value", "sum"), results=("results", "first"))
+    passes = (places["total"] - places["results"]).abs() <= user_tolerance * places["results"].abs() + noise
+    failing = places[~passes & ((places["area"] == "") | places["area"].isin(sectored_areas))]
+    for (scenario, commodity, value_unit), rows in failing.groupby(["iamc_scenario", "commodity", "value_unit"]):
+        per_area = (rows["area"] != "").any()
+        named = rows["area"] if per_area else rows["balmorel_region"]
+        notes.append(note(scenario, "", "", (
+            f"The {commodity} demand of the Demand Users in the Input Data is not within {user_tolerance:.1%} of the "
+            f"results' {exogenous_category} demand in Balmorel {'areas' if per_area else 'regions'} "
+            f"{list_names(named)} of {list_regions(rows['region'])}: {amounts(rows.groupby('year')['total'].sum())} "
+            f"{value_unit} against {amounts(rows.groupby('year')['results'].sum())} {value_unit}. They aren't split "
+            "by Demand User, as without Input Data."
+        )))
+
+    users = users.drop(columns="results").merge(places[passes], on=keys)
+    users = users[(users["demand_user"] != "") & (users["total"].abs() >= noise)]
+    share = users["value"] / users["total"]
+    users = users.assign(share=share, value=share * users["results"])
+    rules = demand_users[["commodity", "demand_user", *rule_columns]].rename(columns=rule_columns)
+    users = users.merge(rules, on=["commodity", "demand_user"], how="left")
+    return users.fillna({column: "" for column in rule_columns.values()})
+
+
+def split_regions(long: pd.DataFrame, users: pd.DataFrame, notes: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Split the exogenous demand per region by its Demand Users, e.g. electricity by DE's users.
+
+    Each user's part of the commodity's demand in category exogenous_category becomes a row
+    with a sector for each sector of its rule (user_sectors), with the rule's note, e.g.
+    RESE's under Residential and under Residential and Commercial. A Conversion Note gives the
+    demand of users without a rule, which counts under no sector.
+
+    Args:
+        long (pd.DataFrame): The long table with stems.
+        users (pd.DataFrame): The users of demand per region (check_users).
+        notes (list[dict]): Conversion Notes, appended to.
+
+    Returns:
+        tuple[pd.DataFrame, pd.DataFrame]: The users' rows with a sector, with 'sector', 'note',
+            'fallback' and 'demand_user' columns; and the part of each user with a rule once,
+            which no longer is demand without a sector.
+    """
+    keys = ["iamc_scenario", "region", "year", "commodity", "value_unit"]
+    exogenous = long[(long["quantity"] == "demand") & (long["demand_category"] == exogenous_category)
+                     & (long["area"] == "")]
+    parts = users.groupby(keys + ["demand_user", "user_sector", "user_note"], as_index=False)["value"].sum()
+    parts = exogenous.drop_duplicates(keys).drop(columns=["value", "demand_user"]).merge(parts, on=keys)
+
+    unruled = parts[parts["user_sector"] == ""]
+    for (scenario, commodity, stem, user, value_unit), rows in unruled.groupby(
+            ["iamc_scenario", "commodity", "stem", "demand_user", "value_unit"]):
+        by_region = per_region(rows)
+        if by_region.empty:
+            continue
+        notes.append(note(scenario, "", stem, (
+            f"Demand User {user} of the Input Data has no row in the 'demand_users' rules, so its {commodity} "
+            f"demand counts under no Final Energy Sector: {amounts(by_region.sum())} {value_unit} in "
+            f"{list_regions(by_region.index)}."
+        )))
+
+    assigned = parts[parts["user_sector"] != ""]
+    rows = assigned.assign(sector=assigned["user_sector"].map(user_sectors)).explode("sector")
+    rows = rows.assign(note=rows["user_note"], fallback=False)
+    return rows.drop(columns=["user_sector", "user_note"]), assigned.drop(columns=["user_sector", "user_note"])
+
+
+def split_areas(long: pd.DataFrame, sectored: pd.DataFrame, users: pd.DataFrame,
+                notes: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Split what is used in an area by its Demand Users' shares, e.g. individual areas by DH's users.
+
+    Each row with a sector used in the area ('place') becomes a row per user, its share of the
+    row, for each sector of the user's rule that the row doesn't have already, with the rule's
+    note: e.g. the electricity heat pumps use there (ON_SITE, Residential and Commercial) also
+    under Residential, by the share of RESIDENTIAL. The area's emissions of the users' commodity
+    also go under each user's 'emissions' by its share. An area where a user with demand has no
+    rule isn't split, and a Conversion Note names the users.
+
+    Args:
+        long (pd.DataFrame): The long table with stems.
+        sectored (pd.DataFrame): The rows with a sector, with 'sector', 'note', 'fallback' and
+            'place' (the area where they are used, '' for none) columns.
+        users (pd.DataFrame): The users of demand per area (check_users).
+        notes (list[dict]): Conversion Notes, appended to.
+
+    Returns:
+        tuple[pd.DataFrame, pd.DataFrame]: The users' rows with a sector, with 'demand_user';
+            and the copies of the emissions, with the user's 'emissions' as stem, no
+            'stem_total', and 'sector', 'note' and 'fallback' columns.
+    """
+    empty = sectored.iloc[:0].drop(columns="place")
+    keys = ["iamc_scenario", "year", "area"]
+    users = users[users["area"].isin(set(sectored["place"]))]
+    unruled = users[(users["user_sector"] == "") & (users["value"].abs() >= noise)]
+    for (scenario, commodity), rows in unruled.groupby(["iamc_scenario", "commodity"]):
+        notes.append(note(scenario, "", "", (
+            f"Demand Users {list_names(rows['demand_user'])} of {commodity} in the Input Data have no row in the "
+            f"'demand_users' rules, so Balmorel areas {list_names(rows['area'])} of {list_regions(rows['region'])}, "
+            "where they have demand, aren't split by Demand User."
+        )))
+    users = users[~pd.MultiIndex.from_frame(users[keys]).isin(pd.MultiIndex.from_frame(unruled[keys]))]
+    if users.empty:
+        return empty, empty
+
+    shares = users[keys + ["commodity", "demand_user", "share", "user_sector", "user_emissions", "user_note"]]
+    rows = sectored.drop(columns="demand_user").merge(
+        shares.drop(columns="commodity").rename(columns={"area": "place"}), on=["iamc_scenario", "year", "place"])
+    rows = rows.assign(value=rows["value"] * rows["share"], user_sector=rows["user_sector"].map(user_sectors))
+    rows = rows.explode("user_sector")
+    rows = rows[rows["user_sector"] != rows["sector"]]
+    rows = rows.assign(sector=rows["user_sector"], note=rows["user_note"])
+    rows = rows.drop(columns=["place", "share", "user_sector", "user_emissions", "user_note"])
+
+    emitted = long[long["quantity"] == "emissions"].drop(columns="demand_user")
+    copies = emitted.merge(shares[shares["user_emissions"] != ""], on=keys + ["commodity"])
+    copies = copies.assign(value=copies["value"] * copies["share"], stem=copies["user_emissions"], stem_total="",
+                           sector="", note=copies["user_note"], fallback=False)
+    return rows, copies.drop(columns=["share", "user_sector", "user_emissions", "user_note"])
 
 
 def attach_segments(long: pd.DataFrame, tables: dict[str, pd.DataFrame], names: set[str],
@@ -2546,37 +2773,120 @@ def table_worth(unit: str) -> tuple[str, float, str] | None:
 ###          8. Summing Up          ###
 ### ------------------------------- ###
 
-def note_totals(long: pd.DataFrame, stems: pd.DataFrame, notes: list[dict]) -> None:
-    """Say what a stem's total (stems.csv) counts, for every IAMC Scenario with values under it.
+def note_totals(long: pd.DataFrame, stems: pd.DataFrame, unsectored: pd.DataFrame, names: set[str],
+                notes: list[dict]) -> None:
+    """Say what a stem's total (stems.csv) or a sector's total counts, for every IAMC Scenario with values under it.
 
     A total only counts what the stems that name it count, as Balmorel models it, and what the
     OptiFlow Mapping reports under it, so it and the variables between it and those stems can be
-    lower than a whole-economy model's.
+    lower than a whole-economy model's. A sector's total over all carriers (sector_total), e.g.
+    'Final Energy|Residential', counts what the sector rules put under it, and its note also
+    gives the final demand under no sector (attach_sectors), which is in none of them.
 
     Args:
         long (pd.DataFrame): The reported rows, with the 'stem_total' column.
         stems (pd.DataFrame): The 'stems' rule table.
+        unsectored (pd.DataFrame): The final demand without a Final Energy Sector, from
+            attach_sectors.
+        names (set[str]): IAMC Variables in the Definitions Snapshot; totals not in it get no note.
         notes (list[dict]): Conversion Notes, appended to.
     """
-    counted = long[(long["stem_total"] != "") & (long["value"].abs() >= noise)]
+    counted = long[(long["stem_total"].isin(names)) & (long["value"].abs() >= noise)]
+    # OptiFlow's rows don't have the columns count_sector describes Balmorel's rows by
+    counted = counted.assign(**{column: counted[column].fillna("") if column in counted.columns else ""
+                                for column in ["demand_category", "demand_user", "area_kind", "to_area_kind"]})
+    stem_totals = set(stems["total"]) - {""}
+    tail = (". What Balmorel doesn't model, such as the energy use and emissions of sectors it leaves out, or what "
+            "the OptiFlow add-on does that its Mapping doesn't report, is not in it, nor in the IAMC Variables "
+            "between it and those it sums, so they can be lower than a whole-economy model's.")
     for (scenario, total), rows in counted.groupby(["iamc_scenario", "stem_total"]):
-        parts = []
-        for quantity, rules in stems[stems["total"] == total].groupby("quantity", sort=False):
-            commodities = []
-            for commodity, by_commodity in rules.groupby("commodity", sort=False):
-                kinds = [kind for kind in by_commodity["area_kind"] if kind]
-                where = (f" in {', '.join(kinds[:-1])} and {kinds[-1]} areas" if len(kinds) > 1
-                         else f" in {kinds[0]} areas" if kinds else "")
-                commodities.append(f"{commodity}{where}")
-            of = "for" if quantity == final_quantity else "of"
-            parts.append(f"{quantity_label(quantity)} {of} {', '.join(commodities)}")
-        text = f"Counts only {'; and '.join(parts)}, as Balmorel's results give them"
+        if total in stem_totals:
+            text = f"Counts only {count_stems(stems[stems['total'] == total])}, as Balmorel's results give them"
+        else:
+            text = f"Counts only {count_sector(rows[rows['quantity'] != optiflow_quantity])}"
         if (rows["quantity"] == optiflow_quantity).any():
             text += ", and what the OptiFlow Mapping ('optiflow' rules) reports under it"
-        notes.append(note(scenario, "", total, text + (
-            ". What Balmorel doesn't model, such as the energy use and emissions of sectors it leaves out, or what "
-            "the OptiFlow add-on does that its Mapping doesn't report, is not in it, nor in the IAMC Variables "
-            "between it and those it sums, so they can be lower than a whole-economy model's.")))
+        if total not in stem_totals:
+            text += count_unsectored(unsectored[unsectored["iamc_scenario"] == scenario], total)
+        notes.append(note(scenario, "", total, text + tail))
+
+
+def count_stems(rules: pd.DataFrame) -> str:
+    """Say what the 'stems' rows of a total count, for note_totals.
+
+    Args:
+        rules (pd.DataFrame): The 'stems' rows that name the total.
+
+    Returns:
+        str: E.g. 'demand of ELECTRICITY, HEAT in district heating areas'.
+    """
+    parts = []
+    for quantity, by_quantity in rules.groupby("quantity", sort=False):
+        commodities = []
+        for commodity, by_commodity in by_quantity.groupby("commodity", sort=False):
+            kinds = [kind for kind in by_commodity["area_kind"] if kind]
+            where = (f" in {', '.join(kinds[:-1])} and {kinds[-1]} areas" if len(kinds) > 1
+                     else f" in {kinds[0]} areas" if kinds else "")
+            commodities.append(f"{commodity}{where}")
+        of = "for" if quantity == final_quantity else "of"
+        parts.append(f"{quantity_label(quantity)} {of} {', '.join(commodities)}")
+    return "; and ".join(parts)
+
+
+def count_sector(rows: pd.DataFrame) -> str:
+    """Say what the Balmorel rows under a sector's total are, for note_totals.
+
+    Args:
+        rows (pd.DataFrame): The rows under the total, without OptiFlow's.
+
+    Returns:
+        str: E.g. 'demand of ELECTRICITY (EXOGENOUS of Demand User RESE; ON_SITE in individual
+            areas, by Demand User RESIDENTIAL's share), as Balmorel's results give them'; or
+            'what the sector rules put under it' if there are none.
+    """
+    if rows.empty:
+        return "what the sector rules put under it"
+    rows = rows.assign(used_in=used_in(rows))
+    parts = []
+    for (quantity, commodity), by_commodity in rows.groupby(["quantity", "commodity"], sort=False):
+        kinds = []
+        for category, kind, user in by_commodity[["demand_category", "used_in", "demand_user"]].drop_duplicates(
+                ).itertuples(index=False):
+            where = f"in {kind} areas" if kind else ""
+            if user and where:
+                kinds.append(" ".join(filter(None, [category, where])) + f", by Demand User {user}'s share")
+            elif user:
+                kinds.append(" ".join(filter(None, [category, f"of Demand User {user}"])))
+            else:
+                kinds.append(" ".join(filter(None, [category, where])))
+        of = "for" if quantity == final_quantity else "of"
+        kinds = sorted(set(kinds) - {""})
+        parts.append(f"{quantity_label(quantity)} {of} {commodity}" + (f" ({'; '.join(kinds)})" if kinds else ""))
+    return "; and ".join(parts) + ", as Balmorel's results give them"
+
+
+def count_unsectored(unsectored: pd.DataFrame, total: str) -> str:
+    """Give the final demand under no Final Energy Sector that a sector's total leaves out, for note_totals.
+
+    Args:
+        unsectored (pd.DataFrame): The IAMC Scenario's final demand without a sector, from
+            attach_sectors.
+        total (str): The sector's total, e.g. 'Final Energy|Residential'.
+
+    Returns:
+        str: A sentence giving the amounts per commodity, '' if there are none.
+    """
+    within = np.array([total.startswith(f"{stem_total}|") for stem_total in unsectored["stem_total"]], dtype=bool)
+    rows = unsectored[within]
+    parts = []
+    for (commodity, value_unit), by_commodity in rows.groupby(["commodity", "value_unit"]):
+        by_region = per_region(by_commodity)
+        if not by_region.empty:
+            parts.append(f"{commodity} {amounts(by_region.sum())} {value_unit} in {list_regions(by_region.index)}")
+    if not parts:
+        return ""
+    return (". Final demand the results or the Input Data don't split by sector, which is in no sector's total, "
+            f"is reported under the carriers only: {'; '.join(parts)}")
 
 
 def copy_to_aggregates(long: pd.DataFrame, aggregates: pd.DataFrame, names: set[str]) -> pd.DataFrame:
