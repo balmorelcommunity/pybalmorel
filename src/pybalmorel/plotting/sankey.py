@@ -29,7 +29,7 @@ from matplotlib.path import Path as DrawPath
 
 from ..formatting import fuel_colours
 from ..iamc.convert import check_users
-from ..iamc.reader import exogenous_category, read_input_data, read_mainresults
+from ..iamc.reader import exogenous_apart, exogenous_category, read_input_data, read_mainresults
 from ..iamc.rules import (addon_origin, import_unit, load_definitions, load_rules, match_area_kinds,
                           match_demand_categories, match_mapping_rules, match_optiflow_rules, not_reported,
                           optiflow_unit, reported_stems, sector_sums, user_sectors)
@@ -628,7 +628,8 @@ def demand_links(rows: pd.DataFrame, tables: dict[str, pd.DataFrame], node_of, f
 def split_by_users(demand: pd.DataFrame, users: pd.DataFrame, demand_users: pd.DataFrame) -> pd.DataFrame:
     """Move demand to the sectors of the Demand Users it belongs to, where to_iamc splits it too.
 
-    Final exogenous demand per region goes, by each user's part, to the user's sector
+    Final exogenous demand per region, with what the results give of it apart (exogenous_apart,
+    e.g. EXO_TRANS, which leaves its own sector), goes, by each user's part, to the user's sector
     (drawn_sector), or to none for a user without a 'demand_users' row. Demand under a sum of sectors
     (sector_sums), such as an individual area's under Residential and Commercial, goes to its
     users' sectors by their shares of the area's demand, unless a user with demand there has no
@@ -645,7 +646,7 @@ def split_by_users(demand: pd.DataFrame, users: pd.DataFrame, demand_users: pd.D
         pd.DataFrame: The same columns, with the split rows in place of what they split.
     """
     checked = check_users(users.assign(iamc_scenario=users["scenario"], region=users["country"]), demand_users,
-                          set(), [])
+                          {}, [])
     checked = checked.assign(drawn=checked["user_sector"].map(drawn_sector))
     by_region = checked[checked["area"] == ""]
     by_area = checked[checked["area"] != ""]
@@ -653,7 +654,7 @@ def split_by_users(demand: pd.DataFrame, users: pd.DataFrame, demand_users: pd.D
     by_area = by_area[~by_area["area"].isin(set(blocked))]
 
     region_keys = ["commodity", "balmorel_region"]
-    in_region = ((demand["demand_category"] == exogenous_category) & (demand["area"] == "")
+    in_region = (demand["demand_category"].isin([exogenous_category] + exogenous_apart) & (demand["area"] == "")
                  & (demand["final"] == "yes")
                  & pd.MultiIndex.from_frame(demand[region_keys]).isin(pd.MultiIndex.from_frame(by_region[region_keys])))
     in_area = demand["sector"].isin(set(sector_sums)) & demand["area"].isin(set(by_area["area"]))

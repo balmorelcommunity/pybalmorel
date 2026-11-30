@@ -102,8 +102,11 @@ input_data_symbols = [
 input_data_columns = ["year", "place", "demand_user", "value"]
 # From the MWh of Input Data to the TWh of results
 input_data_factor = 1e-6
-# The demand category of the results that the Demand Users of Input Data add up to
+# The demand category of the results that the Demand Users of Input Data add up to, and those
+# that some versions of Balmorel's output code give part of it in instead: EXO_TRANS, the demand
+# of the transport add-on's Demand Users (TRANS_TRAINS, TRANS_BUS, TRANS_EV)
 exogenous_category = "EXOGENOUS"
+exogenous_apart = ["EXO_TRANS"]
 # Columns naming where something is, whose country the Country column gives
 place_columns = ["Region", "Area", "From"]
 # Columns that give the Balmorel region of a row, and of where exchange goes, when the Reader
@@ -359,7 +362,9 @@ def read_input_data(results: "MainResults",
         pd.DataFrame: One row per scenario, year, place and Demand User, with scenario, year,
             country, balmorel_region, area ('' for electricity), commodity, demand_category
             (exogenous_category), demand_user, value (the user's demand), results (the results'
-            exogenous demand at the place and year, on every row of it) and value_unit ('TWh').
+            exogenous demand at the place and year, on every row of it: their demand in
+            exogenous_category and in exogenous_apart), results_apart (the part of results in
+            exogenous_apart) and value_unit ('TWh').
             A place the results have demand for and the Input Data has no users at gets one
             row with demand_user '' and value 0; users at a place without exogenous demand in
             the results have results 0. No rows if no scenario has Input Data.
@@ -411,9 +416,10 @@ def read_input_data(results: "MainResults",
             if of_scenario.empty:
                 continue
             places = of_scenario[where].drop_duplicates(place)
-            exogenous = (of_scenario[of_scenario["Category"] == exogenous_category]
-                         .groupby(["Year", place], as_index=False)["Value"].sum()
-                         .rename(columns={"Year": "year", place: "place", "Value": "results"}))
+            exogenous = of_scenario[of_scenario["Category"].isin([exogenous_category] + exogenous_apart)]
+            exogenous = exogenous.assign(apart=exogenous["Value"].where(exogenous["Category"].isin(exogenous_apart), 0.0))
+            exogenous = (exogenous.groupby(["Year", place], as_index=False)[["Value", "apart"]].sum()
+                         .rename(columns={"Year": "year", place: "place", "Value": "results", "apart": "results_apart"}))
             users = read[source][spec["symbol"]]
             users = users[users["year"].isin(set(of_scenario["Year"])) & users["place"].isin(set(places[place]))]
             users = users.assign(value=users["value"] * input_data_factor)
@@ -430,6 +436,7 @@ def read_input_data(results: "MainResults",
                 "demand_user": table["demand_user"].fillna(""),
                 "value": table["value"].fillna(0.0),
                 "results": table["results"].fillna(0.0),
+                "results_apart": table["results_apart"].fillna(0.0),
                 "value_unit": "TWh",
             }))
     if not tables:

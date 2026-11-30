@@ -66,3 +66,17 @@ giving a scenario the split of another. In 2024_kountouris, one
   plus `Commercial` falls short of `Residential and Commercial` by that
   heat. Exogenous hydrogen counts under `Industry`, as DTU's preprocessing
   fills it with industry's demand.
+- Some versions of Balmorel's output code give the transport add-on's
+  Demand Users apart, as `EXO_TRANS`. Where results have it, the check
+  compares the users with `EXOGENOUS` plus `EXO_TRANS`, and both are split
+  by user. Otherwise every region of such results would fail the check, as
+  in 2025_madsen. `EXO_TRANS`'s share of a split country then leaves
+  `Transportation` and counts under its users' sectors, so it isn't
+  counted twice. Those versions also leave `EXO_TRANS`'s distribution
+  losses out of `DIST_LOSSES`. The conversion doesn't correct this, as it
+  reports no losses. A Conversion Note says so, and an upstream issue
+  proposes the fix.
+- Where a split could add no sector, the check's failure is not noted: an
+  industry area whose users all count under `Industry` has that sector
+  already. 2025_madsen's industry heat differs from its Input Data
+  everywhere, and the notes would only repeat that.

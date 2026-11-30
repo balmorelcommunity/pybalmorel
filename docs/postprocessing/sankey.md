@@ -168,6 +168,9 @@ results.plot_sankey(2050, countries='DENMARK', input_data='base/model/base_input
 
 Exogenous electricity then flows to its Demand Users' sectors, such as
 Residential, Commercial and Other Sector, instead of to Final Energy.
+Where the results give the transport add-on's users apart (`EXO_TRANS`),
+it is split with them, so it reaches Transportation only through its
+users, such as `TRANS_BUS`.
 On-site Heat in individual areas flows to Residential and Commercial by the
 shares of the areas' heat Demand Users. Each user's demand goes to the first
 of its sectors that isn't a sum of others. `RESE`'s, for example, goes to

@@ -202,7 +202,21 @@ Input Data, and a Conversion Note names it. So one file can serve several
 scenarios without giving one of them another's split. Where Balmorel's
 INDIVUSERS group shift moves heat demand between a region's individual
 areas, an area's users rarely add up. Those areas stay under
-`Residential and Commercial`.
+`Residential and Commercial`. An area whose split could add no sector gets
+no note when its users don't add up, e.g. an industry area, whose users all
+count under `Industry`, which its rows have already.
+
+Some versions of Balmorel's output code give the transport add-on's Demand
+Users (`TRANS_TRAINS`, `TRANS_BUS`, `TRANS_EV`) apart from `EXOGENOUS`, as
+`EXO_TRANS`. Where the results have it, a region's users are compared with
+`EXOGENOUS` plus `EXO_TRANS`, and both are split by user. `EXO_TRANS` then
+counts under `Transportation` only through its users, e.g. `TRANS_EV` under
+`Transportation|Road`. Where the users don't add up, `EXO_TRANS` stays
+under `Transportation` as without Input Data. Those versions of the output
+code leave `EXO_TRANS`'s distribution losses out of every demand category,
+about 5% of it in DTU's data. A Conversion Note says so, as nothing
+reported is wrong but the results' electricity demand falls short of its
+supply by those losses.
 
 Each sector's total over all carriers, e.g. `Final Energy|Residential`, is
 reported with or without Input Data. Its Conversion Note says what it
@@ -221,6 +235,7 @@ assumptions about it:
 | `OTHER` | Other Sector | Services, the rest of industry and agriculture together, which the data don't split |
 | `TRANS_TRAINS` | Transportation\|Rail | Electric trains |
 | `TRANS_BUS` | Transportation\|Bus | Electric buses |
+| `TRANS_EV` | Transportation\|Road | The transport add-on's electric vehicles, which Balmorel calls simple EVs, of any kind on roads |
 | `EV_DUMB` | Transportation | Electric vehicles that charge without regard to prices |
 | `RESIDENTIAL` (heat) | Residential | Dwellings |
 | `TERTIARY` (heat) | Commercial | Services, which statistics call commercial and public services |

@@ -1,10 +1,13 @@
 # The Final Energy Sectors of each Demand User: a user group of Balmorel's exogenous demand in
 # the Input Data (DEUSER of DE for electricity, DHUSER of DH for heat), read only when to_iamc or
 # sankey_flows is given Input Data. A region or area is split by its users only where their
-# demand adds up to the results' EXOGENOUS demand there within 0.1%; a Conversion Note names the
-# others, which are reported as without Input Data.
+# demand adds up to the results' EXOGENOUS demand there within 0.1%, with EXO_TRANS where the
+# results give the transport add-on's users apart (demand_categories.csv); a Conversion Note
+# names the others, which are reported as without Input Data, except areas whose split would add
+# no sector their rows don't have already.
 #
-# Users of demand per region (electricity) split the commodity's EXOGENOUS demand: each user's
+# Users of demand per region (electricity) split the commodity's EXOGENOUS demand, and EXO_TRANS
+# in the regions that are split, which then counts under its users' sectors only: each user's
 # part is also reported under its sectors, as a demand category with a sector is
 # (demand_categories.csv), e.g. RESE's under 'Final Energy|Residential|Electricity'. A user
 # without a row counts under the commodity's demand stem only, and a Conversion Note gives its
@@ -16,7 +19,8 @@
 # split, and a Conversion Note names the users. Industry areas' users count under Industry,
 # which their rows have already, so they add nothing; their rows only keep the areas from that
 # note. So does RESH, the only user of district heating areas in DTU's data, whose heat demand
-# counts under Residential and Commercial already (demand_categories.csv).
+# counts under Residential and Commercial already (demand_categories.csv). Such areas get no
+# note where their users don't add up to the results either.
 #
 # sector: the Final Energy Sector, or several separated by ';', each reported at every level as
 # in demand_categories.csv, and counting towards the sector's total over all carriers, e.g.
@@ -39,6 +43,7 @@ ELECTRICITY,DATACENTER,Commercial;Residential and Commercial,,"Demand User DATAC
 ELECTRICITY,OTHER,Other Sector,,"Demand User OTHER of the Input Data, assumed to be services, the industry that isn't power-intensive and agriculture together, as in DTU's data, which don't split them."
 ELECTRICITY,TRANS_TRAINS,Transportation|Rail,,Demand User TRANS_TRAINS of the Input Data: electric trains.
 ELECTRICITY,TRANS_BUS,Transportation|Bus,,Demand User TRANS_BUS of the Input Data: electric buses.
+ELECTRICITY,TRANS_EV,Transportation|Road,,"Demand User TRANS_EV of the Input Data: the transport add-on's electric vehicles, which Balmorel calls simple EVs, assumed to be road vehicles of any kind."
 ELECTRICITY,EV_DUMB,Transportation,,Demand User EV_DUMB of the Input Data: electric vehicles that charge without regard to prices.
 HEAT,RESIDENTIAL,Residential;Residential and Commercial,Emissions|CO2|Energy|Demand|Residential,"The share of what Balmorel's individual areas use for heat that their Demand User RESIDENTIAL (dwellings) has of their heat demand in the Input Data."
 HEAT,TERTIARY,Commercial;Residential and Commercial,Emissions|CO2|Energy|Demand|Commercial,"The share of what Balmorel's individual areas use for heat that their Demand User TERTIARY (services, which statistics call commercial and public services) has of their heat demand in the Input Data."

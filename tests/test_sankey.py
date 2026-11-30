@@ -246,12 +246,13 @@ def test_unit_and_filter(long: pd.DataFrame):
         finish_flows(flows, "TWh", "Nonsense > 1")
 
 
-def user_rows(area: str, commodity: str, results: float, demand: dict[str, float]) -> list[dict]:
+def user_rows(area: str, commodity: str, results: float, demand: dict[str, float], apart: float = 0.0) -> list[dict]:
     """Rows of the Demand Users' demand (TWh) at one place of the long fixture, as from
-    read_input_data: 'results' is the results' exogenous demand there."""
+    read_input_data: 'results' is the results' exogenous demand there, 'apart' the part of it
+    the results give apart from EXOGENOUS (EXO_TRANS)."""
     return [{"scenario": "S1", "year": 2050, "country": "DENMARK", "balmorel_region": "DK1", "area": area,
              "commodity": commodity, "demand_category": "EXOGENOUS", "demand_user": user, "value": amount,
-             "results": results, "value_unit": "TWh"} for user, amount in demand.items()]
+             "results": results, "results_apart": apart, "value_unit": "TWh"} for user, amount in demand.items()]
 
 
 def test_mainresults_flows_split_by_users(long: pd.DataFrame):
@@ -271,6 +272,29 @@ def test_mainresults_flows_split_by_users(long: pd.DataFrame):
     }
     expected = {link: value for link, value in unsplit.items()
                 if link != ("On-site Heat", "Residential and Commercial", "flow")} | split
+    assert flows.keys() == expected.keys()
+    for link, value in expected.items():
+        assert flows[link] == pytest.approx(value), link
+
+
+def test_mainresults_flows_split_transport_given_apart(long: pd.DataFrame):
+    # Where the results give the transport add-on's users apart (EXO_TRANS), the users split it
+    # with EXOGENOUS, and it reaches Transportation through its users only
+    exogenous = (long["commodity"] == "ELECTRICITY") & (long["demand_category"] == "EXOGENOUS")
+    long = pd.concat((long.assign(value=long["value"].where(~exogenous, 5.0)),
+                      long[exogenous].assign(demand_category="EXO_TRANS", value=2.0)), ignore_index=True)
+    users = pd.DataFrame(user_rows("", "ELECTRICITY", 7, {"RESE": 4, "OTHER": 2, "TRANS_BUS": 1}, apart=2))
+    flows = as_dict(mainresults_flows(long, 2050, "S1", countries="DENMARK", users=users))
+    unsplit = as_dict(mainresults_flows(long, 2050, "S1", countries="DENMARK"))
+
+    assert unsplit[("Electricity", "Transportation", "flow")] == pytest.approx(2.0)
+    split = {
+        ("Electricity", "Residential", "flow"): 4.0,
+        ("Electricity", "Other Sector", "flow"): 2.0,
+        ("Electricity", "Transportation", "flow"): 1.0,
+    }
+    expected = {link: value for link, value in unsplit.items()
+                if link != ("Electricity", "Final Energy", "flow")} | split
     assert flows.keys() == expected.keys()
     for link, value in expected.items():
         assert flows[link] == pytest.approx(value), link

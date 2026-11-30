@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 import pandas as pd
 
-from .reader import exogenous_category, invested_category, read_input_data, read_mainresults
+from .reader import exogenous_apart, exogenous_category, invested_category, read_input_data, read_mainresults
 from .rules import (addon_origin, base_origin, carrier_placeholder, default_area_kind, fill_carrier,
                     fill_demand_carrier, fill_source, final_quantity, import_unit, load_definitions, load_rules,
                     load_template, match_area_kinds, match_demand_categories, match_mapping_rules,
@@ -149,8 +149,10 @@ def to_iamc(results: "MainResults",
     its Demand Users ('demand_users' rules), e.g. RESE's under Final Energy|Residential|Electricity
     and Final Energy|Residential and Commercial|Electricity, and what individual areas use for
     heat under Residential and under Commercial, by their heat Demand Users' shares, as are their
-    emissions. Where a region's or area's users don't add up to the results' exogenous demand
-    within 0.1%, a Conversion Note says so, and it isn't split.
+    emissions. Results that give the transport add-on's users apart (EXO_TRANS) have them split
+    with the exogenous demand, under Transportation|Bus, Rail and Road. Where a region's or
+    area's users don't add up to the results' exogenous demand within 0.1%, a Conversion Note
+    says so, and it isn't split.
     The hydrogen its synthetic fuels are made of (ENDO_OTHERTRANS) counts as liquids made of
     hydrogen, Final Energy|Liquids|Hydrogen and Final Energy|Transportation|Liquids|Hydrogen,
     not as Final Energy|Hydrogen. Where OptiFlow makes those fuels, the transport add-on must
@@ -536,7 +538,7 @@ def name_users(users: pd.DataFrame | None, scenarios: dict[str, str] | None, cou
             no rows without Input Data.
     """
     columns = ["scenario", "iamc_scenario", "year", "country", "region", "balmorel_region", "area", "commodity",
-               "demand_category", "demand_user", "value", "results", "value_unit"]
+               "demand_category", "demand_user", "value", "results", "results_apart", "value_unit"]
     if users is None or users.empty:
         return pd.DataFrame(columns=columns)
     users = users.assign(iamc_scenario=users["scenario"].map(scenarios or {}).fillna(users["scenario"]))
@@ -2060,9 +2062,10 @@ def attach_sectors(long: pd.DataFrame, demand_categories: pd.DataFrame, demand_u
     Conversion Note on the copies' variables too.
 
     With Input Data, the Demand Users split demand too (check_users): those of demand per region
-    the commodity's exogenous demand (split_regions), those of demand per area the rows with a
-    sector used in the area (split_areas), each part copied to the user's sectors like a row
-    with a sector, with the user's note.
+    the commodity's exogenous demand (split_regions), with what the results give of it apart
+    from exogenous_category (release_apart), those of demand per area the rows with a sector used
+    in the area (split_areas), each part copied to the user's sectors like a row with a sector,
+    with the user's note.
 
     Args:
         long (pd.DataFrame): The long table with stems.
@@ -2093,8 +2096,11 @@ def attach_sectors(long: pd.DataFrame, demand_categories: pd.DataFrame, demand_u
                           by_stem.assign(sector=by_stem["stem_sector"], note=by_stem["stem_note"], fallback=True)),
                          ignore_index=True)
     places = sectored["to_area"].where(sectored["to_area"] != "", sectored["area"])
-    checked = check_users(users, demand_users, set(places) - {""}, notes)
+    area_sectors = sectored[places != ""].groupby(places[places != ""])["sector"].agg(set).to_dict()
+    checked = check_users(users, demand_users, area_sectors, notes)
+    sectored, released = release_apart(sectored, checked[checked["area"] == ""], names, notes)
     by_region, assigned = split_regions(long, checked[checked["area"] == ""], notes)
+    places = sectored["to_area"].where(sectored["to_area"] != "", sectored["area"])
     by_area, emissions = split_areas(long, sectored.assign(place=places), checked[checked["area"] != ""], notes)
     sectored = pd.concat([frame for frame in (sectored, by_region, by_area) if not frame.empty] or [sectored],
                          ignore_index=True)
@@ -2102,7 +2108,7 @@ def attach_sectors(long: pd.DataFrame, demand_categories: pd.DataFrame, demand_u
     keys = ["iamc_scenario", "region", "commodity", "year", "value_unit", "stem_total"]
     unsectored = [demand.loc[demand["sector"] == "", keys + ["value"]],
                   long.loc[(long["quantity"] == final_quantity) & (long["stem_sector"] == ""), keys + ["value"]],
-                  assigned[keys].assign(value=-assigned["value"])]
+                  released[keys + ["value"]], assigned[keys].assign(value=-assigned["value"])]
     unsectored = pd.concat([frame for frame in unsectored if not frame.empty] or unsectored[:1], ignore_index=True)
     unsectored = unsectored.groupby(keys, as_index=False)["value"].sum()
 
@@ -2142,58 +2148,117 @@ def attach_sectors(long: pd.DataFrame, demand_categories: pd.DataFrame, demand_u
     return pd.concat((long, copies.drop(columns=["sector", "note", "fallback"])), ignore_index=True), unsectored
 
 
-def check_users(users: pd.DataFrame, demand_users: pd.DataFrame, sectored_areas: set[str],
+def check_users(users: pd.DataFrame, demand_users: pd.DataFrame, area_sectors: dict[str, set[str]],
                 notes: list[dict]) -> pd.DataFrame:
     """Keep the Demand Users of the places where their demand adds up to the results' exogenous demand.
 
     A place is a Balmorel region for demand per region, an area for demand per area. It passes
     where its users' demand in the Input Data is within user_tolerance of the results' exogenous
-    demand there. A Conversion Note names the others per IAMC Scenario and commodity: every
-    region, and the areas with rows with a Final Energy Sector, as only those would be split.
+    demand there, in exogenous_category and exogenous_apart. A Conversion Note names the others
+    per IAMC Scenario and commodity: every region, and the areas with rows with a Final Energy
+    Sector, as only those would be split; not an area whose rows all have one sector that is
+    the only one of its users with demand, e.g. Industry in an industry area, as splitting it
+    would change nothing.
 
     Args:
         users (pd.DataFrame): The Demand Users' demand from the Input Data (name_users).
         demand_users (pd.DataFrame): The 'demand_users' rule table.
-        sectored_areas (set[str]): The areas where rows with a Final Energy Sector are used.
+        area_sectors (dict[str, set[str]]): The Final Energy Sectors of the rows with one used
+            in each area.
         notes (list[dict]): Conversion Notes, appended to.
 
     Returns:
         pd.DataFrame: The users with demand at the places that pass, with their 'share' of the
-            place's users' demand, 'value' scaled to the results' exogenous demand, and their
-            rule's 'user_sector', 'user_emissions' and 'user_note' ('' without a rule).
+            place's users' demand, 'value' scaled to the results' exogenous demand, the
+            place's 'results_apart', and their rule's 'user_sector', 'user_emissions' and
+            'user_note' ('' without a rule).
     """
     rule_columns = {"sector": "user_sector", "emissions": "user_emissions", "note": "user_note"}
     if users.empty:
         return users.assign(share=0.0, **{column: "" for column in rule_columns.values()})
+    rules = demand_users[["commodity", "demand_user", *rule_columns]].rename(columns=rule_columns)
+    users = users.merge(rules, on=["commodity", "demand_user"], how="left")
+    users = users.fillna({column: "" for column in rule_columns.values()})
 
     keys = ["iamc_scenario", "region", "year", "commodity", "balmorel_region", "area", "value_unit"]
-    places = users.groupby(keys, as_index=False).agg(total=("value", "sum"), results=("results", "first"))
+    places = users.groupby(keys, as_index=False).agg(total=("value", "sum"), results=("results", "first"),
+                                                     results_apart=("results_apart", "first"))
     passes = (places["total"] - places["results"]).abs() <= user_tolerance * places["results"].abs() + noise
-    failing = places[~passes & ((places["area"] == "") | places["area"].isin(sectored_areas))]
+    failing = places[~passes & ((places["area"] == "") | places["area"].isin(set(area_sectors)))]
+    # The sectors of each area's users with demand; '' for a user without a rule
+    with_demand = users[(users["demand_user"] != "") & (users["value"].abs() >= noise)]
+    sectors_of = with_demand.groupby(keys)["user_sector"].agg(
+        lambda cells: {sector for cell in cells for sector in user_sectors(cell) or [""]})
+    sectors_of = sectors_of.reindex(pd.MultiIndex.from_frame(failing[keys]))
+    unchanged = [area != "" and isinstance(sectors, set) and len(area_sectors[area]) == 1
+                 and sectors == area_sectors[area] for area, sectors in zip(failing["area"], sectors_of)]
+    failing = failing[~np.array(unchanged, dtype=bool)]
     for (scenario, commodity, value_unit), rows in failing.groupby(["iamc_scenario", "commodity", "value_unit"]):
         per_area = (rows["area"] != "").any()
         named = rows["area"] if per_area else rows["balmorel_region"]
+        categories = [exogenous_category] + (exogenous_apart if (rows["results_apart"].abs() >= noise).any() else [])
         notes.append(note(scenario, "", "", (
             f"The {commodity} demand of the Demand Users in the Input Data is not within {user_tolerance:.1%} of the "
-            f"results' {exogenous_category} demand in Balmorel {'areas' if per_area else 'regions'} "
+            f"results' {' and '.join(categories)} demand in Balmorel {'areas' if per_area else 'regions'} "
             f"{list_names(named)} of {list_regions(rows['region'])}: {amounts(rows.groupby('year')['total'].sum())} "
             f"{value_unit} against {amounts(rows.groupby('year')['results'].sum())} {value_unit}. They aren't split "
             "by Demand User, as without Input Data."
         )))
 
-    users = users.drop(columns="results").merge(places[passes], on=keys)
+    users = users.drop(columns=["results", "results_apart"]).merge(places[passes], on=keys)
     users = users[(users["demand_user"] != "") & (users["total"].abs() >= noise)]
     share = users["value"] / users["total"]
-    users = users.assign(share=share, value=share * users["results"])
-    rules = demand_users[["commodity", "demand_user", *rule_columns]].rename(columns=rule_columns)
-    users = users.merge(rules, on=["commodity", "demand_user"], how="left")
-    return users.fillna({column: "" for column in rule_columns.values()})
+    return users.assign(share=share, value=share * users["results"])
+
+
+def release_apart(sectored: pd.DataFrame, users: pd.DataFrame, names: set[str],
+               notes: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Release the exogenous demand the results give apart from its sector where Demand Users split it.
+
+    Some versions of Balmorel's output code give the demand of some Demand Users in a category
+    of exogenous_apart, e.g. the transport add-on's in EXO_TRANS, instead of exogenous_category.
+    Where a region's users add up to both (check_users), split_regions splits both by user, so
+    that part no longer counts under its category's sector, e.g. Transportation: it is demand
+    without a sector, which the users' rows put under their own, e.g. Transportation|Bus. A
+    country's rows in those categories lose the passing regions' part by their share of the
+    country's demand in them. The category's note becomes a Conversion Note on the variable the
+    part is reported under, e.g. Final Energy|Electricity.
+
+    Args:
+        sectored (pd.DataFrame): The rows with a sector, with a 'fallback' column.
+        users (pd.DataFrame): The users of demand per region (check_users).
+        names (set[str]): IAMC Variables in the Definitions Snapshot.
+        notes (list[dict]): Conversion Notes, appended to.
+
+    Returns:
+        tuple[pd.DataFrame, pd.DataFrame]: The rows with a sector less that part, and that part,
+            as demand without a sector.
+    """
+    keys = ["iamc_scenario", "country", "year", "commodity", "value_unit"]
+    apart = (~sectored["fallback"] & (sectored["quantity"] == "demand") & (sectored["area"] == "")
+             & sectored["demand_category"].isin(exogenous_apart))
+    if users.empty or not apart.any():
+        return sectored, sectored.iloc[:0]
+    regions = users.drop_duplicates(keys + ["balmorel_region"]).groupby(keys)["results_apart"].sum()
+    given = sectored[apart].groupby(keys)["value"].sum()
+    share = (regions.reindex(given.index, fill_value=0.0) / given.where(given.abs() >= noise)).fillna(0.0).clip(0, 1)
+    row_share = share.reindex(pd.MultiIndex.from_frame(sectored.loc[apart, keys])).to_numpy()
+    released = sectored[apart].assign(value=sectored.loc[apart, "value"] * row_share)
+    sectored = sectored.copy()
+    sectored.loc[apart, "value"] = sectored.loc[apart, "value"] * (1 - row_share)
+    sectored = sectored[~apart | (sectored["value"].abs() >= noise)]
+
+    noted = released[(released["note"] != "") & (released["value"].abs() >= noise)]
+    for (scenario, stem, carrier, text), _ in noted.groupby(["iamc_scenario", "stem", "carrier", "note"]):
+        notes.append(note(scenario, "", resolve(stem, carrier, names), text))
+    return sectored, released
 
 
 def split_regions(long: pd.DataFrame, users: pd.DataFrame, notes: list[dict]) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Split the exogenous demand per region by its Demand Users, e.g. electricity by DE's users.
 
-    Each user's part of the commodity's demand in category exogenous_category becomes a row
+    Each user's part of the commodity's demand in category exogenous_category, and in
+    exogenous_apart where the results give it (release_apart), becomes a row
     with a sector for each sector of its rule (user_sectors), with the rule's note, e.g.
     RESE's under Residential and under Residential and Commercial. A Conversion Note gives the
     demand of users without a rule, which counts under no sector.
@@ -2209,8 +2274,11 @@ def split_regions(long: pd.DataFrame, users: pd.DataFrame, notes: list[dict]) ->
             which no longer is demand without a sector.
     """
     keys = ["iamc_scenario", "region", "year", "commodity", "value_unit"]
-    exogenous = long[(long["quantity"] == "demand") & (long["demand_category"] == exogenous_category)
-                     & (long["area"] == "")]
+    exogenous = long[(long["quantity"] == "demand") & (long["area"] == "")
+                     & long["demand_category"].isin([exogenous_category] + exogenous_apart)]
+    # The rows the users' rows take their other columns from: exogenous_category's where there
+    exogenous = exogenous.sort_values("demand_category", key=lambda categories: categories != exogenous_category,
+                                      kind="stable")
     parts = users.groupby(keys + ["demand_user", "user_sector", "user_note"], as_index=False)["value"].sum()
     parts = exogenous.drop_duplicates(keys).drop(columns=["value", "demand_user"]).merge(parts, on=keys)
 

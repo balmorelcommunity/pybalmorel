@@ -55,9 +55,14 @@
 # results tell how much, so a study where that part matters can't fix it with a row here.
 # ENDO_INTERSTO is storage loading less discharge, and the LOSSES categories are losses.
 #
-# ELECTRICITY categories are those of EL_DEMAND_YCR. EXO_TRANS is the transport add-on's
-# exogenous demand (its origin in Balmorel's code is not confirmed), ENDO_EV that of electric
-# vehicles, both counted in the Transportation sector, and ENDO_DR the net effect of demand response, which can be
+# ELECTRICITY categories are those of EL_DEMAND_YCR. EXO_TRANS is the exogenous demand of the
+# transport add-on's Demand Users (TRANS_TRAINS, TRANS_BUS, TRANS_EV), which some versions of
+# Balmorel's output code report apart from EXOGENOUS; its distribution losses are then in no
+# category. With Input Data, the regions whose Demand Users add up to EXOGENOUS and EXO_TRANS
+# have both split by user, and EXO_TRANS counts under its users' sectors there, e.g.
+# Transportation|Bus. ENDO_EV is the demand of electric vehicles. Both count in the
+# Transportation sector.
+# ENDO_DR is the net effect of demand response, which can be
 # negative and then lowers final demand. ENDOGENOUS_ELECT2HEAT is what heat units take in: those
 # of individual and industry areas make heat that isn't reported as centralized heat, so the
 # electricity they use is final (ON_SITE), of the Residential and Commercial or the Industry
@@ -94,8 +99,8 @@ HYDROGEN,ENDO_INTERSTO,,no,
 HYDROGEN,DIST_LOSSES,,no,
 HYDROGEN,TRANS_LOSSES,,no,
 ELECTRICITY,EXOGENOUS,,yes,
-ELECTRICITY,EXO_TRANS,,yes,,Transportation,,"The transport add-on's exogenous electricity demand (EXO_TRANS) and that of electric vehicles (ENDO_EV), where the results give them. Without Input Data, Balmorel's exogenous electricity demand isn't split by sector, so any transport use within it is not here; with it, that of its Demand Users for transport (demand_users.csv) is."
-ELECTRICITY,ENDO_EV,,yes,,Transportation,,"The transport add-on's exogenous electricity demand (EXO_TRANS) and that of electric vehicles (ENDO_EV), where the results give them. Without Input Data, Balmorel's exogenous electricity demand isn't split by sector, so any transport use within it is not here; with it, that of its Demand Users for transport (demand_users.csv) is."
+ELECTRICITY,EXO_TRANS,,yes,,Transportation,,"The exogenous electricity demand of the transport add-on's Demand Users, which some versions of Balmorel's output code give apart from EXOGENOUS (EXO_TRANS). It counts under Transportation, or, with Input Data whose users add up to EXOGENOUS and EXO_TRANS, under its users' sectors (demand_users.csv). Those versions leave its distribution losses out of every category, as their DIST_LOSSES counts only EXOGENOUS's. No reported value is wrong, as losses aren't reported, but the results' electricity demand falls short of its supply by those losses, about 5% of EXO_TRANS in DTU's data."
+ELECTRICITY,ENDO_EV,,yes,,Transportation,,"The electricity of the transport add-on's electric vehicles (ENDO_EV). Without Input Data, Balmorel's exogenous electricity demand isn't split by sector, so any transport use within it is not here; with it, that of its Demand Users for transport (demand_users.csv) is."
 ELECTRICITY,ENDO_DR,,yes,
 ELECTRICITY,ENDOGENOUS_ELECT2HEAT,,on-site,Electricity
 ELECTRICITY,ON_SITE,,yes,

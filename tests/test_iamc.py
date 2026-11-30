@@ -1716,12 +1716,13 @@ def test_unclear_left_out_stems_are_refused(change: dict) -> None:
 
 
 def user_rows(country: str, balmorel_region: str, area: str, commodity: str, results: float,
-              demand: dict[str, float]) -> list[dict]:
+              demand: dict[str, float], apart: float = 0.0) -> list[dict]:
     """Rows of the Demand Users' demand (TWh) at one place in scenario S1 in 2030, as from
-    read_input_data: 'results' is the results' exogenous demand there."""
+    read_input_data: 'results' is the results' exogenous demand there, 'apart' the part of it
+    the results give apart from EXOGENOUS (EXO_TRANS)."""
     return [{"scenario": "S1", "year": 2030, "country": country, "balmorel_region": balmorel_region, "area": area,
              "commodity": commodity, "demand_category": "EXOGENOUS", "demand_user": user, "value": amount,
-             "results": results, "value_unit": "TWh"} for user, amount in demand.items()]
+             "results": results, "results_apart": apart, "value_unit": "TWh"} for user, amount in demand.items()]
 
 
 @pytest.fixture
@@ -1785,6 +1786,72 @@ def test_input_data_splits_electricity_by_demand_user(electricity_long: pd.DataF
     # What no sector holds: the unruled user's part and Germany's demand
     sector = notes.loc[notes["Variable"] == "Final Energy|Residential", "Note"]
     assert sector.str.contains("ELECTRICITY 2030: 9.502 TWh in 2 regions: Denmark, Germany").any()
+
+
+def test_input_data_splits_transport_demand_given_apart(electricity_long: pd.DataFrame,
+                                                       sector_definitions: Path) -> None:
+    """Where the results give the transport add-on's users apart (EXO_TRANS), the Demand Users
+    split EXOGENOUS and EXO_TRANS together, and EXO_TRANS counts under Transportation only
+    through its users, e.g. TRANS_EV under Road. A region whose users don't add up to both keeps
+    EXO_TRANS under Transportation. EXO_TRANS's note, on its missing distribution losses, goes
+    on Final Energy|Electricity where it is split."""
+    variables = pd.read_csv(sector_definitions / "variables.csv")
+    transport = [f"Final Energy|Transportation|{mode}{carrier}" for mode in ("Bus", "Rail", "Road")
+                 for carrier in ("", "|Electricity")]
+    pd.concat((variables, pd.DataFrame({"variable": transport, "unit": "EJ/yr"}))).to_csv(
+        sector_definitions / "variables.csv", index=False)
+    exogenous = (electricity_long["demand_category"] == "EXOGENOUS") & (electricity_long["commodity"] == "ELECTRICITY")
+    long = electricity_long.assign(value=electricity_long["value"].where(
+        ~exogenous, electricity_long["value"] - electricity_long["country"].map({"DENMARK": 3, "GERMANY": 2})))
+    long = pd.concat((long, pd.DataFrame([demand_row(2030, "", "EXO_TRANS", 3, "ELECTRICITY"),
+                                          demand_row(2030, "", "EXO_TRANS", 2, "ELECTRICITY", "GERMANY")])))
+    users = pd.DataFrame(
+        user_rows("DENMARK", "DK1", "", "ELECTRICITY", 10, {"RESE": 6, "TRANS_BUS": 1, "TRANS_TRAINS": 0.5,
+                                                           "TRANS_EV": 1.5, "PII": 1}, apart=2)
+        + user_rows("DENMARK", "DK2", "", "ELECTRICITY", 5, {"RESE": 4, "TRANS_EV": 1}, apart=1)
+        # Off by 12.5%: not split
+        + user_rows("GERMANY", "DE", "", "ELECTRICITY", 8, {"RESE": 5, "TRANS_EV": 2}, apart=2))
+    data, notes = convert(long, "Balmorel", definitions=sector_definitions, input_data=users)
+
+    expected = {
+        "Final Energy|Transportation|Bus|Electricity": 1, "Final Energy|Transportation|Bus": 1,
+        "Final Energy|Transportation|Rail|Electricity": 0.5, "Final Energy|Transportation|Rail": 0.5,
+        "Final Energy|Transportation|Road|Electricity": 2.5, "Final Energy|Transportation|Road": 2.5,
+        # With the electric vehicles' demand (ENDO_EV)
+        "Final Energy|Transportation|Electricity": 4 + 2, "Final Energy|Transportation": 4 + 2,
+        "Final Energy|Residential|Electricity": 10,
+        "Final Energy|Electricity": 15 + 2 + 3 + 1,
+    }
+    for variable, twh_value in expected.items():
+        assert value(data, variable, 2030) == pytest.approx(twh_value * twh), variable
+    assert value(data, "Final Energy|Transportation|Electricity", 2030, "Germany") == pytest.approx(2 * twh)
+    assert is_empty(data, "Final Energy|Transportation|Road", 2030, "Germany")
+    assert value(data, "Final Energy|Electricity", 2030, "Germany") == pytest.approx(8 * twh)
+
+    text = " ".join(notes["Note"])
+    assert ("The ELECTRICITY demand of the Demand Users in the Input Data is not within 0.1% of the results' "
+            "EXOGENOUS and EXO_TRANS demand in Balmorel regions DE of Germany: 2030: 7 TWh against 2030: 8 TWh."
+            ) in text
+    lost = "The exogenous electricity demand of the transport add-on's Demand Users, which some versions"
+    for variable in ("Final Energy|Electricity", "Final Energy|Transportation|Electricity"):
+        assert notes.loc[notes["Variable"] == variable, "Note"].str.startswith(lost).any(), variable
+    assert "falls short of its supply by those losses" in text
+    # What no sector holds: Germany's exogenous demand only, as Denmark's is all split
+    sector = notes.loc[notes["Variable"] == "Final Energy|Residential", "Note"]
+    assert sector.str.contains("ELECTRICITY 2030: 6 TWh in Germany").any()
+
+
+def test_input_data_mismatch_where_split_changes_nothing(on_site_long: pd.DataFrame,
+                                                         sector_definitions: Path) -> None:
+    """An industry area whose users don't add up to the results gets no Conversion Note, as its
+    users count under Industry, which its rows have already."""
+    users = pd.DataFrame(user_rows("DENMARK", "DK1", "DK_IND-MT-DH", "HEAT", 5, {"IND-PHH": 2}))
+    data, notes = convert(on_site_long, "Balmorel", definitions=sector_definitions, input_data=users)
+    unsplit, unsplit_notes = convert(on_site_long, "Balmorel", definitions=sector_definitions)
+
+    assert not notes["Note"].str.contains("is not within 0.1%").any()
+    pd.testing.assert_frame_equal(data, unsplit)
+    assert len(notes) == len(unsplit_notes)
 
 
 def individual_users(demand: dict[str, float], results: float = 3) -> pd.DataFrame:
