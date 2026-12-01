@@ -762,6 +762,9 @@ def test_optiflow_demand_takes_the_sign_of_the_balances() -> None:
     assert correct_sign(demand, "ELECTRICITY")["Value"].tolist() == [3.0, 2.0]
     assert correct_sign(demand, "HEAT")["Value"].tolist() == [3.0, 2.0]
     assert correct_sign(demand, "HYDROGEN")["Value"].tolist() == [3.0, -2.0]
+    # As the production profile plot reads it, with the GDX's column names
+    raw = demand.rename(columns={"Category": "VARIABLE_CATEGORY", "Value": "Val"})
+    assert correct_sign(raw, "HEAT", category="VARIABLE_CATEGORY", value="Val")["Val"].tolist() == [3.0, 2.0]
 
 
 def test_optiflow_demand_weighs_prices() -> None:

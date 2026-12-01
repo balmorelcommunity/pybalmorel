@@ -249,20 +249,22 @@ def read_mainresults(results: "MainResults",
     return long
 
 
-def correct_sign(demand: pd.DataFrame, commodity: str) -> pd.DataFrame:
+def correct_sign(demand: pd.DataFrame, commodity: str, category: str = "Category",
+                 value: str = "Value") -> pd.DataFrame:
     """Give the demand categories the results have with the wrong sign the sign of Balmorel's balances.
 
     Args:
-        demand (pd.DataFrame): Demand of one commodity as MainResults.get_result gives it, with
-            'Category' and 'Value' columns.
-        commodity (str): The commodity it is demand of.
+        demand (pd.DataFrame): Demand of one commodity, such as MainResults.get_result gives it.
+        commodity (str): The commodity it is demand of, in capitals.
+        category (str, optional): The column of demand categories. Defaults to 'Category'.
+        value (str, optional): The column of values. Defaults to 'Value'.
 
     Returns:
         pd.DataFrame: The demand, with the values of the categories that opposite_sign_categories
             lists for the commodity negated.
     """
-    wrong = demand["Category"].astype(str).isin(opposite_sign_categories.get(commodity, set()))
-    return demand.assign(Value=demand["Value"].where(~wrong, -demand["Value"]))
+    wrong = demand[category].astype(str).isin(opposite_sign_categories.get(commodity, set()))
+    return demand.assign(**{value: demand[value].where(~wrong, -demand[value])})
 
 
 def select_scenarios(results: "MainResults", scenarios: list[str]) -> "MainResults":

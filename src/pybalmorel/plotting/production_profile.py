@@ -19,6 +19,7 @@ from matplotlib.ticker import MaxNLocator
 import matplotlib.pyplot as plt
 
 from ..utils import symbol_to_df
+from ..iamc.reader import correct_sign
 from ..formatting import balmorel_colours, fuel_groups, technology_order
 
 
@@ -389,6 +390,8 @@ def _prepare_profile_data(
                 "Val",
             ],
         )
+    # Balmorel versions linked to OptiFlow give its demand (ENDO_OPTIFLOW) with the wrong sign
+    fDem = correct_sign(fDem, commodity, category="VARIABLE_CATEGORY", value="Val")
 
     ### ----------------------------- ###
     ###           Parameters          ###
