@@ -54,11 +54,16 @@ takes technology data from the Input Data too, not only `DE` and `DH`.
 - Wind, solar, hydro and waste heat units get no Efficiency: Balmorel gives
   them a placeholder of 1. Heat pumps show their COP, above 100%.
 - Capital cost can't be checked against the results. Efficiency can: in a
-  Balmorel scenario where single-output units' output per fuel doesn't
-  match their efficiency in the Input Data, the file is taken to be the
-  wrong one, and none of these variables are reported, with a Conversion
-  Note. In 2024_kountouris' base run, all single-output units match
-  exactly.
+  model year where single-output units' output per fuel doesn't match
+  their efficiency in the Input Data, none of these variables are
+  reported, with a Conversion Note. GDATA is the same in every model year,
+  so the wrong file fails wherever the units it differs in can be checked,
+  while a year whose results don't add up fails alone. Withholding the
+  whole Balmorel scenario, as first decided, let one unit in 2024_kountouris'
+  2020, a model year that wasn't optimised, withhold 2025 to 2050 too,
+  where its 200-odd checked units match exactly. Where GDATA lacks a unit
+  Balmorel built, the file can't be the run's, so the whole Balmorel
+  scenario is withheld.
 - A cross-border line's investment counts half to each country, as
   Balmorel's objective charges each direction half. Balmorel has no
   distribution grid, and heat and hydrogen storage and hydrogen

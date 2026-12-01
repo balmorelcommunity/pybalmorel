@@ -116,6 +116,10 @@ on_site = "ON_SITE"
 # a Conversion Note says it doesn't add up (and of all its demand that year, for regions with
 # little)
 balance_tolerance = 1e-2
+# The same share, that taking one demand category with the opposite sign must close a gap to
+# before a Conversion Note blames the category's sign. It is stricter, as a small category can
+# bring a gap with another cause within balance_tolerance.
+sign_tolerance = 1e-3
 # Relative difference between the demand of a place's Demand Users in the Input Data and the
 # results' exogenous demand there above which the place isn't split by Demand User
 user_tolerance = 1e-3
@@ -1005,7 +1009,8 @@ def check_balances(long: pd.DataFrame, stems: pd.DataFrame, mapping: pd.DataFram
     doesn't look, such as transmission they don't list or a model add-on's, breaks this, and then
     the reported supply and demand don't add up either. A category given with the wrong sign
     makes a gap of twice its size, with the opposite sign: regions where taking one category with
-    the opposite sign closes the gap in every year get one note per scenario and category, so the
+    the opposite sign closes the gap in every year, to within sign_tolerance, get one note per
+    scenario and category, so the
     gaps that remain stand out; for a category the Reader already takes with the opposite sign of
     the results (opposite_sign_categories), the note says the results likely give it right. A
     scenario whose results give output of the commodity but no
@@ -1065,7 +1070,7 @@ def check_balances(long: pd.DataFrame, stems: pd.DataFrame, mapping: pd.DataFram
             categories = categories.loc[:, (categories.abs() > noise).any()]
             # A category given with the wrong sign makes a gap of twice its size, with the opposite sign
             flipped = categories.mul(2.0).add(by_year, axis=0)
-            closes = flipped.abs().le(balance_tolerance * scale[gaps.index].to_numpy(), axis=0).all()
+            closes = flipped.abs().le(sign_tolerance * scale[gaps.index].to_numpy(), axis=0).all()
             if closes.sum() == 1:
                 category = closes[closes].index[0]
                 wrong_sign.setdefault((scenario, value_unit, category), []).append((region, categories[category]))
@@ -2993,8 +2998,8 @@ def derive_plants(long: pd.DataFrame, technology: dict[str, pd.DataFrame] | None
     capacity additions times their hours of storage times their cost per energy. Investment in
     lines comes from derive_transmission. Import units and OptiFlow's units are left out.
 
-    Balmorel scenarios whose Input Data check_efficiency finds aren't those of their results are
-    withheld: none of their rows are returned.
+    Model years check_efficiency withholds, where the results don't match the Input Data, get
+    no rows.
 
     Args:
         long (pd.DataFrame): The long table with IAMC Scenarios and capacity additions, without
@@ -3008,8 +3013,8 @@ def derive_plants(long: pd.DataFrame, technology: dict[str, pd.DataFrame] | None
     Returns:
         tuple[pd.DataFrame, pd.Series]: Rows of the quantities in plant_means, with a 'weight'
             (MW per year, or MW in a Balmorel scenario's first model year), and of those in
-            plant_amounts, in investment_unit, for the Balmorel scenarios with Input Data that
-            aren't withheld; and the model years of the withheld ones, as lists per IAMC
+            plant_amounts, in investment_unit, for the Balmorel scenarios with Input Data, in
+            the model years not withheld; and the withheld model years, as lists per IAMC
             Scenario.
     """
     columns = ["scenario", "iamc_scenario", "year", "country", "area", "unit_name", "tech_type", "fuel", "commodity",
@@ -3028,12 +3033,13 @@ def derive_plants(long: pd.DataFrame, technology: dict[str, pd.DataFrame] | None
     built = weigh_plants(long)
     withheld = check_efficiency(long, technology, built, notes)
     by_scenario = long[["scenario", "iamc_scenario"]].drop_duplicates()
-    years = long.groupby("scenario")["year"].unique()
-    withheld_years = (by_scenario[by_scenario["scenario"].isin(withheld)]
-                      .assign(year=lambda rows: rows["scenario"].map(years)).explode("year")
+    withheld_years = (withheld.merge(by_scenario, on="scenario")
                       .groupby("iamc_scenario")["year"].agg(lambda found: sorted(set(found))))
-    long = long[~long["scenario"].isin(withheld)]
-    built = built[~built["scenario"].isin(withheld)]
+    model_years = long.groupby("scenario")["year"].nunique()
+    withheld_count = withheld.groupby("scenario")["year"].nunique()
+    long = long[~long["scenario"].isin(withheld_count[withheld_count == model_years[withheld_count.index]].index)]
+    withheld = pd.MultiIndex.from_frame(withheld)
+    built = built[~pd.MultiIndex.from_frame(built[["scenario", "year"]]).isin(withheld)]
 
     # The Input Data of each unit, and of its area where they give some; 0 there means none
     built = built.merge(technology["units"], on=["scenario", "unit_name"])
@@ -3073,6 +3079,9 @@ def derive_plants(long: pd.DataFrame, technology: dict[str, pd.DataFrame] | None
     plants = built[~storage]
     added = built["added"] & ~storage
     stored = built[built["added"] & storage]
+    # Lines rise since the previous model year, so they take all model years, and drop the withheld after
+    lines = derive_transmission(technology["lines"], long, notes)
+    lines = lines[~pd.MultiIndex.from_frame(lines[["scenario", "year"]]).isin(withheld)]
     tables = [
         plants.assign(quantity="capital_cost", value_unit=technology_unit, value=per_output[~storage]),
         plants[efficiency[~storage].notna() & ~without[~storage]].assign(quantity="efficiency", value_unit="%",
@@ -3083,7 +3092,7 @@ def derive_plants(long: pd.DataFrame, technology: dict[str, pd.DataFrame] | None
         stored.assign(quantity="storage_investment", value_unit=investment_unit,
                       value=stored["weight"] * stored["storage_hours"] * per_output[built["added"] & storage],
                       weight=np.nan, area="", unit_name="", tech_type="", fuel=""),
-        derive_transmission(technology["lines"], long, notes),
+        lines,
     ]
     plants = pd.concat([table.reindex(columns=columns) for table in tables], ignore_index=True)
     plants[["area", "unit_name", "tech_type", "fuel"]] = plants[["area", "unit_name", "tech_type", "fuel"]].fillna("")
@@ -3133,7 +3142,7 @@ def weigh_plants(long: pd.DataFrame) -> pd.DataFrame:
 
 
 def check_efficiency(long: pd.DataFrame, technology: dict[str, pd.DataFrame], built: pd.DataFrame,
-                     notes: list[dict]) -> set[str]:
+                     notes: list[dict]) -> pd.DataFrame:
     """Check that the Input Data are those the results were made with, by the units' efficiencies.
 
     A unit's output over its fuel input in a year and area must match its efficiency in the
@@ -3144,9 +3153,12 @@ def check_efficiency(long: pd.DataFrame, technology: dict[str, pd.DataFrame], bu
     ratio. Wind, solar and hydro count what they make as their fuel input, so they check a GDFE
     of 1. Capital costs and lifetimes leave no trace in MainResults, so they can't be checked.
 
-    A Balmorel scenario is withheld if a unit fails the check, or GDATA lacks a unit Balmorel
-    built, and a Conversion Note says why. Each of the others gets one naming its Input Data
-    and what was checked.
+    GDATA is the same in every model year, so Input Data of another run fail wherever the units
+    they differ in can be checked, while a year whose results don't add up (e.g. a model year
+    that wasn't optimised) fails only there. So a model year is withheld if a unit fails the
+    check in it, and all of a Balmorel scenario's model years if GDATA lacks a unit Balmorel
+    built. A Conversion Note says why. Each Balmorel scenario with model years left gets one
+    naming its Input Data and what was checked in them.
 
     Args:
         long (pd.DataFrame): The long table of the Balmorel scenarios with Input Data.
@@ -3155,7 +3167,7 @@ def check_efficiency(long: pd.DataFrame, technology: dict[str, pd.DataFrame], bu
         notes (list[dict]): Conversion Notes, appended to.
 
     Returns:
-        set[str]: The Balmorel scenarios withheld.
+        pd.DataFrame: The model years withheld, columns scenario and year.
     """
     keys = ["scenario", "year", "area", "unit_name"]
     output = long[(long["quantity"] == "output") & (long["unit_name"] != "")]
@@ -3184,40 +3196,53 @@ def check_efficiency(long: pd.DataFrame, technology: dict[str, pd.DataFrame], bu
     built = built[["scenario", "unit_name"]].drop_duplicates()
     missing = built[~pd.MultiIndex.from_frame(built).isin(known)]
     files = technology["files"].set_index("scenario")["file"]
-    withheld = set()
+    families = "Capital Cost, Efficiency, Lifetime and Investment|Energy Supply"
+    withheld = []
     for scenario, iamc_scenario in long[["scenario", "iamc_scenario"]].drop_duplicates().itertuples(index=False):
+        model_years = sorted(long.loc[long["scenario"] == scenario, "year"].unique())
         checked = pairs[pairs["scenario"] == scenario]
         off = checked[checked["off"]]
         lacking = missing.loc[missing["scenario"] == scenario, "unit_name"]
-        if off.empty and lacking.empty:
-            if checked.empty:
-                found = ("No unit's efficiency could be checked against the results, as none makes one commodity "
-                         "from fuel it uses without storing it")
-            else:
-                found = (f"The efficiencies of the {checked['unit_name'].nunique()} units that could be checked, those "
-                         "that make one commodity and store nothing, match their output over fuel input in the "
-                         f"results within {efficiency_tolerance:.1%}")
-            notes.append(note(iamc_scenario, "", "", (
-                "Capital Cost, Efficiency, Lifetime and Investment|Energy Supply of Balmorel scenario "
-                f"{scenario} come from the Input Data in '{files[scenario]}'. {found}. Capital costs and lifetimes "
-                "leave no trace in the results, so they can't be checked: make sure the file holds the Input Data "
-                "the results were made with.")))
-            continue
-        withheld.add(scenario)
-        reasons = []
-        if not off.empty:
-            ratios = [f"{unit} in {area}, {year}: {ratio:.4g}" for unit, area, year, ratio in
-                      off[["unit_name", "area", "year", "ratio"]].itertuples(index=False)]
-            reasons.append(f"the output over fuel input of {off['unit_name'].nunique()} units differs from their "
-                           f"efficiency there (GDFE times GEFFRATE) by more than {efficiency_tolerance:.1%} "
-                           f"(results over Input Data: {list_names(ratios)})")
+        ratios = [f"{unit} in {area}, {year}: {ratio:.4g}" for unit, area, year, ratio in
+                  off[["unit_name", "area", "year", "ratio"]].itertuples(index=False)]
+        differs = (f"the output over fuel input of {off['unit_name'].nunique()} units differs from their efficiency "
+                   f"there (GDFE times GEFFRATE) by more than {efficiency_tolerance:.1%} (results over Input Data: "
+                   f"{list_names(ratios)})")
         if not lacking.empty:
-            reasons.append(f"its GDATA lacks units Balmorel built: {list_names(lacking)}")
+            withheld += [(scenario, year) for year in model_years]
+            reasons = [f"its GDATA lacks units Balmorel built: {list_names(lacking)}"] + ([differs] if ratios else [])
+            notes.append(note(iamc_scenario, "", "", (
+                f"{families} are not reported for Balmorel scenario {scenario}, as the Input Data in "
+                f"'{files[scenario]}' aren't those its results were made with: {'; and '.join(reasons)}. Pass the "
+                "Input Data of this run as input_data.")))
+            continue
+
+        failed = sorted(off["year"].unique())
+        if failed:
+            withheld += [(scenario, year) for year in failed]
+            where = "in any model year" if failed == model_years else f"in {', '.join(map(str, failed))}"
+            notes.append(note(iamc_scenario, "", "", (
+                f"{families} are not reported for Balmorel scenario {scenario} {where}, as its results there don't "
+                f"match the Input Data in '{files[scenario]}': {differs}. GDATA is the same in every model year, so "
+                "either the results of those years don't add up (e.g. a model year that wasn't optimised), or the "
+                "file isn't this run's Input Data; then pass the Input Data of this run as input_data.")))
+        if failed == model_years:
+            continue
+
+        passed = checked[~checked["year"].isin(failed)]
+        others = " in the other model years" if failed else ""
+        if passed.empty:
+            found = (f"No unit's efficiency could be checked against the results{others}, as none makes one "
+                     "commodity from fuel it uses without storing it")
+        else:
+            found = (f"The efficiencies of the {passed['unit_name'].nunique()} units that could be checked{others}, "
+                     "those that make one commodity and store nothing, match their output over fuel input in the "
+                     f"results within {efficiency_tolerance:.1%}")
         notes.append(note(iamc_scenario, "", "", (
-            "Capital Cost, Efficiency, Lifetime and Investment|Energy Supply are not reported for Balmorel scenario "
-            f"{scenario}, as the Input Data in '{files[scenario]}' aren't those its results were made with: "
-            f"{'; and '.join(reasons)}. Pass the Input Data of this run as input_data.")))
-    return withheld
+            f"{families} of Balmorel scenario {scenario} come from the Input Data in '{files[scenario]}'. {found}. "
+            "Capital costs and lifetimes leave no trace in the results, so they can't be checked: make sure the file "
+            "holds the Input Data the results were made with.")))
+    return pd.DataFrame(withheld, columns=["scenario", "year"])
 
 
 def derive_transmission(lines: pd.DataFrame, long: pd.DataFrame, notes: list[dict]) -> pd.DataFrame:
@@ -3291,13 +3316,12 @@ def report_plants(plants: pd.DataFrame, withheld_years: pd.Series, tables: dict[
     Investment|Energy Supply. A parameter is the mean over the units under an IAMC Variable,
     weighted by their 'weight', in it and in every parent and aggregate it counts towards.
     Capital costs and investment are converted from Balmorel's money as prices are
-    (convert_currency). In a withheld Balmorel scenario's model years, every IAMC Variable
-    reported for its IAMC Scenario is left empty.
+    (convert_currency). In a withheld model year, every IAMC Variable reported for its IAMC
+    Scenario is left empty.
 
     Args:
         plants (pd.DataFrame): Rows from derive_plants.
-        withheld_years (pd.Series): Model years of withheld Balmorel scenarios per IAMC
-            Scenario, from derive_plants.
+        withheld_years (pd.Series): Withheld model years per IAMC Scenario, from derive_plants.
         tables (dict[str, pd.DataFrame]): The rule tables.
         regions (pd.DataFrame): The snapshot's regions (region, iso3).
         variables (pd.DataFrame): The snapshot's variables (variable, unit).

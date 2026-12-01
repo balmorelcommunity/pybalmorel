@@ -76,9 +76,11 @@
 # losses.
 #
 # ENDO_OPTIFLOW of ELECTRICITY and HEAT: Balmorel's balances (QEEQ, QHEQ) count -VFLOWBUFFER as
-# OptiFlow's demand, but results of runs linked to OptiFlow have been seen to give ENDO_OPTIFLOW
-# as VFLOWBUFFER itself, OptiFlow's net supply: the wrong sign. As the category isn't final, that
-# changes nothing reported; the Commodity Balance notes name the regions it leaves unbalanced.
+# OptiFlow's demand, but the output code of Balmorel versions linked to OptiFlow
+# (OUTPUT_SUMMARY.inc) gives ENDO_OPTIFLOW as VFLOWBUFFER itself, OptiFlow's net supply: the wrong
+# sign. The Reader takes it with the opposite sign (reader.opposite_sign_categories). As the
+# category isn't final, of what is reported only the demand that weighs a country's mean price
+# depends on it.
 commodity,demand_category,area_kind,final,fuel_category,sector,carrier,note
 HEAT,EXOGENOUS,,yes,
 HEAT,EXOGENOUS,district heating,yes,,Residential and Commercial,,"The heat demand of Balmorel's district heating areas (EXOGENOUS), assumed to be buildings' district heat, as DTU's data put industry's heat demand in industry areas. It isn't split into Residential and Commercial, even with Input Data: its only Demand User, RESH, holds whatever no other user does."

@@ -313,11 +313,15 @@ them. `GINVCOST` replaces a unit's cost in an area where it is above 0, and
 Capital costs and lifetimes leave no trace in the results, so nothing shows
 whether they are the ones the results were made with. Efficiencies do:
 for each unit that makes one commodity, its output over its fuel input must
-match GDFE times GEFFRATE within 0.1%. Where one doesn't, or GDATA lacks a
-unit Balmorel built, none of the four families is reported for that
-Balmorel scenario, and a Conversion Note says why. Otherwise a note names
-the file the values come from. Make sure it is the one the results were
-made with.
+match GDFE times GEFFRATE within 0.1%. Where one doesn't, the four families
+are left empty in that model year, and a Conversion Note says why. GDATA is
+the same in every model year, so another run's Input Data fail in every year
+where the units they differ in can be checked, while a year whose results
+don't add up, such as a model year that wasn't optimised, fails only there.
+Where GDATA lacks a unit Balmorel built, none of the four families is
+reported for that Balmorel scenario, in any model year. Otherwise a note
+names the file the values come from. Make sure it is the one the results
+were made with.
 
 ### Report OptiFlow results
 

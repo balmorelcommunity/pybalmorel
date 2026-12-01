@@ -728,6 +728,21 @@ def test_category_the_reader_flips_is_named(electricity_long: pd.DataFrame, defi
         "country's mean price of ELECTRICITY depends on it.")
 
 
+def test_small_category_is_not_blamed_for_another_gap(electricity_long: pd.DataFrame, definitions: Path) -> None:
+    """Germany is 0.11 TWh short for another cause. Taking OptiFlow's 0.04 TWh with the opposite
+    sign brings that within balance_tolerance, but doesn't close it."""
+    is_optiflow = electricity_long["demand_category"] == "ENDO_OPTIFLOW"
+    is_german_demand = (electricity_long["country"] == "GERMANY") & (electricity_long["demand_category"] == "EXOGENOUS")
+    long = electricity_long.assign(value=electricity_long["value"].where(~is_optiflow, -0.04)
+                                   .where(~is_german_demand, 9.93))
+    _, notes = convert(long, "Balmorel", definitions=definitions)
+
+    off = notes[notes["Note"].str.startswith("ELECTRICITY doesn't add up")]
+    assert off["Region"].tolist() == ["Germany"]
+    assert "was 2030: 0.11 TWh more" in off["Note"].iloc[0]
+    assert "taken with the opposite sign, ENDO_OPTIFLOW would leave a gap of 2030: 0.03 TWh" in off["Note"].iloc[0]
+
+
 class FakeResults:
     """Stands in for MainResults: one scenario, 'S', whose result file has the given tables."""
 
@@ -2689,16 +2704,11 @@ def test_no_new_plants_without_input_data(plant_long: pd.DataFrame, plant_defini
     assert not notes["Note"].str.contains("Input Data").any()
 
 
-@pytest.mark.parametrize("case", ["efficiency", "missing"])
-def test_input_data_of_another_run_are_withheld(plant_long: pd.DataFrame, plant_definitions: Path,
-                                                technology: dict[str, pd.DataFrame], case: str) -> None:
-    """Input Data whose efficiencies don't match the results, or that lack a unit Balmorel built,
-    give none of the four families for that Balmorel scenario."""
-    units = technology["units"]
-    if case == "efficiency":
-        units.loc[units["unit_name"] == "GNR_CC_NGAS", "efficiency"] = 0.5
-    else:
-        technology["units"] = units[units["unit_name"] != "GNR_WT_OFF"]
+def test_input_data_lacking_a_built_unit_are_withheld(plant_long: pd.DataFrame, plant_definitions: Path,
+                                                      technology: dict[str, pd.DataFrame]) -> None:
+    """Input Data that lack a unit Balmorel built are another run's, so none of the four families
+    is reported for that Balmorel scenario, in any model year."""
+    technology["units"] = technology["units"][technology["units"]["unit_name"] != "GNR_WT_OFF"]
     data, notes = convert(plant_long, "Balmorel", definitions=plant_definitions, currency={"USD_2010": 2.0},
                           technology_data=technology)
 
@@ -2706,8 +2716,35 @@ def test_input_data_of_another_run_are_withheld(plant_long: pd.DataFrame, plant_
     assert data["Variable"].str.startswith("Capacity Additions").any()
     withheld = notes.loc[notes["Note"].str.contains("are not reported for Balmorel scenario S1"), "Note"]
     assert len(withheld) == 1
-    reason = "GNR_CC_NGAS in DENMARK_A, 2030: 1.2" if case == "efficiency" else "lacks units Balmorel built: GNR_WT_OFF"
-    assert reason in withheld.iloc[0]
+    assert "lacks units Balmorel built: GNR_WT_OFF" in withheld.iloc[0]
+    assert not notes["Note"].str.contains("come from the Input Data").any()
+
+
+def test_model_year_whose_efficiency_is_off_is_withheld(plant_long: pd.DataFrame, plant_definitions: Path,
+                                                        technology: dict[str, pd.DataFrame]) -> None:
+    """A model year whose results don't match the efficiencies in the Input Data leaves the four
+    families empty there; the other model years are reported, still weighted by the capacity
+    added since the year withheld."""
+    units = technology["units"]
+    units.loc[units["unit_name"] == "GNR_CC_NGAS", "efficiency"] = 0.5
+    data, notes = convert(plant_long, "Balmorel", definitions=plant_definitions, currency={"USD_2010": 2.0},
+                          technology_data=technology)
+
+    for variable in ("Capital Cost|Electricity|Gas", "Capital Cost|Electricity|Biomass", "Efficiency|Heat|Electricity",
+                     "Lifetime|Electricity", "Investment|Energy Supply"):
+        assert is_empty(data, variable, 2030), variable
+    assert value(data, "Capital Cost|Electricity|Wind|Onshore", 2040) == pytest.approx(1.0 * 1e3 * 2)
+    assert value(data, "Capital Cost|Electricity|Wind", 2050) == pytest.approx((0.3 * 1.0 + 0.4 * 2.0) / 0.7 * 2e3)
+    assert value(data, "Investment|Energy Supply|Electricity|Wind", 2050) == pytest.approx((300 + 800) * 1e-3 * 2)
+    transmission = "Investment|Energy Supply|Electricity|Transmission and Distribution"
+    assert value(data, transmission, 2050) == pytest.approx(100 * 0.5 * 0.5 * 1e-3 * 2)
+
+    withheld = notes.loc[notes["Note"].str.contains("are not reported for Balmorel scenario S1"), "Note"]
+    assert len(withheld) == 1
+    assert "S1 in 2030, as its results there don't match" in withheld.iloc[0]
+    assert "GNR_CC_NGAS in DENMARK_A, 2030: 1.2" in withheld.iloc[0]
+    assert notes["Note"].str.contains("The efficiencies of the 1 units that could be checked in the other model "
+                                      "years").any()
 
 
 def test_withheld_run_leaves_its_years_empty(plant_long: pd.DataFrame, plant_definitions: Path,
@@ -2715,9 +2752,9 @@ def test_withheld_run_leaves_its_years_empty(plant_long: pd.DataFrame, plant_def
     """Of Balmorel scenarios combined into one IAMC Scenario, a withheld one leaves its own model
     years empty."""
     later_run = plant_long.assign(scenario="S2", year=plant_long["year"] + 5)
-    wrong = technology["units"].assign(scenario="S2")
-    wrong.loc[wrong["unit_name"] == "GNR_CC_NGAS", "efficiency"] = 0.5
-    technology = technology | {"units": pd.concat((technology["units"], wrong)),
+    lacking = technology["units"].assign(scenario="S2")
+    lacking = lacking[lacking["unit_name"] != "GNR_WT_OFF"]
+    technology = technology | {"units": pd.concat((technology["units"], lacking)),
                                "files": pd.DataFrame({"scenario": ["S1", "S2"], "file": ["S1.gdx", "S2.gdx"]})}
     data, notes = convert(pd.concat((plant_long, later_run)), "Balmorel", scenarios={"S1": "LTS", "S2": "LTS"},
                           definitions=plant_definitions, currency={"USD_2010": 2.0}, technology_data=technology)
