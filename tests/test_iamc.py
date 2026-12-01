@@ -7,6 +7,7 @@ Created on 23.11.2026
          Mathias Berg Rosendal, PostDoc at DTU Wind and Energy Systems
 """
 from pathlib import Path
+from types import SimpleNamespace
 import numpy as np
 import pandas as pd
 import pytest
@@ -14,6 +15,7 @@ import pytest
 from pybalmorel.backcasting import pricelevel
 from pybalmorel.iamc import check_rules, convert, load_rules, write_iamc
 from pybalmorel.iamc.convert import amounts, derive_ratios, money_factor
+from pybalmorel.iamc.reader import correct_sign, read_prices
 from pybalmorel.iamc.rules import definitions_dir
 
 #%% ------------------------------- ###
@@ -691,7 +693,24 @@ def test_on_site_use_beyond_its_category(electricity_long: pd.DataFrame, definit
 
 
 def test_wrong_sign_category_is_named(electricity_long: pd.DataFrame, definitions: Path) -> None:
-    """OptiFlow's use given with the wrong sign leaves Germany 4 TWh short, twice its size."""
+    """Electrolysers' use given with the wrong sign leaves Denmark 5 TWh short, twice its size."""
+    is_electrolysis = electricity_long["demand_category"] == "ENDO_H2"
+    long = electricity_long.assign(value=electricity_long["value"].where(~is_electrolysis, -2.5))
+    _, notes = convert(long, "Balmorel", definitions=definitions)
+
+    off = notes[notes["Note"].str.startswith("ELECTRICITY doesn't add up")]
+    assert off["Region"].tolist() == [""]
+    assert off["Note"].iloc[0] == (
+        "ELECTRICITY doesn't add up in Denmark: there, its output less net exports differs from its demand in the "
+        "categories the 'demand_categories' rules know by twice its demand in category ENDO_H2, with the "
+        "opposite sign (ENDO_H2: 2030: -2.5 TWh). The results likely give ENDO_H2 with the wrong sign; "
+        "taken with the opposite sign, ELECTRICITY adds up there. As the category isn't final demand, of what is "
+        "reported only the demand that weighs a country's mean price of ELECTRICITY depends on it.")
+
+
+def test_category_the_reader_flips_is_named(electricity_long: pd.DataFrame, definitions: Path) -> None:
+    """OptiFlow's use, which the Reader takes with the opposite sign of the results, leaves
+    Germany 4 TWh short where the results give it right."""
     is_optiflow = electricity_long["demand_category"] == "ENDO_OPTIFLOW"
     long = electricity_long.assign(value=electricity_long["value"].where(~is_optiflow, -2.0))
     data, notes = convert(long, "Balmorel", definitions=definitions)
@@ -702,9 +721,47 @@ def test_wrong_sign_category_is_named(electricity_long: pd.DataFrame, definition
     assert off["Note"].iloc[0] == (
         "ELECTRICITY doesn't add up in Germany: there, its output less net exports differs from its demand in the "
         "categories the 'demand_categories' rules know by twice its demand in category ENDO_OPTIFLOW, with the "
-        "opposite sign (ENDO_OPTIFLOW: 2030: -2 TWh). The results likely give ENDO_OPTIFLOW with the wrong sign; "
-        "taken with the opposite sign, ELECTRICITY adds up there. As the category isn't final demand, nothing "
-        "reported changes.")
+        "opposite sign (ENDO_OPTIFLOW: 2030: -2 TWh). The Reader takes ENDO_OPTIFLOW with the opposite sign of the "
+        "results, as the output code of Balmorel versions linked to OptiFlow gives it with the wrong sign "
+        "(opposite_sign_categories), but these results likely give it right; taken as they give it, ELECTRICITY "
+        "adds up there. As the category isn't final demand, of what is reported only the demand that weighs a "
+        "country's mean price of ELECTRICITY depends on it.")
+
+
+class FakeResults:
+    """Stands in for MainResults: one scenario, 'S', whose result file has the given tables."""
+
+    def __init__(self, tables: dict[str, pd.DataFrame]) -> None:
+        self.sc = ["S"]
+        self.db = {"S": [SimpleNamespace(name=symbol) for symbol in tables]}
+        self.tables = tables
+
+    def get_result(self, symbol: str, cols: list[str] | None = None) -> pd.DataFrame:
+        return self.tables[symbol].assign(Scenario="S")
+
+
+def test_optiflow_demand_takes_the_sign_of_the_balances() -> None:
+    """Balmorel's output code gives OptiFlow's demand of electricity and heat as its net supply."""
+    demand = pd.DataFrame({"Category": pd.Categorical(["EXOGENOUS", "ENDO_OPTIFLOW"]), "Value": [3.0, -2.0]})
+
+    assert correct_sign(demand, "ELECTRICITY")["Value"].tolist() == [3.0, 2.0]
+    assert correct_sign(demand, "HEAT")["Value"].tolist() == [3.0, 2.0]
+    assert correct_sign(demand, "HYDROGEN")["Value"].tolist() == [3.0, -2.0]
+
+
+def test_optiflow_demand_weighs_prices() -> None:
+    """OptiFlow takes 4 TWh in DK1, which the results give as -4: DK1's price holds for 10 + 4 TWh."""
+    where = {"Year": "2030", "Country": "DENMARK"}
+    tables = {
+        "EL_PRICE_YCR": pd.DataFrame({**where, "Region": ["DK1", "DK2"], "Category": "AVERAGE",
+                                      "Unit": "Money_per_MWh", "Value": [100.0, 200.0]}),
+        "EL_DEMAND_YCR": pd.DataFrame({**where, "Region": ["DK1", "DK1", "DK2"],
+                                       "Category": ["EXOGENOUS", "ENDO_OPTIFLOW", "EXOGENOUS"],
+                                       "Unit": "TWh", "Value": [10.0, -4.0, 6.0]}),
+    }
+    prices = read_prices(FakeResults(tables))
+
+    assert prices["weight"].tolist() == [14.0, 6.0]
 
 
 def test_wrong_sign_of_supply_is_named(heat_long: pd.DataFrame, definitions: Path) -> None:
@@ -883,12 +940,32 @@ def test_template_limits_variables(long: pd.DataFrame, definitions: Path, tmp_pa
     assert notes["Note"].str.contains("Region sheet").any()
 
 
+def test_template_data_sheet_limits_variables(long: pd.DataFrame, definitions: Path, tmp_path: Path) -> None:
+    """The Data sheet, which intercomparison accepts, limits the output, not the longer Extended List."""
+    template = tmp_path / "template.xlsx"
+    with pd.ExcelWriter(template) as writer:
+        pd.DataFrame({"Model": [""], "Variable": ["Capacity|Electricity"]}).to_excel(
+            writer, sheet_name="Data", index=False)
+        pd.DataFrame({"variable": ["Capacity|Electricity", "Capacity|Electricity|Wind"]}).to_excel(
+            writer, sheet_name="Extended List", index=False)
+
+    data, notes = convert(long, "Balmorel", template=template, definitions=definitions)
+    assert set(data["Variable"]) == {"Capacity|Electricity"}
+
+
+def test_template_without_variables_raises(long: pd.DataFrame, definitions: Path, tmp_path: Path) -> None:
+    template = tmp_path / "template.xlsx"
+    pd.DataFrame({"region": ["Germany"]}).to_excel(template, sheet_name="Region", index=False)
+    with pytest.raises(Exception, match="neither a 'Data' nor an 'Extended List' sheet"):
+        convert(long, "Balmorel", template=template, definitions=definitions)
+
+
 def test_write_iamc(long: pd.DataFrame, definitions: Path, tmp_path: Path) -> None:
     data, notes = convert(long, "Balmorel", definitions=definitions)
     write_iamc(data, notes, tmp_path / "iamc.xlsx")
     sheets = pd.read_excel(tmp_path / "iamc.xlsx", sheet_name=None)
-    assert set(sheets) == {"data", "notes"}
-    assert len(sheets["data"]) == len(data)
+    assert set(sheets) == {"Data", "notes"}
+    assert len(sheets["Data"]) == len(data)
 
 
 def test_area_kinds_follow_caller_rules(heat_long: pd.DataFrame, definitions: Path) -> None:

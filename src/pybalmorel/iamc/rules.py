@@ -4,7 +4,7 @@ IAMC Mapping Rules and Definitions Snapshot
 Loads the rule tables in `rule_tables/` (with rows passed by whoever converts taking
 precedence, or, for the OptiFlow Mapping, replacing the base one), the Definitions Snapshot in
 `definitions/` (or one passed in),
-and a Template's Extended List. Also applies the Mapping Rules to units and
+and the IAMC Variables a Template accepts. Also applies the Mapping Rules to units and
 checks that every rule targets names the snapshot still has.
 
 Created on 23.11.2026
@@ -697,8 +697,9 @@ def load_template(path: str | Path) -> tuple[set[str], set[str]]:
     """Read the names a Template accepts.
 
     Args:
-        path (str | Path): The Template, an .xlsx with an 'Extended List' sheet (column 'variable')
-            and optionally a 'Region' sheet (column 'region'), e.g. NMSF Study 2's varlist.xlsx.
+        path (str | Path): The Template, an .xlsx with a 'Data' sheet (column 'Variable'), or else an
+            'Extended List' sheet (column 'variable'), and optionally a 'Region' sheet (column
+            'region'), e.g. NMSF Study 2's variable list.
 
     Returns:
         tuple[set[str], set[str]]: The accepted IAMC Variables, and IAMC Regions (empty if the
@@ -706,12 +707,14 @@ def load_template(path: str | Path) -> tuple[set[str], set[str]]:
     """
     sheets = pd.read_excel(path, sheet_name=None)
     by_lower_name = {name.strip().lower(): sheet for name, sheet in sheets.items()}
-    if "extended list" not in by_lower_name:
-        raise Exception(f"The Template '{path}' has no 'Extended List' sheet; it has {list(sheets)}.")
+    variable_sheet = next((by_lower_name[name] for name in ("data", "extended list") if name in by_lower_name),
+                          None)
+    if variable_sheet is None:
+        raise Exception(f"The Template '{path}' has neither a 'Data' nor an 'Extended List' sheet; "
+                        f"it has {list(sheets)}.")
 
-    extended = by_lower_name["extended list"]
-    extended.columns = [str(column).strip().lower() for column in extended.columns]
-    variables = set(extended["variable"].dropna().astype(str).str.strip())
+    variable_sheet.columns = [str(column).strip().lower() for column in variable_sheet.columns]
+    variables = set(variable_sheet["variable"].dropna().astype(str).str.strip())
 
     regions = set()
     if "region" in by_lower_name:

@@ -20,8 +20,8 @@ from typing import TYPE_CHECKING
 import numpy as np
 import pandas as pd
 
-from .reader import (exogenous_apart, exogenous_category, invested_category, read_input_data, read_mainresults,
-                     read_technology_data, technology_unit)
+from .reader import (exogenous_apart, exogenous_category, invested_category, opposite_sign_categories,
+                     read_input_data, read_mainresults, read_technology_data, technology_unit)
 from .rules import (addon_origin, base_origin, carrier_placeholder, default_area_kind, fill_carrier,
                     fill_demand_carrier, fill_source, final_quantity, has_children, import_unit, load_definitions,
                     load_rules,
@@ -236,7 +236,7 @@ def to_iamc(results: "MainResults",
             Several Balmorel scenarios can share one, if their years don't overlap. Unmapped
             scenarios keep their own name. Defaults to None.
         template (str | Path | None, optional): A Template .xlsx; output is limited to the IAMC
-            Variables its 'Extended List' sheet accepts. Defaults to None.
+            Variables its 'Data' sheet lists (or its 'Extended List', without one). Defaults to None.
         definitions (str | Path | None, optional): Folder with your own Definitions Snapshot
             (variables.csv, regions.csv). Defaults to the snapshot shipped with pybalmorel.
         rules (dict[str, str | Path | pd.DataFrame] | None, optional): Rule rows that take
@@ -383,8 +383,8 @@ def convert(long: pd.DataFrame,
 def write_iamc(data: pd.DataFrame, notes: pd.DataFrame, path: str | Path) -> None:
     """Write IAMC data and its Conversion Notes.
 
-    An .xlsx gets a 'data' sheet and a 'notes' sheet. A .csv gets the data, with the notes in
-    '<name>_notes.csv' next to it.
+    An .xlsx gets a 'Data' sheet, the name intercomparison submissions require, and a 'notes'
+    sheet. A .csv gets the data, with the notes in '<name>_notes.csv' next to it.
 
     Args:
         data (pd.DataFrame): IAMC data from to_iamc.
@@ -394,7 +394,7 @@ def write_iamc(data: pd.DataFrame, notes: pd.DataFrame, path: str | Path) -> Non
     path = Path(path)
     if path.suffix == ".xlsx":
         with pd.ExcelWriter(path) as writer:
-            data.to_excel(writer, sheet_name="data", index=False)
+            data.to_excel(writer, sheet_name="Data", index=False)
             notes.to_excel(writer, sheet_name="notes", index=False)
     elif path.suffix == ".csv":
         data.to_csv(path, index=False)
@@ -1006,7 +1006,9 @@ def check_balances(long: pd.DataFrame, stems: pd.DataFrame, mapping: pd.DataFram
     the reported supply and demand don't add up either. A category given with the wrong sign
     makes a gap of twice its size, with the opposite sign: regions where taking one category with
     the opposite sign closes the gap in every year get one note per scenario and category, so the
-    gaps that remain stand out. A scenario whose results give output of the commodity but no
+    gaps that remain stand out; for a category the Reader already takes with the opposite sign of
+    the results (opposite_sign_categories), the note says the results likely give it right. A
+    scenario whose results give output of the commodity but no
     demand of it gets one note instead.
 
     Args:
@@ -1091,16 +1093,24 @@ def check_balances(long: pd.DataFrame, stems: pd.DataFrame, mapping: pd.DataFram
             regions = [region for region, _ in places]
             total = pd.concat([amount for _, amount in places]).groupby(level=0).sum()
             several = len(regions) > 1
-            effect = ("As the category isn't final demand, nothing reported changes." if final[commodity, category] == "no"
-                      else "Final Energy reports it as the results give it.")
+            there = "in all of them" if several else "there"
+            if category in opposite_sign_categories.get(commodity, set()):
+                cause = (f"The Reader takes {category} with the opposite sign of the results, as the output code of "
+                         "Balmorel versions linked to OptiFlow gives it with the wrong sign (opposite_sign_categories), "
+                         f"but these results likely give it right; taken as they give it, {commodity} adds up {there}.")
+            else:
+                cause = (f"The results likely give {category} with the wrong sign; taken with the opposite sign, "
+                         f"{commodity} adds up {there}.")
+            effect = (f"As the category isn't final demand, of what is reported only the demand that weighs a "
+                      f"country's mean price of {commodity} depends on it." if final[commodity, category] == "no"
+                      else "Final Energy reports it as the Reader reads it.")
             notes.append(note(scenario, "", "", (
                 f"{commodity}{where} doesn't add up in "
                 f"{f'{len(regions)} regions, ' if several else ''}{', '.join(regions)}: "
                 f"{'in each' if several else 'there'}, its output less net exports differs from its demand in the "
                 "categories the 'demand_categories' rules know by twice its demand in category "
                 f"{category}, with the opposite sign ({category}{' in all of them' if several else ''}: "
-                f"{amounts(total)} {value_unit}). The results likely give {category} with the wrong sign; taken with "
-                f"the opposite sign, {commodity} adds up {'in all of them' if several else 'there'}. {effect}"
+                f"{amounts(total)} {value_unit}). {cause} {effect}"
             )))
 
 

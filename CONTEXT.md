@@ -137,7 +137,7 @@ The copy of the IAMC common definitions (variable names, units, descriptions, co
 _Avoid_: Variable list, varlist (the Template)
 
 **Template**:
-The variable list an intercomparison sends its participants, e.g. NMSF Study 2's `varlist.xlsx`. Its `Extended List` sheet is the part of the common definitions that intercomparison accepts, and its `Data` sheet the part it asks for. pybalmorel ships none; whoever converts passes one in. With a Template, output is limited to what its Extended List accepts; without one, every IAMC Variable Balmorel's results cover is reported. The `Data` sheet never limits what is reported.
+The variable list an intercomparison sends its participants, e.g. NMSF Study 2's `varlist.xlsx`. Its `Data` sheet lists the variables the intercomparison's database accepts, and its `Extended List` sheet the wider part of the common definitions it draws on. pybalmorel ships none; whoever converts passes one in. With a Template, output is limited to its `Data` sheet, or to its `Extended List` if it has no `Data` sheet; without one, every IAMC Variable Balmorel's results cover is reported.
 _Avoid_: Variable list (ambiguous between the Template and the Definitions Snapshot)
 
 **IAMC Model**:

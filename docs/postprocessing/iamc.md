@@ -39,8 +39,8 @@ write_iamc(data, notes, 'balmorel_iamc.xlsx')
   demand don't add up. The first notes are also printed during
   conversion. Read them before you submit.
 
-`write_iamc` writes an .xlsx file with a `data` and a `notes` sheet, or a
-.csv file plus `<name>_notes.csv`.
+`write_iamc` writes an .xlsx file with a `Data` sheet, the name submissions
+require, and a `notes` sheet, or a .csv file plus `<name>_notes.csv`.
 
 The how-to guides below cover the other arguments of `to_iamc`. The
 {doc}`API reference <../autoapi/pybalmorel/iamc/index>` lists them all.
@@ -127,8 +127,10 @@ data, notes = results.to_iamc('Balmorel-DTU', scenarios={'LTS_2030': 'NMSF2-LTS'
 ### Limit the output to a Template
 
 Intercomparisons send a variable list, the Template. Pass it to report only
-the variables its `Extended List` sheet accepts. If it also has a `Region`
-sheet, only those regions are reported.
+the variables on its `Data` sheet, the ones the intercomparison's database
+accepts. A Template without a `Data` sheet is read from its `Extended List`
+sheet instead. If it also has a `Region` sheet, a Conversion Note lists the
+regions it doesn't.
 
 ```python
 data, notes = results.to_iamc('Balmorel-DTU', template='varlist.xlsx')

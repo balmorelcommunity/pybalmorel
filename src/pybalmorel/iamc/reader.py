@@ -82,6 +82,11 @@ price_symbols = [
     {"symbol": "H_PRICE_YCRA", "commodity": "HEAT", "place": "Area", "demand": "H_DEMAND_YCRA"},
 ]
 price_category = "AVERAGE"
+# Demand categories the results give with the opposite sign of Balmorel's balances, by commodity.
+# The balances of electricity and heat (QEEQ, QHEQ) count -VFLOWBUFFER as OptiFlow's demand, but
+# the output code of Balmorel versions linked to OptiFlow (OUTPUT_SUMMARY.inc) gives ENDO_OPTIFLOW
+# as +VFLOWBUFFER, OptiFlow's net supply. Hydrogen's (VFLOWSOURCE) has the same sign in both.
+opposite_sign_categories = {"ELECTRICITY": {"ENDO_OPTIFLOW"}, "HEAT": {"ENDO_OPTIFLOW"}}
 # The G_CAP_YCRAF category of the capacity Balmorel has invested in up to a year, whose rises
 # give capacity additions
 invested_category = "ENDOGENOUS"
@@ -142,7 +147,8 @@ def read_mainresults(results: "MainResults",
     (invested_category) and (negative) decommissioning, which sum to the net capacity. Demand (EL_DEMAND_YCR and H2_DEMAND_YCR per region, H_DEMAND_YCRA
     per area) and exchange (X_FLOW_YCR and XH2_FLOW_YCR, electricity and hydrogen transmission
     between regions; XH_FLOW_YCA, heat transmission from 'area' to 'to_area') are read where the
-    results have them. Exchange rows say which country they go to. Emissions (EMI_YCRAG),
+    results have them; demand categories of opposite_sign_categories are taken with the opposite
+    sign of the results. Exchange rows say which country they go to. Emissions (EMI_YCRAG),
     captured CO2 (CC_YCRAG), fuel input (F_CONS_YCRA) and CO2 tax (ECO_G_YCRAG) are per unit, with
     no commodity. Prices (EL_PRICE_YCR, H2_PRICE_YCR, H_PRICE_YCRA) are per region or area, with
     the commodity's annual demand there as weight. Where a scenario was linked to OptiFlow,
@@ -195,6 +201,8 @@ def read_mainresults(results: "MainResults",
             continue
         for column, kept in spec.get("keep", {}).items():
             table = table[table[column].astype(str) == kept]
+        if spec["quantity"] == "demand":
+            table = correct_sign(table, spec["commodity"])
 
         for column in place_columns:
             if column in table.columns:
@@ -241,6 +249,22 @@ def read_mainresults(results: "MainResults",
     return long
 
 
+def correct_sign(demand: pd.DataFrame, commodity: str) -> pd.DataFrame:
+    """Give the demand categories the results have with the wrong sign the sign of Balmorel's balances.
+
+    Args:
+        demand (pd.DataFrame): Demand of one commodity as MainResults.get_result gives it, with
+            'Category' and 'Value' columns.
+        commodity (str): The commodity it is demand of.
+
+    Returns:
+        pd.DataFrame: The demand, with the values of the categories that opposite_sign_categories
+            lists for the commodity negated.
+    """
+    wrong = demand["Category"].astype(str).isin(opposite_sign_categories.get(commodity, set()))
+    return demand.assign(Value=demand["Value"].where(~wrong, -demand["Value"]))
+
+
 def select_scenarios(results: "MainResults", scenarios: list[str]) -> "MainResults":
     """Narrow the loaded results to some of their scenarios.
 
@@ -273,8 +297,8 @@ def read_prices(results: "MainResults") -> pd.DataFrame:
     Returns:
         pd.DataFrame: Rows of quantity 'price' with scenario, year, country, area ('' for prices
             per region), commodity, value_unit, stated_unit, value and weight (the commodity's
-            annual demand at the same place, summed over demand categories, 0 if negative or
-            none); no rows if no scenario has prices.
+            annual demand at the same place, summed over demand categories with the signs of
+            correct_sign, 0 if negative or none); no rows if no scenario has prices.
     """
     tables = []
     for spec in price_symbols:
@@ -290,6 +314,7 @@ def read_prices(results: "MainResults") -> pd.DataFrame:
         if any(has_symbol(results, scenario, spec["demand"]) for scenario in results.sc):
             demand = results.get_result(spec["demand"])
             if not demand.empty:
+                demand = correct_sign(demand, spec["commodity"])
                 weights = demand.astype({column: str for column in place}).groupby(place, as_index=False)["Value"].sum()
         weights = weights.rename(columns={"Value": "weight"})
         prices = prices.merge(weights, on=place, how="left")
