@@ -114,7 +114,9 @@ Backcast Calendar's 52 weeks, not the calendar year (ADR 0008).
 - **Weekly energy limits** (the sum of a week's flow no higher than a
   share of the limit × 168 h): kept as the fallback, if the backcast still
   overestimates cross-border flows with the ratings. It needs a new
-  Balmorel equation.
+  Balmorel equation. Built on 2026-12-01 as the Weekly Flow Cap, with the
+  observed weekly flow as the share (ADR 0017), against the reasoning on
+  observed flows above.
 
 ## Consequences
 
@@ -157,3 +159,4 @@ and NO2→DE 0.76. 38 weekly ratings are 0.
 - Cross-border flows stay a Validation Metric. The ratings come from a
   different ENTSO-E dataset than the flows being validated, so an error in
   either one shows up as a validation gap rather than being fitted away.
+  The Weekly Flow Cap (ADR 0017) later gave this up for weekly flow energy.

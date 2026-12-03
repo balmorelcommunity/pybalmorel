@@ -2867,3 +2867,139 @@ def test_transmission_availability_command_writes_the_override_and_tables(tmp_pa
     assert borders.set_index(["From", "To"]).loc[("NO2", "DK1"), "Reason"] == "no outage reports"
     ratings = pd.read_csv(scenario / "backcastoutput" / "transmission_availability.csv")
     assert len(ratings) == 52
+
+
+# %% ------------------------------- ###
+###        Weekly flow cap          ###
+### ------------------------------- ###
+
+
+def _weekly_flows(values, direction=("DK1", "NO2")):
+    """Hourly flows of one direction over the Backcast Calendar, as load_entsoe_flows returns them."""
+    return pd.DataFrame(
+        {"From": direction[0], "To": direction[1], "Time": backcast_hours(2023), "Value": values}
+    )
+
+
+def test_weekly_mean_flow_is_over_the_hours_with_data_and_negative_flow_counts_as_none():
+    from pybalmorel.backcasting.flowcap import weekly_mean_flows
+
+    values = np.full(52 * 168, 10.0)
+    values[:84], values[84:168] = 100.0, 300.0  # S01: mean 200
+    values[168:252], values[252:336] = -50.0, 100.0  # S02: negative read as 0, mean 50
+    values[336:504] = np.nan
+    values[336:396] = 1.0  # S03: 60 of 168 hours, too few
+    values[504:672] = np.nan
+    values[504:594] = 40.0  # S04: 90 of 168 hours, mean over those
+
+    weekly = weekly_mean_flows(_weekly_flows(values), 2023).set_index("Season")
+
+    assert weekly.loc["S01", "MeanFlow"] == pytest.approx(200.0)
+    assert weekly.loc["S02", "MeanFlow"] == pytest.approx(50.0)
+    assert "S03" not in weekly.index
+    assert weekly.loc["S04", ["Hours", "MeanFlow"]].tolist() == [90, 40.0]
+    assert weekly.loc["S52", "MeanFlow"] == pytest.approx(10.0)
+    assert len(weekly) == 51
+    assert len(weekly_mean_flows(_weekly_flows(values), 2023, min_hours_share=0.3)) == 52
+
+
+def test_weekly_flow_cap_is_the_mean_flow_as_a_share_of_the_summed_line_capacity():
+    from pybalmorel.backcasting.flowcap import weekly_flow_caps, weekly_mean_flows
+
+    flows = pd.concat(
+        [
+            _weekly_flows(np.full(52 * 168, 600.0), ("DE", "DK1")),
+            _weekly_flows(np.full(52 * 168, 100.0), ("NO2", "DK1")),  # no Balmorel line
+            _weekly_flows(np.full(52 * 168, 100.0), ("DK1", "DE")),  # limit 0
+        ]
+    )
+    limits = pd.Series(
+        {("DE", "DK1"): 1500.0, ("DK1", "DE"): 0.0, ("DK1", "NO2"): 1400.0}  # DK1 -> NO2 has no flows
+    ).rename_axis(["From", "To"])
+
+    caps = weekly_flow_caps(weekly_mean_flows(flows, 2023), limits)
+
+    assert set(zip(caps["From"], caps["To"])) == {("DE", "DK1")}
+    assert len(caps) == 52
+    assert caps["Limit"].eq(1500.0).all()
+    assert caps["Share"].to_numpy() == pytest.approx(0.4)
+
+
+def test_every_balmorel_line_of_a_capped_direction_gets_its_share_and_zero_is_eps(tmp_path):
+    from pybalmorel.backcasting.flowcap import write_xflowcap
+
+    caps = pd.DataFrame(
+        {
+            "From": "DE",
+            "To": "DK1",
+            "Season": [f"S{season:02d}" for season in range(1, 53)],
+            "Share": [0.0] + [0.5] * 51,
+        }
+    )
+    lines = pd.DataFrame(
+        {
+            "RegionFrom": ["DE4-N", "DE4-E", "DK2"],
+            "RegionTo": ["DK1", "DK1", "DE4-E"],
+            "From": ["DE", "DE", "DK2"],
+            "To": ["DK1", "DK1", "DE"],
+            "Capacity": [1000.0, 500.0, 600.0],
+        }
+    )
+
+    write_xflowcap(caps, lines, tmp_path)
+
+    text = (tmp_path / "XFLOWCAP_S.inc").read_text()
+    assert "PARAMETER XFLOWCAP_S(IRRRE,IRRRI,SSS)" in text
+    assert "'DE4-N'.'DK1'.S01 eps\n" in text
+    assert "'DE4-E'.'DK1'.S52 0.5000\n" in text
+    assert text.count("'.S") == 104
+    assert "'DK2'" not in text
+    assert text.rstrip().endswith("/;")
+
+
+def test_xflowcap_without_the_switch_warns(tmp_path):
+    import warnings
+
+    from pybalmorel.backcasting.flowcap import XFLOWCAP_SWITCH, check_xflowcap_switch
+
+    balopt = tmp_path / "balopt.opt"
+    balopt.write_text("$Setglobal MUSTRUN\n")
+    with pytest.warns(UserWarning, match="doesn't set XFLOWCAP"):
+        check_xflowcap_switch(balopt)
+
+    balopt.write_text("$Setglobal XFLOWCAP\n" + XFLOWCAP_SWITCH + "\n")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        check_xflowcap_switch(balopt)
+
+
+def test_weekly_flow_cap_command_writes_the_caps(tmp_path, monkeypatch):
+    from click.testing import CliRunner
+    import pybalmorel.backcasting.flowcap as flowcap
+    from pybalmorel.backcasting.__main__ import main
+
+    class FakeModel:
+        def get_input(self, symbol):
+            assert symbol == "XKFX"
+            return pd.DataFrame(
+                {"Y": "2023", "IRRRE": ["DK1", "NO2"], "IRRRI": ["NO2", "DK1"], "Value": [1400.0, 1400.0]}
+            )
+
+    monkeypatch.setattr(flowcap, "load_scenario_input", lambda *args, **kwargs: (FakeModel(), {}))
+    entsoe = tmp_path / "entsoedata"
+    entsoe.mkdir()
+    _write_flow_csv(entsoe, "2023_DK_1-NO_2_crossborder_flows.csv", [700.0] * 8736, freq="h")
+    scenario = tmp_path / "balmorel" / "backcast"
+    (scenario / "data").mkdir(parents=True)
+    (scenario / "model").mkdir()
+    (scenario / "model" / "balopt.opt").write_text("$Setglobal XFLOWCAP\n" + flowcap.XFLOWCAP_SWITCH + "\n")
+
+    result = CliRunner().invoke(main, ["weekly-flow-cap", str(scenario), str(entsoe), "2023"])
+
+    assert result.exit_code == 0, result.output
+    text = (scenario / "data" / "XFLOWCAP_S.inc").read_text()
+    assert "'DK1'.'NO2'.S01 0.5000\n" in text
+    assert text.count("'.S") == 52
+    assert "NO2 -> DK1" in result.output or "NO2->DK1" in result.output
+    caps = pd.read_csv(scenario / "backcastoutput" / "weekly_flow_cap.csv")
+    assert len(caps) == 52

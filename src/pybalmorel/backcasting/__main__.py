@@ -185,6 +185,9 @@ entsoe_capacity_queries = [
 # ENTSO-E query for transmission-availability, downloaded only on request
 entsoe_outage_queries = [TRANSMISSION_OUTAGES]
 
+# ENTSO-E query for hydro-storage (weekly reservoir filling, 16.1.D), downloaded only on request
+entsoe_storage_queries = ["aggregate_water_reservoirs_and_hydro_storage"]
+
 # Balmorel load categories that are storage charging, which ENTSO-E's
 # Actual Total Load excludes
 STORAGE_CHARGING_CATEGORIES = ("ENDO_INTRASTO",)
@@ -344,6 +347,7 @@ def load_entsoe_data(entsoe_data_path: str, year: int, resampling: str = "h"):
         + ["crossborder_flows"]
         + entsoe_capacity_queries
         + entsoe_outage_queries
+        + entsoe_storage_queries
     ) + ("_nodata.txt",)
     for item in path.glob(f"{year}_*"):
         if not item.name.endswith(known_suffixes):
@@ -1630,6 +1634,189 @@ def flows(balmorel_scenario_path, style, output_dir):
     save_figure(fig, output_dir, "flow_duration_curves.png", style, bbox_inches="tight")
 
 
+def load_reservoir_generation(
+    balmorel_scenario_path: Path, scenario_name: str, year: int
+) -> pd.DataFrame:
+    """A run's reservoir hydro generation from PRO_YCRAGFST.
+
+    Read from backcastoutput/balmorel_generation.csv if `format` cached this
+    run, else from its MainResults (without touching the cache).
+
+    Args:
+        balmorel_scenario_path (Path): The Balmorel scenario folder.
+        scenario_name (str): The run, as in MainResults_<scenario_name>.gdx.
+        year (int): The Backcast Year.
+
+    Returns:
+        pd.DataFrame: Columns 'Area', 'Season', 'Time', 'Technology' and 'Value' (MWh).
+    """
+    from .hydrostorage import RESERVOIR_TECH_TYPE
+
+    columns = ["Area", "Season", "Time", "Technology", "Value"]
+    cache = balmorel_scenario_path / "backcastoutput"
+    cached_scenario_file = cache / "balmorel_scenario_name.txt"
+    if (
+        cached_scenario_file.exists()
+        and cached_scenario_file.read_text().strip() == scenario_name
+        and (cache / "balmorel_generation.csv").exists()
+    ):
+        print(f"Reading the reservoir generation of {scenario_name} from the cached balmorel_generation.csv")
+        chunks = pd.read_csv(
+            cache / "balmorel_generation.csv", usecols=columns, chunksize=2_000_000
+        )
+        return pd.concat(chunk[chunk.Technology == RESERVOIR_TECH_TYPE] for chunk in chunks)
+
+    model_path = balmorel_scenario_path / "model"
+    gdx_file = f"MainResults_{scenario_name}.gdx"
+    if not (model_path / gdx_file).exists():
+        raise FileNotFoundError(
+            f"No {gdx_file} in {model_path}. Scenario names with results there: "
+            f"{', '.join(mainresults_scenario_names(balmorel_scenario_path)) or 'none'}"
+        )
+    print(f"Reading the reservoir generation from {gdx_file}")
+    results = MainResults(
+        gdx_file, paths=str(model_path.absolute()), system_directory=config("GAMS_SYSTEM_DIR", None)
+    )  # pyright: ignore
+    generation = results.get_result("PRO_YCRAGFST")
+    generation = generation[
+        (generation.Year.astype(str) == str(year))
+        & (generation.Commodity == "ELECTRICITY")
+        & (generation.Technology == RESERVOIR_TECH_TYPE)
+    ]
+    return generation[columns]
+
+
+@main.command(name="hydro-storage")
+@click.argument("balmorel-scenario-path", type=str)
+@click.argument("entsoe-data-path", type=str)
+@click.argument("year", type=int)
+@click.option(
+    "--scenario-name",
+    type=str,
+    default=None,
+    help="The run, as in model/MainResults_<scenario-name>.gdx. "
+    "Defaults to <folder>_R<YEAR>, e.g. backcast_R2023.",
+)
+@click.option(
+    "--reload-input",
+    is_flag=True,
+    help="Run ReadData again instead of reusing the cached <scenario>_input_data.gdx (takes a while).",
+)
+@style_option
+@output_dir_option
+def hydro_storage(
+    balmorel_scenario_path, entsoe_data_path, year, scenario_name, reload_input, style, output_dir
+):
+    """Compare a run's hydro reservoir levels with ENTSO-E's weekly reservoir filling.
+
+    Rebuilds each region's Reservoir Trajectory from its inflow (input data)
+    and the run's reservoir generation (see pybalmorel.backcasting.hydrostorage),
+    next to ENTSO-E's filling (16.1.D, from `download --query
+    aggregate_water_reservoirs_and_hydro_storage`). Works for a full-year run
+    too (--scenario-name backcast_F2023): its sampled weeks are scaled to 168
+    hours. Writes backcastoutput/hydro_storage.csv and saves hydro_storage.png.
+    """
+    from .hydrostorage import (
+        RESERVOIR_QUERY,
+        level_summary,
+        load_observed_filling,
+        plot_reservoir_levels,
+        reservoir_inputs,
+        reservoir_levels,
+        weekly_release,
+    )
+    from .thermal import load_scenario_input
+
+    balmorel_scenario_path = Path(balmorel_scenario_path)
+    if scenario_name is None:
+        scenario_name = default_scenario_name(balmorel_scenario_path, year)
+
+    observed = load_observed_filling(entsoe_data_path, year)
+    if observed.empty:
+        warn(
+            f"No ENTSO-E reservoir filling for {year} in {entsoe_data_path}, so the plot is empty. "
+            f"Run `python -m pybalmorel.backcasting download {entsoe_data_path} {year} --query {RESERVOIR_QUERY}`"
+        )
+
+    model, names = load_scenario_input(
+        balmorel_scenario_path.resolve().parent,
+        balmorel_scenario_path.resolve().name,
+        config("GAMS_SYSTEM_DIR", None),
+        reload_input,
+    )
+    inputs = reservoir_inputs(
+        model.get_input("GKFX"),
+        model.get_input("GDATA"),
+        names,
+        model.get_input("WTRRSFLH"),
+        model.get_input("WTRRSVAR_S"),
+        model.get_input("HYRSMAXVOL_G"),
+        model.get_input("HYRSDATA"),
+        model.get_input("RRRAAA"),
+        year,
+    )
+    release = weekly_release(load_reservoir_generation(balmorel_scenario_path, scenario_name, year))
+    levels = reservoir_levels(inputs, release, observed)
+
+    output_file = balmorel_scenario_path / "backcastoutput" / "hydro_storage.csv"
+    output_file.parent.mkdir(exist_ok=True)
+    levels.to_csv(output_file, index=False)
+    print(f"Wrote the Reservoir Trajectories of {scenario_name} to {output_file}")
+    with pd.option_context("display.max_rows", None, "display.width", 200):
+        print("Annual reservoir figures (TWh; Swing is the highest minus the lowest level):")
+        print(level_summary(levels).round(2))
+
+    fig, _ = plot_reservoir_levels(
+        levels, year, f"Hydro reservoir levels {year}: {scenario_name} vs ENTSO-E", style
+    )
+    path = save_figure(fig, output_dir, "hydro_storage.png", style, bbox_inches="tight")
+    print(f"Saved {path}")
+
+
+@main.command(name="generation-monthly")
+@click.argument("balmorel-scenario-path", type=str)
+@click.option(
+    "--category",
+    "categories",
+    multiple=True,
+    default=("Hydro",),
+    show_default=True,
+    help="Technology category to also plot per region. Repeatable.",
+)
+@style_option
+@output_dir_option
+def generation_monthly(balmorel_scenario_path, categories, style, output_dir):
+    """Plot ENTSO-E vs Balmorel monthly generation, per category and per region of a category.
+
+    Reads backcastoutput/generation.csv from `format`, writes
+    backcastoutput/generation_monthly.csv, and saves generation_monthly.png
+    (one panel per category, summed over regions) and
+    generation_monthly_<category>.png per --category (one panel per region).
+    """
+    from .hydrostorage import monthly_generation, plot_monthly_generation
+
+    generation_file = Path(balmorel_scenario_path).joinpath("backcastoutput/generation.csv")
+    if not generation_file.exists():
+        raise FileNotFoundError(
+            "Couldn't find generation data and/or results.\nRun `python -m pybalmorel.backcasting format`"
+        )
+    monthly = monthly_generation(pd.read_csv(generation_file))
+    monthly.to_csv(generation_file.with_name("generation_monthly.csv"), index=False)
+
+    fig, _ = plot_monthly_generation(monthly, style=style)
+    save_figure(fig, output_dir, "generation_monthly.png", style, bbox_inches="tight")
+    for category in categories:
+        if category not in set(monthly.Technology):
+            warn(
+                f"No category '{category}' in {generation_file}; "
+                f"known: {', '.join(sorted(set(monthly.Technology)))}"
+            )
+            continue
+        fig, _ = plot_monthly_generation(monthly, by="Region", category=category, style=style)
+        name = category.replace(" & ", "_and_").replace(" ", "_")
+        save_figure(fig, output_dir, f"generation_monthly_{name}.png", style, bbox_inches="tight")
+
+
 @main.command(name="transmission-flow-limit")
 @click.argument("balmorel-scenario-path", type=str)
 @click.argument("entsoe-data-path", type=str)
@@ -1793,6 +1980,47 @@ def transmission_availability(
         reload_input=reload_input,
         min_reported_share=min_reported_share,
         max_exceeded_share=max_exceeded_share,
+    )
+
+
+@main.command(name="weekly-flow-cap")
+@click.argument("balmorel-scenario-path", type=str)
+@click.argument("entsoe-data-path", type=str)
+@click.argument("year", type=int)
+@click.option(
+    "--min-hours-share",
+    type=float,
+    default=0.5,
+    show_default=True,
+    help="Cap a week only if it has observed flow in at least this share of its hours.",
+)
+@click.option(
+    "--reload-input",
+    is_flag=True,
+    help="Run ReadData again instead of reusing the cached <scenario>_input_data.gdx (takes a while).",
+)
+def weekly_flow_cap(balmorel_scenario_path, entsoe_data_path, year, min_hours_share, reload_input):
+    """Write XFLOWCAP_S.inc: a weekly energy cap per line from ENTSO-E's observed flows.
+
+    Per direction of a canonical border and Backcast Calendar week: the mean
+    observed flow (from `download --query crossborder_flows`) as a share of
+    the Observed Flow Limit (the scenario's XKFX), so Balmorel moves at most
+    the week's observed energy across the border. Writes
+    <balmorel-scenario-path>/data/XFLOWCAP_S.inc, read by Balmorel's xflowcap
+    addon (XFLOWCAP=yes in balopt.opt), and backcastoutput/weekly_flow_cap.csv.
+    Calibrates on the flow Validation Metric; see CONTEXT.md and docs/adr/0017.
+    """
+    from .flowcap import generate_weekly_flow_cap
+
+    balmorel_scenario_path = Path(balmorel_scenario_path)
+    generate_weekly_flow_cap(
+        balmorel_scenario_path.parent,
+        balmorel_scenario_path.name,
+        year,
+        entsoe_data_path,
+        gams_system_directory=config("GAMS_SYSTEM_DIR", None),
+        reload_input=reload_input,
+        min_hours_share=min_hours_share,
     )
 
 
@@ -2068,12 +2296,15 @@ def vre_flh(balmorel_scenario_path, entsoe_data_path, year, bounds, reload_input
     "--query",
     "queries",
     multiple=True,
-    type=click.Choice(entsoe_queries + entsoe_capacity_queries + entsoe_outage_queries),
+    type=click.Choice(
+        entsoe_queries + entsoe_capacity_queries + entsoe_outage_queries + entsoe_storage_queries
+    ),
     help=(
         "ENTSO-E data to download. Repeatable. Defaults to "
         f"{', '.join(entsoe_queries)}; {' and '.join(entsoe_capacity_queries)} "
-        f"(for thermal-availability) and {' and '.join(entsoe_outage_queries)} "
-        "(for transmission-availability) only on request."
+        f"(for thermal-availability), {' and '.join(entsoe_outage_queries)} "
+        f"(for transmission-availability) and {' and '.join(entsoe_storage_queries)} "
+        "(for hydro-storage) only on request."
     ),
 )
 def download(entsoe_data_path, year, queries):

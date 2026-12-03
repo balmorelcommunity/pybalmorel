@@ -8,6 +8,7 @@ so its results can be compared with what actually happened (see
 1. **Prepare** the Backcast's inputs: download ENTSO-E data, derive the
    `XKFX` transmission override from ENTSO-E's Observed Flow Limit and its
    weekly [transmission availability](#transmission-availability), the
+   [weekly flow cap](#weekly-flow-cap), the
    weekly [nuclear](#nuclear-availability) and
    [thermal availability](#thermal-availability), the
    [must-run floor](#must-run-floor), the [VRE level](#vre-level), the
@@ -23,8 +24,9 @@ The transmission override follows ADRs
 [0005](../adr/0005-observed-max-flow-not-ntc-for-backcasting.md),
 [0006](../adr/0006-xkfx-override-file-not-regeneration.md),
 [0007](../adr/0007-split-entsoe-and-backcasting-packages.md),
-[0010](../adr/0010-observed-flow-limit-percentile.md) and
-[0016](../adr/0016-transmission-availability-from-outage-reports.md).
+[0010](../adr/0010-observed-flow-limit-percentile.md),
+[0016](../adr/0016-transmission-availability-from-outage-reports.md) and
+[0017](../adr/0017-weekly-flow-cap-from-observed-flows.md).
 `pybalmorel.backcasting` depends on [`pybalmorel.entsoe`](entsoe.md) for raw
 data access and on `pybalmorel.MainResults` for Balmorel results — never the
 other way round.
@@ -63,6 +65,13 @@ python -m pybalmorel.backcasting transmission-availability \
     <entsoe-data-path> \
     <year> \
     [--min-reported-share 0.5] [--max-exceeded-share 0.2] [--reload-input]
+
+# Write XFLOWCAP_S.inc: weekly flow cap per direction from the observed weekly flow
+python -m pybalmorel.backcasting weekly-flow-cap \
+    <balmorel-scenario-path> \
+    <entsoe-data-path> \
+    <year> \
+    [--min-hours-share 0.5] [--reload-input]
 
 # Write GKRATE_ENTSOE.inc: weekly nuclear availability from ENTSO-E nuclear output
 python -m pybalmorel.backcasting nuclear-availability \
@@ -137,7 +146,7 @@ for every zone in `pybalmorel.entsoe.bidding_zones`:
 | `load` | `<year>_<zone>_load.csv` | `format`, `demand-profile`, `demand-level`, `must-run-floor` |
 | `day_ahead_prices` | `<year>_<zone>_day_ahead_prices.csv` | `format`, `must-run-floor` |
 | `generation` | `<year>_<zone>_generation.csv` | `format`, `nuclear-availability`, `thermal-availability`, `must-run-floor`, `vre-flh` |
-| `crossborder_flows` | `<year>_<from>-<to>_crossborder_flows.csv` | `transmission-flow-limit`, `transmission-availability`, `format` |
+| `crossborder_flows` | `<year>_<from>-<to>_crossborder_flows.csv` | `transmission-flow-limit`, `transmission-availability`, `weekly-flow-cap`, `format` |
 | `installed_generation_capacity` | `<year>_<zone>_installed_generation_capacity.csv` | `thermal-availability` |
 | `unavailability_of_generation_units` | `<year>_<zone>_unavailability_of_generation_units.csv` | `thermal-availability` |
 | `unavailability_of_transmission` | `<year>_<from>-<to>_unavailability_of_transmission.csv` | `transmission-availability` |
@@ -326,6 +335,61 @@ flows, so cross-border flows stay a Validation Metric. Flows only decide,
 once per direction and for the whole year, whether its reports are credible,
 and can only remove a rating (see
 [ADR 0016](../adr/0016-transmission-availability-from-outage-reports.md)).
+The [weekly flow cap](#weekly-flow-cap) gives that up for weekly flow energy.
+
+## Weekly flow cap
+
+The `weekly-flow-cap` command writes `<scenario-path>/data/XFLOWCAP_S.inc`:
+one `XFLOWCAP_S` per Balmorel line (`IRRRE`, `IRRRI`) and Backcast Calendar
+week. The value is the direction's Weekly Flow Cap: ENTSO-E's mean observed
+flow in that direction over the week's hours with data, as a share of the
+direction's Observed Flow Limit. It reads the files of
+`download --query crossborder_flows` and the Observed Flow Limits (`XKFX`)
+from the input GDX, so run `transmission-flow-limit` first.
+
+Balmorel's `xflowcap` addon turns the share into a cap on the week's energy
+(a Backcast Calendar week is a Balmorel season):
+
+```gams
+SUM(T, IHOURSINST(S,T) * VX_T(Y,IRE,IRI,S,T))
+  =L= XFLOWCAP_S(IRE,IRI,S) * SUM(T, IHOURSINST(S,T)) * (XKFX(Y,IRE,IRI) + VXKNACCUMNET(Y,IRE,IRI))
+```
+
+Within the week Balmorel places the energy in whichever hours it likes, up
+to each hour's capacity (`XKFX` × `XKRATE`); over the week it moves no more
+than was observed.
+
+- Negative flow values count as 0.
+- A week with flow data in fewer than `--min-hours-share` (0.5) of its hours
+  is not capped, nor is a direction without flow data. Missing data is not
+  zero flow.
+- A share that rounds to 0 is written as `eps`, which closes the direction
+  for the week.
+- Every Balmorel line between the two zones gets the direction's share.
+- The cap has no slack. Zero flow always meets it, so it can't make the
+  model infeasible.
+- `IHOURSINST` weights both sides, so a sampled run caps the sampled hours'
+  weighted energy.
+- The weekly shares, hours with data and mean flows are saved to
+  `backcastoutput/weekly_flow_cap.csv`.
+
+The backcast's option files switch the addon on as soon as the file exists
+(the command warns if `model/balopt.opt` doesn't):
+
+```gams
+$if EXIST '../data/XFLOWCAP_S.inc' $Setglobal XFLOWCAP yes
+```
+
+Delete `XFLOWCAP_S.inc` to run without the cap.
+
+The Weekly Flow Cap is the one Calibration Input taken from a Validation
+Metric. It fixes the ceiling of each direction's weekly flow energy by
+construction, so with the cap on, Flow Validation is evidence only for
+weekly under-use and the shape of the flow within the week, and a run without
+the cap is the test of trade (see
+[ADR 0017](../adr/0017-weekly-flow-cap-from-observed-flows.md)). In 2023, 172
+of the 179 directions with an Observed Flow Limit are capped, 565 TWh at a
+limit-weighted mean share of 0.28.
 
 ## Must-run floor
 
@@ -634,7 +698,8 @@ when Balmorel would ignore what they wrote:
    as CSV.
 2. The XKFX override is computed from the ENTSO-E flows
    (`transmission-flow-limit`), the XKRATE overrides from the transmission
-   outage reports (`transmission-availability`), the GKRATE overrides from the ENTSO-E
+   outage reports (`transmission-availability`), the XFLOWCAP_S caps from the
+   observed weekly flows (`weekly-flow-cap`), the GKRATE overrides from the ENTSO-E
    nuclear output (`nuclear-availability`) and from installed capacity and
    outages (`thermal-availability`), the MUSTRUN files from output and
    prices (`must-run-floor`), the WNDFLH and SOLEFLH overrides from wind

@@ -191,6 +191,13 @@ with. Depending on which preparation commands were run:
   annual nuclear output and the bottom of the fossil mix are set. Prices,
   flows, the fossil mix above the floor, and the timing of nuclear and
   hydro output within the year stay Validation Metrics.
+- **Weekly flow cap**
+  ([`weekly-flow-cap`](../preprocessing/preparing_backcast.md#weekly-flow-cap)):
+  no direction's weekly flow energy can exceed the observed one, since the
+  cap is taken from it. Only weekly under-use and the flow's shape within the
+  week remain evidence on trade; prices are the main evidence instead. Run
+  without `XFLOWCAP_S.inc` to test trade
+  ([ADR 0017](../adr/0017-weekly-flow-cap-from-observed-flows.md)).
 
 ## Flow validation
 
@@ -210,7 +217,11 @@ of the limit. ENTSO-E exceeds the limit in about 1% of its flowing hours by
 construction, while Balmorel cannot. If Balmorel sits at the limit far more
 often than ENTSO-E does, the Observed Flow Limit is binding more than it did
 in reality. The
-`flows` command plots duration curves per border.
+`flows` command plots duration curves per border. With the
+[weekly flow cap](../preprocessing/preparing_backcast.md#weekly-flow-cap) on,
+a border's weekly energy can't exceed ENTSO-E's, except in the weeks and
+directions without enough flow data to be capped; the correlation and the
+hours at the limit still test where in the week Balmorel trades.
 
 ENTSO-E flows are physical, including loop flows, while Balmorel's are
 commercial. Some borders will therefore mismatch for reasons the model
