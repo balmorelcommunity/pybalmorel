@@ -2227,6 +2227,13 @@ def demand_profile(balmorel_scenario_path, entsoe_data_path, year, reload_input)
     help="The previous run's balmorel_load.csv (from `format`), for --heat model. "
     "Defaults to <balmorel-scenario-path>/backcastoutput/balmorel_load.csv.",
 )
+@click.option(
+    "--net-profile/--no-net-profile",
+    default=True,
+    show_default=True,
+    help="With --heat model, also net the demand profile hour by hour and rewrite DE_VAR_T_ENTSOE.inc "
+    "(docs/adr/0019); --no-net-profile writes the annual level only.",
+)
 def demand_level(
     balmorel_scenario_path,
     entsoe_data_path,
@@ -2237,23 +2244,28 @@ def demand_level(
     reload_input,
     heat,
     load_results,
+    net_profile,
 ):
-    """Write DE_ENTSOE.inc: the annual electricity demand level from ENTSO-E load.
+    """Write DE_ENTSOE.inc: the electricity demand level, and with --heat model its profile, from ENTSO-E load.
 
     Per region: ENTSO-E's load in YEAR (from `download --query load`) less
     what the previous backcast run added on top of DE: its transmission
     losses, the electricity it used for heat (ENDOGENOUS_ELECT2HEAT), and
     its distribution losses on anything but exogenous demand (on that
     heating, and on wind and solar output); all net of Balmorel's
-    distribution losses. That heating responds to prices, so solve, `format`, and run this again for
-    as long as the printed residual keeps falling. With --heat eurostat (the
-    first run of a new backcast year), Eurostat's electricity for household
-    space and water heating and for district heating is left out instead.
-    Split over regions and users by the input data's DE. Eurostat responses
-    are fetched once and cached. Writes <balmorel-scenario-path>/data/DE_ENTSOE.inc,
-    which the scenario's DE.inc, INDUSTRY_DE.inc and INDIVUSERS_DE.inc must
-    include, and backcastoutput/demand_level.csv. See CONTEXT.md and
-    docs/adr/0015.
+    distribution losses. With --heat model this is done hour by hour: the
+    netted load, floored at 0, is also the profile of all the region's users
+    (DE_VAR_T_ENTSOE.inc), so Balmorel's load is ENTSO-E's in every hour, and
+    the level is its annual total. That heating responds to prices, so solve,
+    `format`, and run this again for as long as the printed residuals keep
+    falling. With --heat eurostat (the first run of a new backcast year),
+    Eurostat's electricity for household space and water heating and for
+    district heating is left out of the level instead, and the profile stays
+    as `demand-profile` wrote it. Split over regions and users by the input
+    data's DE. Eurostat responses are fetched once and cached. Writes
+    <balmorel-scenario-path>/data/DE_ENTSOE.inc, which the scenario's DE.inc,
+    INDUSTRY_DE.inc and INDIVUSERS_DE.inc must include, and
+    backcastoutput/demand_level.csv. See CONTEXT.md and docs/adr/0015 and 0019.
     """
     from .demand import generate_demand_level
 
@@ -2280,6 +2292,7 @@ def demand_level(
         reload_input=reload_input,
         heat=heat,
         load_results=load_results,
+        net_profile=net_profile,
     )
 
 

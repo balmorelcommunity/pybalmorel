@@ -407,7 +407,10 @@ def previous_run_heat(load_results: str | Path | pd.DataFrame, year: int) -> pd.
             calendar's 8736 hours) per Balmorel region, with the scenario in
             attrs['scenario'].
     """
-    hourly = load_results if isinstance(load_results, pd.DataFrame) else previous_run_hourly(load_results, year)
+    if isinstance(load_results, pd.DataFrame):
+        hourly = load_results
+    else:
+        hourly = previous_run_hourly(load_results, year)
     previous = (
         hourly.sum()
         .unstack(level="Category")
@@ -661,6 +664,96 @@ def demand_levels(
     return levels, pd.DataFrame(summary)
 
 
+def netted_load(
+    hourly_load: pd.DataFrame,
+    previous_hourly: pd.DataFrame,
+    de: pd.DataFrame,
+    disloss: pd.DataFrame,
+    year: int,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """The Demand Level's netting hour by hour: what DE must supply in each hour.
+
+    Per canonical region k and hour t, with L its ENTSO-E load and T, E and
+    O the previous run's transmission losses, electricity for heat and
+    distribution losses on anything but exogenous demand, summed over its
+    Balmorel regions: X_t = (L_t - T_t - E_t - O_t)(1 - d_k), with d_k as in
+    demand_levels. Its mean times 8760 is demand_levels' 'model' level for
+    the same load, so the level and the profile are one series. X can be
+    negative where the run's heating exceeds the load; the profile floors it.
+
+    Args:
+        hourly_load (pd.DataFrame): Load (MW) per canonical region or country
+            of SHARED_LOAD, indexed by (Season, Term) (observed_hourly_load,
+            then split_shared_load).
+        previous_hourly (pd.DataFrame): Output of previous_run_hourly.
+        de (pd.DataFrame): DE from get_input.
+        disloss (pd.DataFrame): DISLOSS_E from get_input.
+        year (int): The Backcast Year.
+
+    Returns:
+        tuple[pd.DataFrame, pd.DataFrame]: X and the previous run's EXO (MWh
+            per hour), indexed by (Season, Term), one column per canonical
+            region with both load and a previous run.
+    """
+    _, disloss, _, canonical = region_tables(de, disloss, year)
+    previous_hourly = previous_hourly.reindex(hourly_load.index)
+    added = (
+        previous_hourly["TLoss"] + previous_hourly["E2H"] + other_distribution_losses(previous_hourly, disloss)
+    )
+    by_canonical = added.columns.map(canonical_region)
+    added = added.T.groupby(by_canonical).sum().T
+    exo = previous_hourly["EXO"].T.groupby(by_canonical).sum().T
+
+    regions = [region for region in hourly_load.columns if region in added.columns and region in canonical.index]
+    netted = (hourly_load[regions] - added[regions]) * (1 - canonical.loc[regions, "DisLoss"])
+
+    return netted, exo[regions]
+
+
+def netting_summary(hourly_load: pd.DataFrame, netted: pd.DataFrame, exo: pd.DataFrame, year: int) -> pd.DataFrame:
+    """Per country: how far the previous run's hourly load was from ENTSO-E's, and the netted profile's shape.
+
+    Args:
+        hourly_load (pd.DataFrame): The load netted_load was given.
+        netted (pd.DataFrame): X of netted_load.
+        exo (pd.DataFrame): The previous run's EXO of netted_load.
+        year (int): The Backcast Year.
+
+    Returns:
+        pd.DataFrame: Per 'Country': 'HourlyResidualTWh', the previous run's
+            exogenous load against X summed in absolute value over hours and
+            canonical regions (its load's hourly miss net of distribution
+            losses, over Balmorel's year); 'FlooredHours' and 'FlooredTWh',
+            the hours of X below 0 and their energy, which the profile sets
+            to 0; 'WinterSummerLoad' and 'WinterSummerNetted', the mean of
+            December-February over that of June-August, of ENTSO-E's load and
+            of X.
+    """
+    to_year = BALMOREL_YEAR_HOURS / (len(SEASONS) * len(TERMS))
+    calendar = backcast_calendar(year).set_index(["Season", "Term"])["Timestamp"]
+    month = pd.Series(pd.DatetimeIndex(calendar.reindex(netted.index)).month, index=netted.index)
+    winter, summer = month.isin(WINTER_MONTHS), month.isin(SUMMER_MONTHS)
+
+    rows = []
+    for country, regions in netted.columns.groupby(netted.columns.map(country_of)).items():
+        x, load = netted[list(regions)], hourly_load[list(regions)].sum(axis=1)
+        total = x.sum(axis=1)
+        rows.append(
+            {
+                "Country": country,
+                "HourlyResidualTWh": (x - exo[list(regions)]).abs().to_numpy().sum() * to_year / 1e6,
+                "FlooredHours": int((x < 0).to_numpy().sum()),
+                "FlooredTWh": x.clip(upper=0.0).abs().to_numpy().sum() * to_year / 1e6,
+                "WinterSummerLoad": load[winter].mean() / load[summer].mean(),
+                "WinterSummerNetted": total[winter].mean() / total[summer].mean(),
+            }
+        )
+
+    return pd.DataFrame(rows, columns=[
+        "Country", "HourlyResidualTWh", "FlooredHours", "FlooredTWh", "WinterSummerLoad", "WinterSummerNetted",
+    ])
+
+
 def check_previous_run(previous: pd.DataFrame, de_entsoe_path: str | Path, year: int) -> None:
     """Warn where the previous run's exogenous load isn't the Demand Level it should have solved with.
 
@@ -740,23 +833,31 @@ def write_de_var_t_override(
     report: list[str],
     year: int,
     scenario_data_path: str | Path,
+    users: dict[str, list[str]] | None = None,
+    previous_scenario: str | None = None,
 ) -> IncFile:
     """Write DE_VAR_T_ENTSOE.inc with the observed demand profiles.
 
-    The first of DEMAND_USERS gets the values, the others are set equal to it.
+    The first user of a region gets the values, the others are set equal to it.
 
     Args:
-        profiles (dict[str, pd.Series]): Output of demand_profiles.
+        profiles (dict[str, pd.Series]): Output of demand_profiles, or netted
+            profiles of the Demand Level.
         report (list[str]): Report lines of demand_profiles, written in the header.
         year (int): The Backcast Year.
         scenario_data_path (str | Path): The scenario's 'data' folder.
+        users (dict[str, list[str]] | None, optional): The users of a region
+            that get its profile. A region not in it gets DEMAND_USERS.
+        previous_scenario (str | None, optional): The run whose heating and
+            losses netted profiles leave out, named in the header.
 
     Returns:
         IncFile: The saved IncFile instance.
     """
-    user, *other_users = DEMAND_USERS
+    users = users or {}
     lines = []
     for region, profile in profiles.items():
+        user, *other_users = users.get(region, DEMAND_USERS)
         for (season, term), value in profile.items():
             lines.append(f"DE_VAR_T('{region}','{user}','{season}','{term}')={value:.2f};\n")
         for other_user in other_users:
@@ -764,10 +865,18 @@ def write_de_var_t_override(
                 f"DE_VAR_T('{region}','{other_user}',SSS,TTT)=DE_VAR_T('{region}','{user}',SSS,TTT);\n"
             )
 
+    netting = (
+        f"* Where marked netted, the load less the transmission losses, the electricity for heat\n"
+        f"* and the distribution losses other than on exogenous demand of {previous_scenario},\n"
+        "* net of distribution losses, for all of the region's users (docs/adr/0019)\n"
+        if previous_scenario
+        else ""
+    )
     inc_file = IncFile(
         prefix=(
             f"* Electricity demand profiles for {year} from ENTSO-E actual load on the Backcast\n"
             "* Calendar (see CONTEXT.md) - generated, do not hand-edit\n"
+            + netting
             + "".join(f"* {line}\n" for line in report)
         ),
         body="".join(lines),
@@ -890,6 +999,73 @@ def load_input_data(
     return model
 
 
+def write_netted_profiles(
+    model: Balmorel,
+    observed: pd.DataFrame,
+    netted: pd.DataFrame,
+    interpolated: dict[str, int],
+    year: int,
+    scenario_data_path: str | Path,
+    previous_scenario: str,
+) -> IncFile:
+    """Write DE_VAR_T_ENTSOE.inc with the netted profiles where there are any, observed profiles elsewhere.
+
+    A Balmorel region gets the netted load of its canonical region (DE4-*
+    all DE's), floored at 0, for every user it has DE for in `year`, so the
+    shape of its total exogenous demand is the netted load. The other
+    regions get demand_profiles' profile for DEMAND_USERS, as
+    generate_demand_profile writes it.
+
+    Args:
+        model (Balmorel): The scenario with its input data loaded.
+        observed (pd.DataFrame): Hourly ENTSO-E load (MW) per canonical region (sum_zones).
+        netted (pd.DataFrame): X of netted_load, of the regions to net.
+        interpolated (dict[str, int]): Hours interpolated per canonical
+            region, from observed_hourly_load.
+        year (int): The Backcast Year.
+        scenario_data_path (str | Path): The scenario's 'data' folder.
+        previous_scenario (str): The run the netting came from.
+
+    Returns:
+        IncFile: The saved IncFile instance.
+    """
+    de, _, _, _ = region_tables(model.get_input("DE"), model.get_input("DISLOSS_E"), year)
+    regions = sorted(model.get_input("DE").iloc[:, -3].unique())
+    profiles, report = demand_profiles(regions, observed, current_profiles(model.get_input("DE_VAR_T")), year)
+    lines = {line.split(":")[0]: line for line in report}
+
+    shared_source = {country: region for region, countries in SHARED_LOAD.items() for country in countries}
+    users = {}
+    for region in regions:
+        key = canonical_region(region)
+        if key not in netted.columns:
+            continue
+        own = list(de.loc[de["Region"] == region, "User"].unique())
+        if not own:
+            continue
+        users[region] = [user for user in DEMAND_USERS if user in own] + sorted(set(own) - set(DEMAND_USERS))
+        profiles[region] = netted[key].clip(lower=0.0)
+        source = shared_source.get(key, key)
+        lines[region] = (
+            f"{region}: ENTSO-E {source}{f' (share of {key})' if source != key else ''} netted, "
+            f"{interpolated.get(source, 0)} hours interpolated, {int((netted[key] < 0).sum())} hours floored, "
+            f"users {', '.join(users[region])}"
+        )
+
+    report = [lines[region] for region in regions if region in lines]
+    print("\n".join(report))
+    inc_file = write_de_var_t_override(
+        profiles, report, year, scenario_data_path, users=users, previous_scenario=previous_scenario
+    )
+    append_de_var_t_include(Path(scenario_data_path) / "DE_VAR_T.inc")
+    print(
+        f"Wrote {len(profiles)} regions, {len(users)} of them netted, to "
+        f"{Path(scenario_data_path) / 'DE_VAR_T_ENTSOE.inc'}"
+    )
+
+    return inc_file
+
+
 def generate_demand_level(
     balmorel_model_folder: str | Path,
     scenario: str,
@@ -902,6 +1078,7 @@ def generate_demand_level(
     reload_input: bool = False,
     heat: str = "model",
     load_results: str | Path | None = None,
+    net_profile: bool = True,
 ) -> IncFile:
     """Write DE_ENTSOE.inc and backcastoutput/demand_level.csv for a Balmorel scenario.
 
@@ -911,6 +1088,14 @@ def generate_demand_level(
     balmorel_load.csv, which must be the run that solved with the scenario's
     current DE_ENTSOE.inc (warned about if not). Its residual is printed, for
     the user to decide whether to iterate again.
+
+    With 'model' heat and `net_profile`, DE_VAR_T_ENTSOE.inc is rewritten
+    too (docs/adr/0019): every region of a country written gets the netting
+    of netted_load hour by hour, floored at 0, as the profile of all its
+    users, and the level is that series' mean over Balmorel's year. The
+    other regions get their observed demand profile, as from
+    generate_demand_profile. A region whose ENTSO-E load has too many
+    implausible hours (observed_hourly_load) is not netted.
 
     Args:
         balmorel_model_folder (str | Path): Top-level Balmorel folder (contains 'base').
@@ -931,6 +1116,8 @@ def generate_demand_level(
             Year). Defaults to 'model'.
         load_results (str | Path | None, optional): The previous run's
             balmorel_load.csv. Defaults to <scenario>/backcastoutput/balmorel_load.csv.
+        net_profile (bool, optional): With 'model' heat, net the profile
+            hour by hour too. Defaults to True.
 
     Raises:
         FileNotFoundError: With 'model' heat, if there is no previous run.
@@ -943,8 +1130,9 @@ def generate_demand_level(
         raise ValueError(f"Unknown heat source '{heat}', use one of {HEAT_SOURCES}")
     if heat == "model" and basis != "entsoe":
         raise ValueError("Heat from the previous run ('model') needs the 'entsoe' basis")
+    net_profile = net_profile and heat == "model"
 
-    previous = None
+    previous = previous_hourly = None
     if heat == "model":
         load_results = Path(load_results) if load_results else scenario_path / "backcastoutput" / "balmorel_load.csv"
         if not load_results.exists():
@@ -952,7 +1140,8 @@ def generate_demand_level(
                 f"No previous backcast run at {load_results}: run `format` on a solved backcast first, "
                 "or use `--heat eurostat` for the first run of a new backcast year"
             )
-        previous = previous_run_heat(load_results, year)
+        previous_hourly = previous_run_hourly(load_results, year)
+        previous = previous_run_heat(previous_hourly, year)
         print(f"Taking electric heating and transmission losses from {previous.attrs['scenario']} ({load_results})")
         check_previous_run(previous, scenario_path / "data" / "DE_ENTSOE.inc", year)
     check_de_wrappers(scenario_path / "data", Path(balmorel_model_folder) / "base" / "data")
@@ -961,12 +1150,30 @@ def generate_demand_level(
         eurostat_data_path = scenario_path / "eurostatdata"
     balances = electricity_balances(year, eurostat_data_path)
 
-    model = load_input_data(balmorel_model_folder, scenario, gams_system_directory, reload_input, ("DE_ENTSOE.inc",))
-    load = split_shared_load(annual_load(sum_zones(zones), year), balances)
+    overrides = ("DE_ENTSOE.inc", "DE_VAR_T_ENTSOE.inc") if net_profile else ("DE_ENTSOE.inc",)
+    model = load_input_data(balmorel_model_folder, scenario, gams_system_directory, reload_input, overrides)
+    de, disloss = model.get_input("DE"), model.get_input("DISLOSS_E")
+    observed = sum_zones(zones)
+    load = annual_load(observed, year)
+    hourly, interpolated = observed_hourly_load(observed, year) if net_profile else (pd.DataFrame(), {})
+    # The level from the same cleaned load as the profile, so they are one series
+    load.update(hourly.mean() * BALMOREL_YEAR_HOURS)
+    load = split_shared_load(load, balances)
     levels, summary = demand_levels(
-        model.get_input("DE"), model.get_input("DISLOSS_E"), load, balances, year, basis, coverage_bounds,
-        heat=heat, previous=previous,
+        de, disloss, load, balances, year, basis, coverage_bounds, heat=heat, previous=previous,
     )
+
+    if net_profile:
+        assert previous is not None and previous_hourly is not None
+        hourly = split_shared_load(hourly, balances)
+        netted, exo = netted_load(hourly, previous_hourly, de, disloss, year)
+        written = set(summary.loc[summary["Written"], "Country"])
+        netted_regions = [region for region in netted.columns if country_of(region) in written]
+        netted, exo = netted[netted_regions], exo[netted_regions]
+        summary = summary.merge(netting_summary(hourly, netted, exo, year), on="Country", how="left")
+        write_netted_profiles(
+            model, observed, netted, interpolated, year, scenario_path / "data", previous.attrs["scenario"]
+        )
 
     output_path = scenario_path / "backcastoutput"
     output_path.mkdir(exist_ok=True)
@@ -984,6 +1191,12 @@ def generate_demand_level(
             f"Residual of {previous.attrs['scenario']} over these countries: {residual.sum():+.1f} TWh in "
             f"Europe, {residual.abs().sum():.1f} TWh summed over countries. Its load missed ENTSO-E's by this; "
             "iterate while it falls (about 10 TWh summed is as close as other errors allow)."
+        )
+    if net_profile and previous is not None:
+        print(
+            f"Hourly residual of {previous.attrs['scenario']}:{written['HourlyResidualTWh'].sum():.1f} TWh summed "
+            f"over hours and countries; {written['FlooredTWh'].sum():.2f} TWh in "
+            f"{int(written['FlooredHours'].sum())} hours floored at 0. Iterate while it falls."
         )
 
     inc_file = write_de_override(

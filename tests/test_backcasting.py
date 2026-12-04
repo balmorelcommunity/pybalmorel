@@ -2491,6 +2491,157 @@ def test_model_heat_header_names_the_previous_run(tmp_path):
 
 
 # %% ------------------------------- ###
+###  15b. Netted demand profile      ###
+### ------------------------------- ###
+
+
+def _calendar_index():
+    from pybalmorel.backcasting.calendar import SEASONS, TERMS
+
+    return pd.MultiIndex.from_product([SEASONS, TERMS], names=["Season", "Term"])
+
+
+def _winter(year=2023):
+    """True in the December-February hours of the Backcast Calendar."""
+    from pybalmorel.backcasting.calendar import backcast_calendar
+
+    return backcast_calendar(year)["Timestamp"].dt.month.isin([12, 1, 2]).to_numpy()
+
+
+def _previous_hourly(values: dict[tuple[str, str], object], scenario="backcast_R2023") -> pd.DataFrame:
+    """previous_run_hourly's frame: (category, region) -> MWh per hour (scalar or 8736 values), others 0."""
+    regions = sorted({region for _, region in values})
+    columns = pd.MultiIndex.from_product([["EXO", "E2H", "TLoss", "DLoss"], regions], names=["Category", "Region"])
+    frame = pd.DataFrame(0.0, index=_calendar_index(), columns=columns)
+    for key, value in values.items():
+        frame[key] = value
+    frame.attrs["scenario"] = scenario
+    return frame
+
+
+def test_previous_run_hourly_keeps_every_hour_and_sums_to_the_annual_run(tmp_path):
+    from pybalmorel.backcasting.demand import previous_run_heat, previous_run_hourly
+
+    file = _write_load_results(
+        tmp_path, [("DK1", "EXOGENOUS", 2.0), ("DK1", "ENDOGENOUS_ELECT2HEAT", 0.5), ("NO1", "TRANS_LOSSES", 0.1)]
+    )
+
+    hourly = previous_run_hourly(file, 2023)
+
+    assert hourly.shape == (8736, 8)
+    assert hourly.index.names == ["Season", "Term"]
+    assert hourly[("E2H", "DK1")].tolist() == [0.5] * 8736
+    assert hourly[("EXO", "NO1")].sum() == 0.0
+    assert previous_run_heat(hourly, 2023).equals(previous_run_heat(file, 2023))
+    assert hourly.attrs["scenario"] == "backcast_R2023"
+
+
+def test_netted_load_is_the_model_heat_level_hour_by_hour():
+    from pybalmorel.backcasting.demand import demand_levels, netted_load
+
+    winter = _winter()
+    load = pd.DataFrame({"DK1": np.where(winter, 3000.0, 2000.0)}, index=_calendar_index())
+    e2h = np.where(winter, 600.0, 100.0)
+    # Distribution losses on exogenous demand at d, plus 20 MW on wind output
+    previous = _previous_hourly(
+        {("EXO", "DK1"): 1900.0, ("E2H", "DK1"): e2h, ("TLoss", "DK1"): 30.0,
+         ("DLoss", "DK1"): 1900.0 * 0.05 / 0.95 + 20.0}
+    )
+    de, disloss = _de([("DK1", "OTHER", 12e6), ("DK1", "RESE", 6e6)]), _disloss({"DK1": 0.05})
+
+    netted, exo = netted_load(load, previous, de, disloss, 2023)
+
+    expected = (load["DK1"] - 30.0 - e2h - 20.0) * 0.95
+    assert netted["DK1"].to_numpy() == pytest.approx(expected.to_numpy())
+    assert exo["DK1"].tolist() == [1900.0] * 8736
+    # Its mean over Balmorel's year is the model-heat level for the same load: one series
+    levels, _ = demand_levels(
+        de, disloss, pd.Series({"DK1": load["DK1"].mean() * 8760}),
+        _balances({"DK": {"FC_E": 21000.0, **HEATING_GWH}}), 2023, heat="model",
+        previous=_previous({"DK1": (1900.0 * 8736, e2h.sum(), 30.0 * 8736, (1900.0 * 0.05 / 0.95 + 20.0) * 8736)}),
+    )
+    assert levels["Value"].sum() == pytest.approx(netted["DK1"].mean() * 8760)
+
+
+def test_netted_load_sums_de4_to_de_and_nets_shared_lu_on_its_own():
+    from pybalmorel.backcasting.demand import netted_load, split_shared_load
+
+    load = split_shared_load(
+        pd.DataFrame({"DE": 50000.0}, index=_calendar_index()),
+        _balances({"DE": {"FC_E": 480000.0}, "LU": {"FC_E": 20000.0}}),
+    )
+    previous = _previous_hourly(
+        {("E2H", "DE4-E"): 1000.0, ("E2H", "DE4-W"): 3000.0, ("TLoss", "DE4-W"): 500.0, ("E2H", "LU"): 100.0}
+    )
+    de = _de([("DE4-E", "OTHER", 1e8), ("DE4-W", "OTHER", 3e8), ("LU", "OTHER", 6e6)])
+
+    netted, _ = netted_load(load, previous, de, _disloss({}), 2023)
+
+    assert set(netted.columns) == {"DE", "LU"}
+    assert netted["DE"].iloc[0] == pytest.approx(50000.0 * 0.96 - 4500.0)
+    assert netted["LU"].iloc[0] == pytest.approx(50000.0 * 0.04 - 100.0)
+
+
+def test_netting_summary_reports_the_hourly_residual_floor_and_seasonal_shape():
+    from pybalmorel.backcasting.demand import netting_summary
+
+    winter = _winter()
+    load = pd.DataFrame(
+        {"NO1": np.where(winter, 400.0, 200.0), "NO2": 100.0, "DK1": 100.0}, index=_calendar_index()
+    )
+    netted = pd.DataFrame({"NO1": np.where(winter, 100.0, 200.0), "NO2": 100.0, "DK1": 100.0}, index=load.index)
+    netted.iloc[0, 2] = -10.0
+    exo = pd.DataFrame({"NO1": 150.0, "NO2": 100.0, "DK1": 100.0}, index=load.index)
+
+    summary = netting_summary(load, netted, exo, 2023).set_index("Country")
+
+    to_year = 8760 / 8736
+    # Summed over the country's regions and hours: NO1 misses by 50 in every hour, NO2 never
+    no = summary.loc["NO"]
+    assert no["HourlyResidualTWh"] == pytest.approx(50.0 * 8736 * to_year / 1e6)
+    assert no["WinterSummerLoad"] == pytest.approx(500.0 / 300.0)
+    assert no["WinterSummerNetted"] == pytest.approx(200.0 / 300.0)
+    assert no["FlooredHours"] == 0
+    dk = summary.loc["DK"]
+    assert dk["FlooredHours"] == 1
+    assert dk["FlooredTWh"] == pytest.approx(10.0 * to_year / 1e6)
+    assert dk["HourlyResidualTWh"] == pytest.approx(110.0 * to_year / 1e6)
+
+
+def test_observed_hourly_load_leaves_out_a_region_with_too_many_implausible_hours():
+    from pybalmorel.backcasting.demand import observed_hourly_load
+
+    hours = backcast_hours(2023)
+    fr = pd.Series(50000.0, index=hours)
+    fr.iloc[100] = np.nan
+    al = pd.Series(800.0, index=hours)
+    al.iloc[:500] = 0.0
+
+    hourly, interpolated = observed_hourly_load(pd.DataFrame({"FR": fr, "AL": al}), 2023)
+
+    assert list(hourly.columns) == ["FR"]
+    assert interpolated == {"FR": 1}
+    assert hourly["FR"].tolist() == [50000.0] * 8736
+
+
+def test_netted_profile_goes_to_every_user_and_the_header_names_the_run(tmp_path):
+    from pybalmorel.backcasting.demand import write_de_var_t_override
+
+    profile = pd.Series(1.0, index=_calendar_index())
+
+    write_de_var_t_override(
+        {"AT": profile, "UK": profile}, ["AT: netted", "UK: input data"], 2023, tmp_path,
+        users={"AT": ["OTHER", "RESE", "PII"]}, previous_scenario="backcast_R2023",
+    )
+
+    content = (tmp_path / "DE_VAR_T_ENTSOE.inc").read_text()
+    assert "DE_VAR_T('AT','PII',SSS,TTT)=DE_VAR_T('AT','OTHER',SSS,TTT);" in content
+    assert "DE_VAR_T('UK','RESE',SSS,TTT)=DE_VAR_T('UK','OTHER',SSS,TTT);" in content
+    assert "'UK','PII'" not in content
+    assert "exogenous demand of backcast_R2023" in content
+
+
+# %% ------------------------------- ###
 ###  16. Transmission availability   ###
 ### ------------------------------- ###
 

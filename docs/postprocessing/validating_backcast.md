@@ -169,7 +169,13 @@ with. Depending on which preparation commands were run:
 - **Demand profiles**
   ([`demand-profile`](../preprocessing/preparing_backcast.md#demand-profiles)):
   the load-shape correlation that `statistics` prints compares observed
-  load with itself, up to Balmorel's endogenous demand.
+  load with itself, up to Balmorel's endogenous demand. With the netted
+  demand profile
+  ([`demand-level --heat model`](../preprocessing/preparing_backcast.md#netted-demand-profile))
+  the hourly load matches ENTSO-E's up to the previous run's hourly
+  residual. The netted profile's winter/summer ratio against the load's
+  (`WinterSummerNetted`, `WinterSummerLoad`) is then part of the
+  electric-heating finding.
 - **Demand level**
   ([`demand-level`](../preprocessing/preparing_backcast.md#demand-level)):
   a country's annual load matches ENTSO-E's up to the previous run's

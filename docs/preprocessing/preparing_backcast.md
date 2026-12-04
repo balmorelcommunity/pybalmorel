@@ -491,9 +491,12 @@ Caveats:
 - ENTSO-E actual load is total load. It includes demand that Balmorel
   models endogenously: heat pumps, electric boilers, EV charging and
   electrolysis. Using its shape for the exogenous users counts part of
-  their temperature and time-of-day variation twice. For a backcast this is
-  a much smaller error than the corrupt profiles. A cleaner option is to
-  subtract an estimate of those loads first.
+  their temperature and time-of-day variation twice: in
+  `backcast_PABFHMTP_R2023`, +42.5 TWh too much load in December–February
+  and −27.1 TWh too little in June–August. From the second run of a year
+  on, `demand-level` replaces the profile with the netted demand profile,
+  which subtracts the previous run's own heating hour by hour (see
+  [Netted demand profile](#netted-demand-profile)).
 - The demand profile is a Calibration Input: the load-shape correlation in
   [Backcast validation](../postprocessing/validating_backcast.md) is no
   longer independent evidence. Only the annual level and the endogenous
@@ -576,6 +579,49 @@ sampled run).
   losses (`OtherDistLossTWh`), exogenous load (`PrevExoTWh`) and
   `ResidualTWh`, and Balmorel's electric heating less Eurostat's
   (`E2H_minus_H_TWh`).
+
+### Netted demand profile
+
+With `--heat model`, `demand-level` does the netting above hour by hour,
+and rewrites `DE_VAR_T_ENTSOE.inc` as well
+([ADR 0019](../adr/0019-demand-profile-iterated-net-of-the-models-own-heating.md)):
+
+X_{k,t} = (L_{k,t} − T_{k,t} − E_{k,t} − O_{k,t})(1 − d_k)
+
+with the previous run's terms taken per hour from `balmorel_load.csv`.
+
+- ENTSO-E's load is cleaned first, as for the observed demand profile:
+  hours outside 0.2–3 times the median are interpolated, and a zone with
+  more than 2% of them is not netted. X itself is not cleaned.
+- X, floored at 0, becomes the `DE_VAR_T` of every user the region has `DE`
+  for (`OTHER`, `RESE` and `PII`). The shape of its whole exogenous demand
+  is therefore X.
+- The level is X's mean times 8760, so the level and the profile are one
+  series. Balmorel's load is then ENTSO-E's in every hour, as long as the
+  run's heating and losses stay as they were. Both are iterated together.
+- DE4-* share DE's netted profile. LU takes its share of DE_LU's load hour
+  by hour, as its level does.
+- Regions whose level isn't written, or whose ENTSO-E load fails the check
+  (AL, BA in 2023), keep the observed demand profile, which is written into
+  the same file. The command also adds the file's `$include` to
+  `DE_VAR_T.inc` if a weather-year run removed it.
+- `--no-net-profile` writes the level only.
+
+The summary adds, per country:
+
+- `HourlyResidualTWh`: X less the previous run's exogenous load, summed in
+  absolute terms over hours and zones.
+- `FlooredHours` and `FlooredTWh`: the hours where X was below 0 and their
+  energy (2 hours in IT, about 0 TWh, in the 2023 dry run).
+- `WinterSummerLoad` and `WinterSummerNetted`: the December–February mean
+  over the June–August mean, of ENTSO-E's load and of X.
+
+Where Balmorel's electric heating is wrong, X carries the error. IT's
+netted profile is 0.56 times as high in winter as in summer, against 0.98
+for its load, so the ratio gap is part of the electric-heating finding.
+The command prints the hourly residual summed over countries. The first
+netted step from `backcast_PABFHMTP_R2023` starts from 192 TWh, against
+8.1 TWh annual.
 
 `--heat eurostat` leaves out the electricity Eurostat reports for heating
 instead of E_k, with no T_k or O_k: households' space and water
