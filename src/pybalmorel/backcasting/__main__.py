@@ -1059,10 +1059,23 @@ def load_and_align(
     return prices, loads, generation, flows
 
 
+def generation_shares(df: pd.DataFrame) -> pd.DataFrame:
+    """Each row's values as percentages of the row's total.
+
+    Args:
+        df (pd.DataFrame): One row per bar, one column per stacked category.
+
+    Returns:
+        pd.DataFrame: The same frame with every row summing to 100.
+    """
+    return df.div(df.sum(axis=1), axis=0) * 100
+
+
 def plot_bar_chart(
     df: pd.DataFrame,
     columns_to_keep: list = [],
     per_region: bool = False,
+    normalise: bool = False,
     style: str = "light",
 ) -> tuple[Figure, Axes]:
     """Stacked bars of ENTSO-E's and Balmorel's annual generation.
@@ -1078,11 +1091,19 @@ def plot_bar_chart(
         per_region (bool, optional): Draw a pair of bars per region instead
             of one pair in total, Balmorel's left of the region's tick and
             ENTSO-E's right of it. Defaults to False.
+        normalise (bool, optional): Show each bar as shares of its own annual
+            total (%) instead of TWh, so bars of any size share one scale.
+            Needs columns_to_keep. Defaults to False.
         style (str, optional): 'light' or 'dark', see plot_style. Defaults to 'light'.
 
     Returns:
         tuple[Figure, Axes]: The figure and its axes.
     """
+    if normalise and len(columns_to_keep) == 0:
+        raise Exception(
+            "normalise needs columns_to_keep: a bar is only split into shares when it is stacked by category"
+        )
+
     with plot_style(style) as (tokens, fuel_colours):
         bar_style = dict(
             kind="bar",
@@ -1099,13 +1120,16 @@ def plot_bar_chart(
                 values=["BALMOREL", "ENTSOE"],
                 aggfunc=lambda x: np.sum(x) / 1e6,
             )
+            bars = {source: df_agg[source] for source in ["BALMOREL", "ENTSOE"]}
+            if normalise:
+                bars = {source: generation_shares(bar) for source, bar in bars.items()}
             # position=1 puts the bar's right edge on the tick, position=0 its left edge.
             # The legend takes Balmorel's segments only, one entry per category
-            df_agg["BALMOREL"].plot(
+            bars["BALMOREL"].plot(
                 ax=ax, position=1, width=0.4, legend=False, **bar_style
             )
             handles, labels = ax.get_legend_handles_labels()
-            df_agg["ENTSOE"].plot(
+            bars["ENTSOE"].plot(
                 ax=ax, position=0, width=0.4, legend=False, **bar_style
             )
             ax.legend(handles, labels, loc="center left", bbox_to_anchor=(1.01, 0.5))
@@ -1135,12 +1159,19 @@ def plot_bar_chart(
                     df_agg = df.pivot_table(
                         index=columns_to_keep, aggfunc=lambda x: np.sum(x) / 1e6
                     ).T
+                    if normalise:
+                        df_agg = generation_shares(df_agg)
                 else:
                     df_agg = df.T.sum() / 1e6
 
             df_agg.plot(ax=ax, **bar_style)
             ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5))
-        ax.set_ylabel("Generation (TWh)")
+
+        if normalise:
+            ax.set_ylim(0, 100)
+            ax.set_ylabel("Share of annual generation (%)")
+        else:
+            ax.set_ylabel("Generation (TWh)")
 
     return fig, ax
 
@@ -1530,7 +1561,9 @@ def statistics(balmorel_scenario_path):
 def generation(balmorel_scenario_path, style, output_dir):
     """Plot ENTSO-E vs Balmorel annual generation per technology category.
 
-    Saves generation.png, in total, and generation_per_region.png.
+    Saves generation.png, in total, generation_per_region.png, in TWh, and
+    generation_per_region_normalised.png, as shares of each region's annual
+    generation (%).
     """
 
     generation_file = Path(balmorel_scenario_path).joinpath(
@@ -1550,6 +1583,16 @@ def generation(balmorel_scenario_path, style, output_dir):
     fig, _ = plot_bar_chart(generation, ["Technology"], per_region=True, style=style)
     save_figure(
         fig, output_dir, "generation_per_region.png", style, bbox_inches="tight"
+    )
+    fig, _ = plot_bar_chart(
+        generation, ["Technology"], per_region=True, normalise=True, style=style
+    )
+    save_figure(
+        fig,
+        output_dir,
+        "generation_per_region_normalised.png",
+        style,
+        bbox_inches="tight",
     )
 
 

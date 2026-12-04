@@ -21,6 +21,11 @@ That heating responds to prices, so the level is iterated over runs. The
 first run of a new Backcast Year takes Eurostat's electricity for heating
 instead (`heat='eurostat'`).
 
+With the previous run's heating, the profile is iterated too (docs/adr/0019):
+the same netting hour by hour gives the shape of DE_VAR_T for all of a
+region's users, so that Balmorel's load is ENTSO-E's in every hour, not only
+over the year.
+
 Created on 26.10.2026
 @author: Mathias Berg Rosendal
          PostDoc at DTU Management (Energy Economics & Modelling)
@@ -36,7 +41,7 @@ from warnings import warn
 import pandas as pd
 
 from ..classes import Balmorel, IncFile
-from .calendar import SEASONS, TERMS, backcast_hours, to_backcast_grid
+from .calendar import SEASONS, TERMS, backcast_calendar, backcast_hours, to_backcast_grid
 from .eurostat import FINAL_CONSUMPTION, HEATING_BALANCES, electricity_balances
 from .flows import canonical_region
 from .nuclear import check_input_cache
@@ -84,6 +89,10 @@ PREVIOUS_RUN_TOLERANCE = 0.01
 
 # Addons that adjust DE after DE.inc, so the scenario's own copy must apply DE_ENTSOE.inc again
 DE_ADDONS = ("INDUSTRY_DE.inc", "INDIVUSERS_DE.inc")
+
+# Months whose mean load the netting summary compares (northern winter and summer)
+WINTER_MONTHS = (12, 1, 2)
+SUMMER_MONTHS = (6, 7, 8)
 
 # ------------------------------- #
 #          1. Profiles            #
@@ -233,6 +242,32 @@ def demand_profiles(
     return profiles, report
 
 
+def observed_hourly_load(observed: pd.DataFrame, year: int) -> tuple[pd.DataFrame, dict[str, int]]:
+    """ENTSO-E's load per canonical region on the Backcast Calendar, cleaned as a demand profile.
+
+    Implausible or missing hours are interpolated (clean_profile). A region
+    with more than MAX_IMPLAUSIBLE_SHARE of them is left out, so its demand
+    profile is not netted and its level comes from annual_load as before.
+
+    Args:
+        observed (pd.DataFrame): Hourly load (MW) per canonical region (output of sum_zones).
+        year (int): The Backcast Year.
+
+    Returns:
+        tuple[pd.DataFrame, dict[str, int]]: Load (MW) indexed by (Season,
+            Term) in (S,T) order, one column per usable region, and the
+            number of hours interpolated per usable region.
+    """
+    hourly, interpolated = {}, {}
+    for region in observed.columns:
+        cleaned, n_implausible = clean_profile(grid_to_profile(to_backcast_grid(observed[region], year)))
+        if n_implausible > MAX_IMPLAUSIBLE_SHARE * len(cleaned):
+            continue
+        hourly[region], interpolated[region] = cleaned, n_implausible
+    index = pd.MultiIndex.from_product([SEASONS, TERMS], names=["Season", "Term"])
+    return pd.DataFrame(hourly, index=index), interpolated
+
+
 # ------------------------------- #
 #         2. Demand Level         #
 # ------------------------------- #
@@ -274,19 +309,22 @@ def annual_load(observed: pd.DataFrame, year: int) -> pd.Series:
     return hourly.mean() * BALMOREL_YEAR_HOURS
 
 
-def split_shared_load(load: pd.Series, balances: pd.DataFrame) -> pd.Series:
+def split_shared_load(load: pd.Series | pd.DataFrame, balances: pd.DataFrame) -> pd.Series | pd.DataFrame:
     """Split the load of a canonical region covering several countries (DE_LU) by Eurostat final consumption.
 
     Args:
-        load (pd.Series): Output of annual_load.
+        load (pd.Series | pd.DataFrame): Output of annual_load, or hourly
+            load with one column per canonical region (each hour is split by
+            the same annual shares).
         balances (pd.DataFrame): Output of eurostat.electricity_balances.
 
     Returns:
-        pd.Series: The load with one entry per country of SHARED_LOAD.
+        pd.Series | pd.DataFrame: The load with one entry (column) per country of SHARED_LOAD.
     """
     load = load.copy()
+    labels = load.columns if isinstance(load, pd.DataFrame) else load.index
     for region, countries in SHARED_LOAD.items():
-        if region not in load.index:
+        if region not in labels:
             continue
         consumption = balances[FINAL_CONSUMPTION].reindex(list(countries))
         if consumption.isna().any():
@@ -303,8 +341,8 @@ def split_shared_load(load: pd.Series, balances: pd.DataFrame) -> pd.Series:
     return load
 
 
-def previous_run_heat(load_results: str | Path, year: int) -> pd.DataFrame:
-    """The previous backcast run's exogenous load, electric heating and losses per region.
+def previous_run_hourly(load_results: str | Path, year: int) -> pd.DataFrame:
+    """The previous backcast run's exogenous load, electric heating and losses per region and hour.
 
     Args:
         load_results (str | Path): balmorel_load.csv of one solved backcast,
@@ -316,9 +354,10 @@ def previous_run_heat(load_results: str | Path, year: int) -> pd.DataFrame:
             or not every hour of the Backcast Calendar.
 
     Returns:
-        pd.DataFrame: 'EXO', 'E2H', 'TLoss' and 'DLoss' (MWh over the
-            calendar's 8736 hours) per Balmorel region, with the scenario in
-            attrs['scenario'].
+        pd.DataFrame: Index (Season, Term) in (S,T) order, columns
+            (category, Balmorel region) with the categories 'EXO', 'E2H',
+            'TLoss' and 'DLoss' (MWh per hour, 0 where the run has none),
+            with the scenario in attrs['scenario'].
     """
     frame = pd.read_csv(load_results, usecols=["Scenario", "Year", "Region", "Season", "Time", "Category", "Value"])
     scenarios = frame["Scenario"].unique()
@@ -338,16 +377,113 @@ def previous_run_heat(load_results: str | Path, year: int) -> pd.DataFrame:
         )
 
     used = frame[frame["Category"].isin(list(PREVIOUS_RUN_CATEGORIES))]
-    previous = (
-        used.pivot_table(index="Region", columns="Category", values="Value", aggfunc="sum")
-        .reindex(columns=list(PREVIOUS_RUN_CATEGORIES))
-        .rename(columns=PREVIOUS_RUN_CATEGORIES)
+    regions = sorted(used["Region"].unique())
+    hourly = (
+        used.pivot_table(index=["Season", "Time"], columns=["Category", "Region"], values="Value", aggfunc="sum")
+        .reindex(
+            index=pd.MultiIndex.from_product([SEASONS, TERMS]),
+            columns=pd.MultiIndex.from_product([list(PREVIOUS_RUN_CATEGORIES), regions]),
+        )
         .fillna(0.0)
-        .rename_axis(columns=None)
+        .rename(columns=PREVIOUS_RUN_CATEGORIES, level=0)
+        .rename_axis(index=["Season", "Term"], columns=["Category", "Region"])
     )
-    previous.attrs["scenario"] = str(scenarios[0])
+    hourly.attrs["scenario"] = str(scenarios[0])
+
+    return hourly
+
+
+def previous_run_heat(load_results: str | Path | pd.DataFrame, year: int) -> pd.DataFrame:
+    """The previous backcast run's exogenous load, electric heating and losses per region over the year.
+
+    Args:
+        load_results (str | Path | pd.DataFrame): balmorel_load.csv of one
+            solved backcast (see previous_run_hourly), or the output of
+            previous_run_hourly.
+        year (int): The Backcast Year.
+
+    Returns:
+        pd.DataFrame: 'EXO', 'E2H', 'TLoss' and 'DLoss' (MWh over the
+            calendar's 8736 hours) per Balmorel region, with the scenario in
+            attrs['scenario'].
+    """
+    hourly = load_results if isinstance(load_results, pd.DataFrame) else previous_run_hourly(load_results, year)
+    previous = (
+        hourly.sum()
+        .unstack(level="Category")
+        .reindex(columns=list(PREVIOUS_RUN_CATEGORIES.values()))
+        .rename_axis(index="Region", columns=None)
+    )
+    previous.attrs["scenario"] = hourly.attrs["scenario"]
 
     return previous
+
+
+def region_tables(
+    de: pd.DataFrame, disloss: pd.DataFrame, year: int
+) -> tuple[pd.DataFrame, pd.Series, pd.DataFrame, pd.DataFrame]:
+    """DE of `year`, DISLOSS_E, and the Balmorel and canonical regions with demand.
+
+    Args:
+        de (pd.DataFrame): DE from get_input, ending in (YYY, RRR, DEUSER, Value).
+        disloss (pd.DataFrame): DISLOSS_E from get_input, ending in (RRR, Value).
+            A region without one has no losses.
+        year (int): The Backcast Year.
+
+    Returns:
+        tuple[pd.DataFrame, pd.Series, pd.DataFrame, pd.DataFrame]: DE of
+            `year` ('Region', 'User', 'Value'); DISLOSS_E per region; per
+            Balmorel region its 'Base' DE, 'Canonical' region, 'Country' and
+            'DisLoss'; per canonical region its 'Country', 'Base' DE and
+            'DisLoss', weighted by its regions' DE.
+    """
+    de = de.iloc[:, -4:].set_axis(["Year", "Region", "User", "Value"], axis=1)
+    de = de[de["Year"].astype(str) == str(year)].assign(Value=lambda df: df["Value"].astype(float))
+    disloss = disloss.iloc[:, -2:].set_axis(["Region", "DisLoss"], axis=1).set_index("Region")["DisLoss"]
+
+    regions = de.groupby("Region")["Value"].sum().rename("Base").to_frame()
+    regions["Canonical"] = regions.index.map(canonical_region)
+    regions["Country"] = regions.index.map(country_of)
+    regions["DisLoss"] = disloss.reindex(regions.index).astype(float).fillna(0.0)
+
+    # Distribution losses of a canonical region, weighted by its regions' DE
+    canonical = (
+        regions.assign(WeightedLoss=regions["DisLoss"] * regions["Base"])
+        .groupby("Canonical")
+        .agg(
+            Country=("Country", "first"),
+            Base=("Base", "sum"),
+            WeightedLoss=("WeightedLoss", "sum"),
+            MeanLoss=("DisLoss", "mean"),
+        )
+    )
+    canonical["DisLoss"] = (canonical["WeightedLoss"] / canonical["Base"]).where(
+        canonical["Base"] > 0, canonical["MeanLoss"]
+    )
+
+    return de, disloss, regions, canonical
+
+
+def other_distribution_losses(previous: pd.DataFrame, disloss: pd.Series) -> pd.Series | pd.DataFrame:
+    """The previous run's distribution losses on anything but exogenous demand, per Balmorel region.
+
+    DIST_LOSSES less EXO d/(1-d) with each region's own d: the losses on
+    electric heating, and on wind and solar output through DISLOSS_E_AG.
+
+    Args:
+        previous (pd.DataFrame): Output of previous_run_heat (regions as
+            rows) or previous_run_hourly (regions in the columns' second level).
+        disloss (pd.Series): DISLOSS_E per region (region_tables).
+
+    Returns:
+        pd.Series | pd.DataFrame: Per region, or per hour and region.
+    """
+    if isinstance(previous.columns, pd.MultiIndex):
+        exo, dloss = previous["EXO"], previous["DLoss"]
+        d = disloss.reindex(exo.columns).astype(float).fillna(0.0)
+        return dloss - exo * d / (1 - d)
+    d = disloss.reindex(previous.index).astype(float).fillna(0.0)
+    return previous["DLoss"] - previous["EXO"] * d / (1 - d)
 
 
 def demand_levels(
@@ -423,38 +559,14 @@ def demand_levels(
     if model_heat and previous is None:
         raise ValueError("Heat from the previous run ('model') needs the previous run's results (previous_run_heat)")
 
-    de = de.iloc[:, -4:].set_axis(["Year", "Region", "User", "Value"], axis=1)
-    de = de[de["Year"].astype(str) == str(year)].assign(Value=lambda df: df["Value"].astype(float))
-    disloss = disloss.iloc[:, -2:].set_axis(["Region", "DisLoss"], axis=1).set_index("Region")["DisLoss"]
-
-    regions = de.groupby("Region")["Value"].sum().rename("Base").to_frame()
-    regions["Canonical"] = regions.index.map(canonical_region)
-    regions["Country"] = regions.index.map(country_of)
-    regions["DisLoss"] = disloss.reindex(regions.index).astype(float).fillna(0.0)
-
-    # Distribution losses of a canonical region, weighted by its regions' DE
-    canonical = (
-        regions.assign(WeightedLoss=regions["DisLoss"] * regions["Base"])
-        .groupby("Canonical")
-        .agg(
-            Country=("Country", "first"),
-            Base=("Base", "sum"),
-            WeightedLoss=("WeightedLoss", "sum"),
-            MeanLoss=("DisLoss", "mean"),
-        )
-    )
-    canonical["DisLoss"] = (canonical["WeightedLoss"] / canonical["Base"]).where(
-        canonical["Base"] > 0, canonical["MeanLoss"]
-    )
+    de, disloss, regions, canonical = region_tables(de, disloss, year)
     canonical["Load"] = load.reindex(canonical.index).astype(float)
     canonical["NetLoad"] = canonical["Load"] * (1 - canonical["DisLoss"])
 
     # The previous run over Balmorel's year, summed to canonical regions (DE4-* to DE, LU on its own)
     if previous is not None:
         to_year = BALMOREL_YEAR_HOURS / (len(SEASONS) * len(TERMS))
-        # Distribution losses on anything but exogenous demand, with each region's own loss
-        d_prev = disloss.reindex(previous.index).astype(float).fillna(0.0)
-        other = previous["DLoss"] - previous["EXO"] * d_prev / (1 - d_prev)
+        other = other_distribution_losses(previous, disloss)
         prev = (
             (previous[["EXO", "E2H", "TLoss"]].assign(OtherLoss=other) * to_year)
             .groupby(previous.index.map(canonical_region))

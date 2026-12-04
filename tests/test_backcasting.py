@@ -1327,7 +1327,17 @@ def test_dark_generation_bars_use_the_dark_category_colours():
     assert all(bar.get_edgecolor() == to_rgba(THEMES["dark"]["surface"]) for bar in ax.patches)
 
 
-def test_generation_per_region_ticks_are_regions_with_balmorel_left_of_entsoe():
+@pytest.mark.parametrize(
+    "normalise, left_expected, right_expected, ylabel",
+    [
+        (False, [4.0 / 1e6, 2.0 / 1e6], [5.0 / 1e6, 3.0 / 1e6], "Generation (TWh)"),
+        # Each bar is normalised to its own total in the region
+        (True, [4.0 / 6.0 * 100, 2.0 / 6.0 * 100], [5.0 / 8.0 * 100, 3.0 / 8.0 * 100], "Share of annual generation (%)"),
+    ],
+)
+def test_generation_per_region_ticks_are_regions_with_balmorel_left_of_entsoe(
+    normalise, left_expected, right_expected, ylabel
+):
     import matplotlib
 
     matplotlib.use("Agg")
@@ -1341,7 +1351,7 @@ def test_generation_per_region_ticks_are_regions_with_balmorel_left_of_entsoe():
         ),
     )
 
-    fig, ax = plot_bar_chart(generation, ["Technology"], per_region=True)
+    fig, ax = plot_bar_chart(generation, ["Technology"], per_region=True, normalise=normalise)
 
     assert [label.get_text() for label in ax.get_xticklabels()] == ["DE", "DK"]
     legend_labels = [text.get_text() for text in ax.get_legend().get_texts()]
@@ -1351,10 +1361,67 @@ def test_generation_per_region_ticks_are_regions_with_balmorel_left_of_entsoe():
     de_bars = [bar for bar in ax.patches if abs(bar.get_x() + bar.get_width() / 2 - tick) < 0.5]
     left = [bar.get_height() for bar in de_bars if bar.get_x() + bar.get_width() / 2 < tick]
     right = [bar.get_height() for bar in de_bars if bar.get_x() + bar.get_width() / 2 > tick]
-    assert left == pytest.approx([4.0 / 1e6, 2.0 / 1e6])
-    assert right == pytest.approx([5.0 / 1e6, 3.0 / 1e6])
+    assert left == pytest.approx(left_expected)
+    assert right == pytest.approx(right_expected)
+    assert ax.get_ylabel() == ylabel
     texts = [text.get_text() for text in ax.texts]
     assert any("Left: Balmorel" in text and "Right: ENTSO-E" in text for text in texts)
+
+
+def _two_region_generation() -> pd.DataFrame:
+    return pd.DataFrame(
+        {"ENTSOE": [5.0, 3.0, 7.0, 1.0], "BALMOREL": [4.0, 2.0, 6.0, 2.0]},
+        index=pd.MultiIndex.from_product(
+            [["DE", "DK"], ["Fossil Solid", "Wind"], _hours(1)],
+            names=["Region", "Technology", "Time"],
+        ),
+    )
+
+
+def test_normalised_total_generation_bars_sum_to_100():
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from pybalmorel.backcasting.__main__ import plot_bar_chart
+
+    fig, ax = plot_bar_chart(_two_region_generation(), ["Technology"], normalise=True)
+
+    # Two bars (ENTSOE, BALMOREL), each of two segments, in the order of the legend
+    heights = [bar.get_height() for bar in ax.patches]
+    assert heights[0] + heights[2] == pytest.approx(100)
+    assert heights[1] + heights[3] == pytest.approx(100)
+    assert ax.get_ylim() == (0, 100)
+
+
+def test_normalise_without_categories_raises():
+    from pybalmorel.backcasting.__main__ import plot_bar_chart
+
+    with pytest.raises(Exception, match="columns_to_keep"):
+        plot_bar_chart(_two_region_generation(), per_region=True, normalise=True)
+
+
+def test_generation_command_saves_absolute_and_normalised_plots(tmp_path):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from click.testing import CliRunner
+    from pybalmorel.backcasting.__main__ import main
+
+    scenario = tmp_path / "backcast"
+    (scenario / "backcastoutput").mkdir(parents=True)
+    _two_region_generation().to_csv(scenario / "backcastoutput" / "generation.csv")
+    output_dir = tmp_path / "plots"
+
+    result = CliRunner().invoke(
+        main, ["generation", str(scenario), "--output-dir", str(output_dir)]
+    )
+
+    assert result.exit_code == 0, result.output
+    assert sorted(path.name for path in output_dir.iterdir()) == [
+        "generation.png",
+        "generation_per_region.png",
+        "generation_per_region_normalised.png",
+    ]
 
 
 @pytest.mark.parametrize("style, corner_alpha", [("light", 1.0), ("dark", 0.0)])
