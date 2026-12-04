@@ -117,15 +117,31 @@ Run-of-river and reservoir hydro fed by natural water inflow. It excludes pumped
 _Avoid_: Hydro (ambiguous about pumped storage)
 
 **Hydro Inflow Fallback**:
-For a country whose CorRES inflow fails the plausibility check, or that CorRES covers only partly or not at all, the inflow level comes from observed long-term Natural-Inflow Hydro instead; CorRES still provides that year's variation where it has data, and a country without CorRES data gets none. A stopgap until CorRES fixes and completes its inflow series (see ADR 0011).
+For a country whose CorRES inflow fails the plausibility check, or that CorRES covers only partly or not at all, the inflow level comes from observed long-term Natural-Inflow Hydro instead; CorRES still provides that year's variation where it has data, and a country without CorRES data borrows the variation of the nearest country that has it; a week without CorRES inflow borrows that week from the nearest country, at the borrowing country's own level. A stopgap until CorRES fixes and completes its inflow series (see ADR 0011).
 _Avoid_: Hydro calibration (the Backcast Year's own generation is never the reference)
+
+**Reservoir Volume**:
+The most energy a country's hydro reservoirs can hold, counted as the electricity their stored water would generate.
+_Avoid_: Storage capacity (ambiguous with the turbines' power)
+
+**Level Band**:
+The lowest and highest level a country's reservoirs may hold at the start of each week, as shares of the Reservoir Volume. A band that follows each week's historical range (a seasonal envelope, as in the Nordics) steers the Reservoir Trajectory through the year; a flat band only bounds it.
+_Avoid_: HYRSDATA band, storage band
+
+**Reservoir Filling**:
+The energy stored in a country's hydro reservoirs at the start of each week of the Backcast Year, as the country reports it to ENTSO-E. Coverage is the country's own and may include pumped-storage basins. Its annual extremes are a Calibration Input (they set the Reservoir Volume and, where the seasonal envelope is missing or borrowed, the Level Band); its weekly course is a Validation Metric.
+_Avoid_: Storage profile, filling rate (ENTSO-E's name; it is an energy, not a share)
+
+**Reservoir Trajectory**:
+The level of a country's hydro reservoirs at the start of each week of a Backcast run. It is compared against the Reservoir Filling.
+_Avoid_: Storage profile
 
 **Calibration Input**:
 A Backcast input derived from observed data for the Backcast Year that says what was available or given that year (nuclear outages, the usable interconnector capacity, the shape of exogenous demand), not what the model should decide. Results that a calibration input fixes by construction are not evidence in Backcast validation.
 _Avoid_: Tuning, fitting
 
 **Validation Metric**:
-A result the model must reproduce on its own to pass Backcast validation: prices, cross-border flows (with a Weekly Flow Cap, only where they fall short of the observed weekly energy, and their shape within the week), the fossil mix, electric heating (reported apart, see Backcast), and the timing of nuclear and hydro output within the year. Never derived from the same data as a Calibration Input, except the Weekly Flow Cap, which is taken from observed flows (ADR 0017).
+A result the model must reproduce on its own to pass Backcast validation: prices, cross-border flows (with a Weekly Flow Cap, only where they fall short of the observed weekly energy, and their shape within the week), the fossil mix, electric heating (reported apart, see Backcast), the timing of nuclear and hydro output within the year, and the Reservoir Trajectory. Never derived from the same data as a Calibration Input, with two exceptions: the Weekly Flow Cap, which is taken from observed flows (ADR 0017), and the Reservoir Filling, whose annual extremes set Reservoir Volumes and Level Bands (ADR 0018).
 _Avoid_: Target (ambiguous between the two)
 
 **Flow Validation**:

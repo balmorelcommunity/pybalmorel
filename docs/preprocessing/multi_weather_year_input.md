@@ -207,6 +207,7 @@ What it does:
 
 - **Wind and solar** profiles and full-load hours keep their names. Wind gets a fallback profile for existing areas CorRES has no profile for.
 - **Hydro** files lose the `_WY` suffix. The full-load-hour files are scaling factors, so the base values are loaded first and multiplied. Absolute Hydro FLH files set the value and are left as they are.
+- **Hydro profiles** (`WTRRSVAR_S.inc`, `WTRRRVAR_T.inc`) get the Hydro Inflow Fallback (`pybalmorel.weatheryear.hydro_fallback`). An area that has hydro but no CorRES profile takes the profile of the nearest region that has one. Distance is the great-circle distance between the region centres in `geofiles/coordinates_RRR.csv`. A reservoir week without inflow takes the nearest other area's week, scaled to the area's own level in its other weeks. The lines select each region's areas through `RRRAAA` at run time, so the function reads the model's `RRRAAA.inc`: the scenario's own, else `base_data_dir`'s. This replaces base's catch-alls, which gave every such area SE4A's reservoir profile and NO2_A1's run-of-river profile.
 - **Demand** is split by user in the WEATHERYEAR output, but Balmorel reads one `DE_VAR_T.inc` and one `DH_VAR_T.inc`. The files are concatenated on top of the base defaults, since the weather year only sets its own users' values. This overwrites the `$include` that the backcasting `demand-profile` command appends, so run it again afterwards.
 - **Individual-user heat** is loaded inside `DH.inc` and `DH_VAR_T.inc`, and empty `INDIVUSERS_DH*.inc` overrides are written so it isn't applied twice.
 - **Investment files** at the top of `to_balmorel/` are copied, except `GKFX_renewable.inc` (the existing fleet comes from base) and `SUBTECHGROUPKPOT.inc`.
@@ -216,6 +217,8 @@ Optional arguments:
 
 - `base_data_dir` — GAMS path, relative to the scenario's `model/` folder, of the base data the weather year is applied on top of. Defaults to `'../../base/data'`.
 - `drop_areas` — areas your model doesn't have, removed wherever they appear (matched as substrings), e.g. `drop_areas=('AL_', 'IT_OFF1')`.
+- `rrraaa` — the model's `RRRAAA.inc`, if it is in neither place above.
+- `only` — names of the files to write, e.g. `only=('WTRRSVAR_S.inc', 'WTRRRVAR_T.inc')` to redo just the hydro profiles without overwriting files that later steps changed.
 
 Existing files in `dest_dir` with the same names are overwritten.
 

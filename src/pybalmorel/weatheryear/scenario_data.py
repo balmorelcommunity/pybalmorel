@@ -15,8 +15,11 @@ Balmorel's override mechanism in the GREAT project
   area instead of DK2_NoDH.
 - Hydro files lose WEATHERYEAR's _WY suffix. The FLH files are scaling factors,
   so the base values load first (under $onMulti) and are multiplied, unless
-  they are Absolute Hydro FLH, which replace the base value. The hydro
-  profiles get base's catch-all for areas without a weather-year profile.
+  they are Absolute Hydro FLH, which replace the base value. In the hydro
+  profiles, an area without a weather-year profile takes the nearest
+  region's, and a reservoir week without inflow takes the nearest area's
+  (Hydro Inflow Fallback, hydro_fallback.py). This replaces base's catch-alls
+  (SE4A, NO2_A1), and needs the model's RRRAAA.inc.
 - Demand is split by user in WEATHERYEAR but read as one DE_VAR_T.inc and one
   DH_VAR_T.inc. Each loads the base default first, since the weather year only
   sets its own users' cells.
@@ -36,8 +39,12 @@ Created on 14.10.2026
 ###        0. Script Settings       ###
 ### ------------------------------- ###
 
+import os
 import re
+from collections.abc import Collection
 from pathlib import Path
+
+from pybalmorel.weatheryear.hydro_fallback import PROFILE_FILES, profile_fallback, read_area_regions
 
 #%% ------------------------------- ###
 ###          1. Constants           ###
@@ -77,17 +84,6 @@ WIND_AREA_FALLBACKS = {
 
 _WND_CATCHALL_FROM = "WND_VAR_T('DK2_NoDH',SSS,TTT)"
 _WND_CATCHALL_TO = "WND_VAR_T('DK1_OFF_OFF_Existing_RG2',SSS,TTT)"
-
-HYDRO_PROFILE_FALLBACKS = {
-    "WTRRRVAR_T.inc": (
-        "WTRRRVAR_T(IA,SSS,TTT)$((NOT SUM((S,T),WTRRRVAR_T(IA,S,T))) AND WTRRRFLH(IA))"
-        " = WTRRRVAR_T('NO2_A1',SSS,TTT);\n"
-    ),
-    "WTRRSVAR_S.inc": (
-        "WTRRSVAR_S(AAA,SSS)$((WTRRSVAR_S(AAA,SSS) =0) and (WTRRSFLH(AAA) GE 1))"
-        "=WTRRSVAR_S('SE4A',SSS);\n"
-    ),
-}
 
 _INDIVUSERS_EMPTY = (
     "* Deliberately empty: DH.inc and DH_VAR_T.inc already load base's\n"
@@ -177,12 +173,28 @@ def _append(text: str, extra: str) -> str:
     return text + extra
 
 
+def _rrraaa_path(dest_dir: Path, base_data_dir: str) -> Path:
+    """The RRRAAA.inc Balmorel reads for the scenario: its own, else base's."""
+    # Lexically, so that the model/ folder needn't exist yet
+    base = Path(os.path.normpath(dest_dir.parent / "model" / base_data_dir / "RRRAAA.inc"))
+    candidates = [dest_dir / "RRRAAA.inc", base]
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    raise FileNotFoundError(
+        "The hydro profiles' fallback needs the model's RRRAAA.inc, which is in neither "
+        f"{' nor '.join(str(c) for c in candidates)}. Pass rrraaa=."
+    )
+
+
 def write_scenario_data(
     capdev_dir: str | Path,
     to_balmorel_dir: str | Path,
     dest_dir: str | Path,
     base_data_dir: str = "../../base/data",
     drop_areas: tuple[str, ...] = (),
+    rrraaa: str | Path | None = None,
+    only: Collection[str] | None = None,
 ) -> list[Path]:
     """Write one weather year's Balmorel scenario data files.
 
@@ -198,9 +210,16 @@ def write_scenario_data(
             of. Defaults to '../../base/data'.
         drop_areas (tuple[str, ...], optional): Areas the model doesn't have,
             removed wherever they appear (matched as substrings). Defaults to ().
+        rrraaa (str | Path | None, optional): The model's RRRAAA.inc, which the
+            hydro profiles' fallback reads. Defaults to the scenario's own
+            data/RRRAAA.inc, else base_data_dir's.
+        only (Collection[str] | None, optional): Names of the files to write,
+            e.g. ('WTRRSVAR_S.inc', 'WTRRRVAR_T.inc'). Defaults to all of them.
 
     Raises:
-        FileNotFoundError: If capdev_dir doesn't exist.
+        FileNotFoundError: If capdev_dir doesn't exist, or a hydro profile is
+            written and no RRRAAA.inc is found.
+        ValueError: If `only` names a file this weather year doesn't produce.
 
     Returns:
         list[Path]: The files written.
@@ -210,6 +229,7 @@ def write_scenario_data(
         raise FileNotFoundError(f"WEATHERYEAR CapDev output not found at '{capdev_dir}'")
     dest_dir.mkdir(parents=True, exist_ok=True)
     outputs = {}
+    area_regions: dict[str, str] = {}
 
     for filename in PASSTHROUGH_FILES:
         source = capdev_dir / filename
@@ -238,7 +258,11 @@ def write_scenario_data(
                 f"$onMulti\n$include '{base_data_dir}/{param}.inc';\n$offMulti\n"
                 + (text if ABSOLUTE_FLH_HEADER in text else _make_flh_multiplicative(text))
             )
-        outputs[dest_name] = _append(text, HYDRO_PROFILE_FALLBACKS.get(dest_name, ""))
+        if dest_name in PROFILE_FILES and (only is None or dest_name in only):
+            if not area_regions:
+                area_regions = read_area_regions(Path(rrraaa or _rrraaa_path(dest_dir, base_data_dir)).read_text())
+            text = _append(text, profile_fallback(text, dest_name, area_regions))
+        outputs[dest_name] = text
 
     base_includes = {
         "DE_VAR_T.inc": f"$include '{base_data_dir}/DE_VAR_T.inc';\n",
@@ -267,6 +291,11 @@ def write_scenario_data(
     outputs["INDIVUSERS_DH.inc"] = _INDIVUSERS_EMPTY
     outputs["INDIVUSERS_DH_VAR_T.inc"] = _INDIVUSERS_EMPTY
 
+    if only is not None:
+        unknown = sorted(set(only) - set(outputs))
+        if unknown:
+            raise ValueError(f"This weather year doesn't produce {', '.join(unknown)}")
+        outputs = {name: text for name, text in outputs.items() if name in only}
     for name, text in outputs.items():
         (dest_dir / name).write_text(text)
     return [dest_dir / name for name in outputs]
