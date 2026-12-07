@@ -1680,7 +1680,8 @@ def price_duration(balmorel_scenario_path, ylim, style, output_dir):
     """Plot price duration curves of Balmorel vs ENTSO-E, pooled and per region.
 
     Reads <balmorel-scenario-path>/backcastoutput/prices.csv from `format`, in
-    nominal euros of the Backcast Year, and saves price_duration_curves.png.
+    nominal euros of the Backcast Year, and saves price_duration_curves.png,
+    titled with the formatted run's scenario name.
     """
     prices_file = Path(balmorel_scenario_path).joinpath("backcastoutput/prices.csv")
     if not prices_file.exists():
@@ -1689,7 +1690,7 @@ def price_duration(balmorel_scenario_path, ylim, style, output_dir):
         )
     prices = pd.read_csv(prices_file)
     year = pd.to_datetime(prices.Time, utc=True).dt.year.mode().iloc[0]
-    scenario = Path(balmorel_scenario_path).resolve().name
+    scenario = cached_scenario_name(balmorel_scenario_path) or Path(balmorel_scenario_path).resolve().name
 
     fig, _ = plot_price_duration_curves(
         prices,

@@ -1446,6 +1446,32 @@ def test_price_duration_command_saves_in_the_output_dir(tmp_path, style, corner_
     assert mpimg.imread(output_dir / "price_duration_curves.png")[0, 0, 3] == corner_alpha
 
 
+@pytest.mark.parametrize("cached_name, expected", [("backcast_PA_R2023", "backcast_PA_R2023"), (None, "backcast")])
+def test_price_duration_title_names_the_formatted_run(tmp_path, monkeypatch, cached_name, expected):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from click.testing import CliRunner
+    import pybalmorel.backcasting.__main__ as cli
+
+    scenario = tmp_path / "backcast"
+    (scenario / "backcastoutput").mkdir(parents=True)
+    _synthetic_prices().to_csv(scenario / "backcastoutput" / "prices.csv", index=False)
+    if cached_name is not None:
+        (scenario / "backcastoutput" / "balmorel_scenario_name.txt").write_text(cached_name)
+    titles = []
+    monkeypatch.setattr(
+        cli, "plot_price_duration_curves", lambda prices, title, *args: (titles.append(title), (plt.figure(), None))[1]
+    )
+
+    result = CliRunner().invoke(cli.main, ["price-duration", str(scenario), "--output-dir", str(tmp_path / "plots")])
+
+    assert result.exit_code == 0, result.output
+    # Without a recorded run, the scenario folder names it
+    assert titles and titles[0].endswith(f"— {expected} vs ENTSO-E day-ahead")
+
+
 # %% ------------------------------- ###
 ###    11. Thermal availability     ###
 ### ------------------------------- ###
