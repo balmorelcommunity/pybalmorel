@@ -250,6 +250,13 @@ PRICE_DURATION_REGION_ORDER = [
     "ME",
 ]
 
+# Months whose joined hours cover less than this share of their Backcast
+# Calendar hours get hollow markers in prices-monthly
+MONTHLY_PRICE_MIN_COVERAGE = 0.9
+
+# The Region label of the pooled (all region-hours) rows of monthly_prices
+POOLED_REGION = "All bidding zones"
+
 # ------------------------------- #
 #          1. Functions           #
 # ------------------------------- #
@@ -1435,6 +1442,200 @@ def plot_price_duration_curves(
     return fig, np.array(axes)
 
 
+def monthly_prices(prices: pd.DataFrame, year: int) -> pd.DataFrame:
+    """Monthly mean prices per region, and pooled over all region-hours, from prices.csv.
+
+    Means are time-weighted over the hours both ENTSO-E and Balmorel have
+    (the rows of prices.csv), per UTC calendar month. Coverage is the share
+    of the month's Backcast Calendar hours those hours make up, so the short
+    first and last months of the Backcast Calendar are not counted as gaps.
+    The pooled rows (Region POOLED_REGION) weigh every region-hour equally.
+
+    Args:
+        prices (pd.DataFrame): Columns 'Region', 'Time', 'ENTSOE' and
+            'BALMOREL' (nominal €/MWh of the Backcast Year), as in prices.csv.
+        year (int): The Backcast Year.
+
+    Returns:
+        pd.DataFrame: Columns 'Region', 'Month' (1-12), 'ENTSOE', 'BALMOREL'
+            (€/MWh), 'Hours' and 'Coverage' (0-1), pooled rows first.
+    """
+    prices = prices.reset_index().dropna(subset=["ENTSOE", "BALMOREL"])
+    prices = prices.assign(Month=pd.to_datetime(prices.Time, utc=True).dt.month)
+    calendar_hours = backcast_hours(year).month.value_counts()
+
+    def aggregate(df: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
+        return df.groupby(keys).agg(
+            ENTSOE=("ENTSOE", "mean"),
+            BALMOREL=("BALMOREL", "mean"),
+            Hours=("ENTSOE", "size"),
+        ).reset_index()
+
+    per_region = aggregate(prices, ["Region", "Month"])
+    per_region["Coverage"] = per_region.Hours / per_region.Month.map(calendar_hours)
+    pooled = aggregate(prices, ["Month"]).assign(Region=POOLED_REGION)
+    pooled["Coverage"] = pooled.Hours / (
+        pooled.Month.map(calendar_hours) * prices.Region.nunique()
+    )
+    columns = ["Region", "Month", "ENTSOE", "BALMOREL", "Hours", "Coverage"]
+    return pd.concat([pooled[columns], per_region[columns]], ignore_index=True)
+
+
+def plot_monthly_prices(
+    monthly: pd.DataFrame,
+    title: str,
+    min_coverage: float = MONTHLY_PRICE_MIN_COVERAGE,
+    style: str = "light",
+) -> tuple[Figure, np.ndarray]:
+    """Small multiples of monthly mean prices, Balmorel against ENTSO-E.
+
+    The pooled panel comes first, then one panel per region in
+    PRICE_DURATION_REGION_ORDER and any other region alphabetically. All
+    panels share one y-range. Months with less than `min_coverage` of their
+    Backcast Calendar hours get hollow markers.
+
+    Args:
+        monthly (pd.DataFrame): Output of monthly_prices.
+        title (str): Figure title.
+        min_coverage (float, optional): Coverage below which a month's markers
+            are hollow. Defaults to MONTHLY_PRICE_MIN_COVERAGE.
+        style (str, optional): 'light' or 'dark', see plot_style. Defaults to 'light'.
+
+    Returns:
+        tuple[Figure, np.ndarray]: The figure and its axes, in panel order.
+    """
+    n_columns = 8
+    regions = set(monthly.Region) - {POOLED_REGION}
+    order = [region for region in PRICE_DURATION_REGION_ORDER if region in regions]
+    order += sorted(regions - set(order))
+    if POOLED_REGION in set(monthly.Region):
+        order = [POOLED_REGION] + order
+    lines = [
+        ("ENTSOE", ENTSOE_COLOUR, "ENTSO-E (observed)"),
+        ("BALMOREL", BALMOREL_COLOUR, "Balmorel (Price Year → nominal)"),
+    ]
+    values = monthly[["ENTSOE", "BALMOREL"]].to_numpy()
+    y_low = min(0.0, np.floor(values.min() / 50) * 50)
+    y_high = np.ceil(values.max() / 50) * 50 + 10
+    n_rows = int(np.ceil(len(order) / n_columns))
+    # Inches: 2.15 per row of panels plus a fixed header for title, subtitle and legend
+    height = 2.15 * n_rows + 1.6
+
+    with plot_style(style) as (tokens, _):
+        face = "none" if style == "dark" else tokens["surface"]
+        fig, axes = plt.subplots(
+            n_rows,
+            n_columns,
+            figsize=(17, height),
+            sharex=True,
+            sharey=True,
+            squeeze=False,
+            facecolor=face,
+        )
+        fig.subplots_adjust(
+            left=0.04,
+            right=0.99,
+            bottom=0.04,
+            top=1 - 1.35 / height,
+            hspace=0.45,
+            wspace=0.12,
+        )
+        for ax, region in zip(axes.flat, order):
+            df = monthly[monthly.Region == region].set_index("Month").sort_index()
+            partial = df.Coverage < min_coverage
+            for column, colour, label in lines:
+                ax.plot(
+                    df.index,
+                    df[column],
+                    color=colour,
+                    lw=1.6,
+                    marker="o",
+                    ms=3.5,
+                    solid_capstyle="round",
+                    label=label,
+                )
+                ax.plot(
+                    df.index[partial],
+                    df.loc[partial, column],
+                    ls="none",
+                    marker="o",
+                    ms=3.5,
+                    mfc=tokens["surface"],
+                    mec=colour,
+                    mew=1.2,
+                )
+            ax.set_facecolor(face)
+            ax.grid(axis="y", color=tokens["grid"], lw=0.8)
+            ax.set_axisbelow(True)
+            for spine in ["top", "right", "left"]:
+                ax.spines[spine].set_visible(False)
+            ax.spines["bottom"].set_color(tokens["axis"])
+            ax.tick_params(length=0, labelsize=7, colors=tokens["muted"])
+            ax.set_title(
+                region,
+                loc="left",
+                color=tokens["ink"],
+                fontsize=9,
+                fontweight="bold",
+                pad=3,
+            )
+            # Annual means over the joined hours, not the mean of the monthly means
+            weights = df.Hours / df.Hours.sum()
+            ax.set_title(
+                f"{(df.ENTSOE * weights).sum():.0f} / {(df.BALMOREL * weights).sum():.0f}",
+                loc="right",
+                color=tokens["ink2"],
+                fontsize=7.5,
+                pad=3,
+            )
+        ax = axes.flat[0]
+        ax.set_xlim(0.5, 12.5)
+        ax.set_xticks(range(1, 13), list("JFMAMJJASOND"))
+        ax.set_ylim(y_low, y_high)
+        ax.set_yticks(np.arange(y_low, y_high, 50))
+        for row in range(n_rows):
+            axes[row, 0].set_ylabel("€/MWh", fontsize=8, color=tokens["ink2"])
+        for index in range(len(order), n_rows * n_columns):
+            axes.flat[index].axis("off")
+            # The panel above an empty slot is the bottom of its column, so it keeps its month labels
+            if index - n_columns >= 0:
+                axes.flat[index - n_columns].xaxis.set_tick_params(labelbottom=True)
+
+        fig.suptitle(
+            title,
+            x=0.04,
+            ha="left",
+            fontsize=15,
+            fontweight="bold",
+            color=tokens["ink"],
+            y=1 - 0.25 / height,
+        )
+        fig.text(
+            0.04,
+            1 - 1.0 / height,
+            "Time-weighted monthly means over the hours both sources have; Balmorel converted from the Price Year "
+            "to nominal euros of the Backcast Year.\n"
+            "Panel right: annual mean ENTSO-E / Balmorel (€/MWh). "
+            f"Hollow markers: months with < {min_coverage:.0%} of their hours. "
+            f"{POOLED_REGION}: every region-hour weighted equally.",
+            fontsize=10,
+            color=tokens["ink2"],
+        )
+        handles, labels = axes.flat[0].get_legend_handles_labels()
+        fig.legend(
+            handles,
+            labels,
+            loc="upper right",
+            bbox_to_anchor=(0.99, 1 - 0.15 / height),
+            frameon=False,
+            fontsize=10,
+            ncol=2,
+            labelcolor=tokens["ink"],
+        )
+
+    return fig, axes.flat[: len(order)]
+
+
 # ------------------------------- #
 #            2. Main              #
 # ------------------------------- #
@@ -1699,6 +1900,52 @@ def price_duration(balmorel_scenario_path, ylim, style, output_dir):
         style,
     )
     path = save_figure(fig, output_dir, "price_duration_curves.png", style, dpi=130)
+    print(f"Saved {path} with {prices.Region.nunique()} regions")
+
+
+@main.command(name="prices-monthly")
+@click.argument("balmorel-scenario-path", type=str)
+@click.option(
+    "--min-coverage",
+    type=click.FloatRange(0, 1),
+    default=MONTHLY_PRICE_MIN_COVERAGE,
+    show_default=True,
+    help="Months with less than this share of their hours in both sources get hollow markers.",
+)
+@style_option
+@output_dir_option
+def prices_monthly(balmorel_scenario_path, min_coverage, style, output_dir):
+    """Plot monthly mean prices of Balmorel vs ENTSO-E, pooled and per region.
+
+    Reads <balmorel-scenario-path>/backcastoutput/prices.csv from `format`, in
+    nominal euros of the Backcast Year, writes backcastoutput/prices_monthly.csv
+    and saves prices_monthly.png, titled with the formatted run's scenario name.
+    """
+    prices_file = Path(balmorel_scenario_path).joinpath("backcastoutput/prices.csv")
+    if not prices_file.exists():
+        raise FileNotFoundError(
+            "Couldn't find price data and/or results.\nRun `python -m pybalmorel.backcasting format`"
+        )
+    prices = pd.read_csv(prices_file)
+    year = pd.to_datetime(prices.Time, utc=True).dt.year.mode().iloc[0]
+    scenario = cached_scenario_name(balmorel_scenario_path) or Path(balmorel_scenario_path).resolve().name
+
+    monthly = monthly_prices(prices, year)
+    monthly.to_csv(prices_file.with_name("prices_monthly.csv"), index=False)
+    partial = monthly[(monthly.Coverage < min_coverage) & (monthly.Region != POOLED_REGION)]
+    if not partial.empty:
+        print(
+            f"Months with < {min_coverage:.0%} of their hours: "
+            + ", ".join(f"{region} ({len(df)})" for region, df in partial.groupby("Region"))
+        )
+
+    fig, _ = plot_monthly_prices(
+        monthly,
+        f"Monthly mean prices {year} — {scenario} vs ENTSO-E day-ahead",
+        min_coverage,
+        style,
+    )
+    path = save_figure(fig, output_dir, "prices_monthly.png", style, dpi=130)
     print(f"Saved {path} with {prices.Region.nunique()} regions")
 
 

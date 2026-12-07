@@ -495,6 +495,30 @@ def test_generation_ignores_actual_consumption(tmp_path):
     assert entsoe_to_category["Hydro Pumped Storage"] == "Storage"
 
 
+def test_monthly_prices_are_time_weighted_with_backcast_calendar_coverage():
+    from pybalmorel.backcasting.__main__ import POOLED_REGION, monthly_prices
+
+    # The 2023 Backcast Calendar starts Monday 2 January, so January has 30 x 24 hours
+    prices = pd.DataFrame({
+        "Region": ["DK1", "DK1", "DK1", "FR"],
+        "Time": [
+            "2023-01-31 22:00:00+00:00", "2023-01-31 23:00:00+00:00",
+            "2023-02-01 00:00:00+00:00", "2023-01-31 23:00:00+00:00",
+        ],
+        "ENTSOE": [10.0, 20.0, 30.0, 60.0],
+        "BALMOREL": [1.0, 2.0, 3.0, np.nan],  # FR's hour lacks Balmorel, so it is left out
+    })
+
+    monthly = monthly_prices(prices, 2023).set_index(["Region", "Month"])
+
+    assert monthly.loc[("DK1", 1), ["ENTSOE", "BALMOREL"]].tolist() == pytest.approx([15.0, 1.5])
+    assert monthly.loc[("DK1", 1), "Coverage"] == pytest.approx(2 / 720)
+    assert monthly.loc[("DK1", 2), "Hours"] == 1
+    assert "FR" not in monthly.index.get_level_values("Region")
+    assert monthly.loc[(POOLED_REGION, 1), "ENTSOE"] == pytest.approx(15.0)
+    assert monthly.index[0][0] == POOLED_REGION
+
+
 def test_neighbour_pairs_are_symmetric_and_include_missing_borders():
     pairs = neighbour_pairs(["FR", "BE", "10YDK-1--------W", "DE_LU", "GR", "10Y1001A1001A788", "XK", "AL"])
 
