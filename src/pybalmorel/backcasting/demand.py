@@ -341,12 +341,13 @@ def split_shared_load(load: pd.Series | pd.DataFrame, balances: pd.DataFrame) ->
     return load
 
 
-def previous_run_hourly(load_results: str | Path, year: int) -> pd.DataFrame:
+def previous_run_hourly(load_results: str | Path | pd.DataFrame, year: int) -> pd.DataFrame:
     """The previous backcast run's exogenous load, electric heating and losses per region and hour.
 
     Args:
-        load_results (str | Path): balmorel_load.csv of one solved backcast,
-            as `format` writes it (MWh per hour on the Backcast Calendar).
+        load_results (str | Path | pd.DataFrame): balmorel_load.csv of one
+            solved backcast, as `format` writes it (MWh per hour on the
+            Backcast Calendar), or its contents.
         year (int): The Backcast Year.
 
     Raises:
@@ -359,20 +360,24 @@ def previous_run_hourly(load_results: str | Path, year: int) -> pd.DataFrame:
             'TLoss' and 'DLoss' (MWh per hour, 0 where the run has none),
             with the scenario in attrs['scenario'].
     """
-    frame = pd.read_csv(load_results, usecols=["Scenario", "Year", "Region", "Season", "Time", "Category", "Value"])
+    columns = ["Scenario", "Year", "Region", "Season", "Time", "Category", "Value"]
+    if isinstance(load_results, pd.DataFrame):
+        frame, source = load_results[columns], "The previous run's load"
+    else:
+        frame, source = pd.read_csv(load_results, usecols=columns), str(load_results)
     scenarios = frame["Scenario"].unique()
     if len(scenarios) != 1:
         raise ValueError(
-            f"{load_results} holds {len(scenarios)} scenarios ({', '.join(map(str, scenarios))}), "
+            f"{source} holds {len(scenarios)} scenarios ({', '.join(map(str, scenarios))}), "
             "expected the one scenario of the previous run"
         )
     years = sorted(frame["Year"].astype(str).unique())
     if years != [str(year)]:
-        raise ValueError(f"{load_results} is for {', '.join(years)}, not {year}")
+        raise ValueError(f"{source} is for {', '.join(years) or 'no year'}, not {year}")
     n_hours, calendar_hours = len(frame[["Season", "Time"]].drop_duplicates()), len(SEASONS) * len(TERMS)
     if n_hours != calendar_hours:
         raise ValueError(
-            f"{load_results} has {n_hours} of the {calendar_hours} hours of the Backcast Calendar, "
+            f"{source} has {n_hours} of the {calendar_hours} hours of the Backcast Calendar, "
             "so it is not a full-year run"
         )
 
@@ -1077,7 +1082,7 @@ def generate_demand_level(
     gams_system_directory: str | None = None,
     reload_input: bool = False,
     heat: str = "model",
-    load_results: str | Path | None = None,
+    load_results: str | Path | pd.DataFrame | None = None,
     net_profile: bool = True,
 ) -> IncFile:
     """Write DE_ENTSOE.inc and backcastoutput/demand_level.csv for a Balmorel scenario.
@@ -1114,8 +1119,10 @@ def generate_demand_level(
         heat (str, optional): 'model' takes the heating from the previous
             run, 'eurostat' from Eurostat (the first run of a new Backcast
             Year). Defaults to 'model'.
-        load_results (str | Path | None, optional): The previous run's
-            balmorel_load.csv. Defaults to <scenario>/backcastoutput/balmorel_load.csv.
+        load_results (str | Path | pd.DataFrame | None, optional): The
+            previous run's balmorel_load.csv, or its contents (e.g. its
+            EL_DEMAND_YCRST of `year`). Defaults to
+            <scenario>/backcastoutput/balmorel_load.csv.
         net_profile (bool, optional): With 'model' heat, net the profile
             hour by hour too. Defaults to True.
 
@@ -1134,15 +1141,18 @@ def generate_demand_level(
 
     previous = previous_hourly = None
     if heat == "model":
-        load_results = Path(load_results) if load_results else scenario_path / "backcastoutput" / "balmorel_load.csv"
-        if not load_results.exists():
-            raise FileNotFoundError(
-                f"No previous backcast run at {load_results}: run `format` on a solved backcast first, "
-                "or use `--heat eurostat` for the first run of a new backcast year"
-            )
+        if not isinstance(load_results, pd.DataFrame):
+            load_results = Path(load_results or scenario_path / "backcastoutput" / "balmorel_load.csv")
+            if not load_results.exists():
+                raise FileNotFoundError(
+                    f"No previous backcast run at {load_results}: run `format` on a solved backcast first, "
+                    "pick a run with `--scenario-name`, "
+                    "or use `--heat eurostat` for the first run of a new backcast year"
+                )
         previous_hourly = previous_run_hourly(load_results, year)
         previous = previous_run_heat(previous_hourly, year)
-        print(f"Taking electric heating and transmission losses from {previous.attrs['scenario']} ({load_results})")
+        source = "" if isinstance(load_results, pd.DataFrame) else f" ({load_results})"
+        print(f"Taking electric heating and transmission losses from {previous.attrs['scenario']}{source}")
         check_previous_run(previous, scenario_path / "data" / "DE_ENTSOE.inc", year)
     check_de_wrappers(scenario_path / "data", Path(balmorel_model_folder) / "base" / "data")
 

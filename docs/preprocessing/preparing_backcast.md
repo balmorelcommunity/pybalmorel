@@ -113,7 +113,7 @@ python -m pybalmorel.backcasting demand-level \
     <balmorel-scenario-path> \
     <entsoe-data-path> \
     <year> \
-    [--heat model|eurostat] [--load-results PATH] [--basis entsoe|eurostat] \
+    [--heat model|eurostat] [--scenario-name NAME | --load-results PATH] [--basis entsoe|eurostat] \
     [--coverage-bounds 0.8 1.3] [--eurostat-data-path PATH] [--reload-input]
 
 # Split a saved Yahoo Finance TTF=F page into natural_gas_TTF_<year>.csv
@@ -533,8 +533,12 @@ ENTSO-E's, if the run's heating and losses stay as they were. They respond to pr
    generate the level with `--heat eurostat` first (below), and solve.
 2. Run `format` on the solved run (`--scenario-name` if it isn't
    `<folder>_R<year>`). It writes `backcastoutput/balmorel_load.csv`,
-   which `demand-level` reads by default (`--load-results` to read
-   another), so `demand-level` takes the run formatted last.
+   which `demand-level` reads by default, so `demand-level` takes the run
+   formatted last. To take another run without formatting it, give
+   `demand-level --scenario-name <name>` (the run as in
+   `model/MainResults_<name>.gdx`, read from there unless it is the
+   formatted run; the cache is left as it is), or `--load-results PATH`
+   for a `balmorel_load.csv` elsewhere.
 3. Run `demand-level` (`--heat model` is the default) and solve again.
 4. Repeat 2-3 for as long as you like. The command prints the previous
    run's residual, X_k less that run's exogenous load, summed over Europe

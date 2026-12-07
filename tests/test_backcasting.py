@@ -2536,6 +2536,110 @@ def test_previous_run_hourly_keeps_every_hour_and_sums_to_the_annual_run(tmp_pat
     assert hourly.attrs["scenario"] == "backcast_R2023"
 
 
+def test_previous_run_hourly_takes_the_files_contents_too(tmp_path):
+    from pybalmorel.backcasting.demand import previous_run_hourly
+
+    file = _write_load_results(tmp_path, [("DK1", "EXOGENOUS", 2.0), ("DK1", "ENDOGENOUS_ELECT2HEAT", 0.5)])
+
+    from_frame = previous_run_hourly(pd.read_csv(file), 2023)
+
+    pd.testing.assert_frame_equal(from_frame, previous_run_hourly(file, 2023))
+    assert from_frame.attrs["scenario"] == "backcast_R2023"
+    with pytest.raises(ValueError, match="previous run's load is for 2023, not 2024"):
+        previous_run_hourly(pd.read_csv(file), 2024)
+
+
+def _cache_load_results(scenario_path, scenario_name: str):
+    """backcastoutput/ with `scenario_name`'s balmorel_load.csv, as `format` caches it."""
+    cache = scenario_path / "backcastoutput"
+    cache.mkdir(parents=True)
+    _write_load_results(cache, [("DK1", "EXOGENOUS", 2.0)], scenario=scenario_name)
+    (cache / "balmorel_scenario_name.txt").write_text(scenario_name)
+
+
+def test_run_demand_is_read_from_the_cache_only_if_it_is_that_runs(tmp_path, monkeypatch):
+    import pybalmorel.backcasting.__main__ as cli
+
+    _cache_load_results(tmp_path, "backcast_PA_R2023")
+    cached_load = (tmp_path / "backcastoutput" / "balmorel_load.csv").read_text()
+
+    def fake_mainresults(scenario_folder_path, scenario_name):
+        load = pd.read_csv(tmp_path / "backcastoutput" / "balmorel_load.csv").assign(Scenario=scenario_name)
+        other_year = load.head(3).assign(Year="2024")
+
+        class FakeResults:
+            def get_result(self, symbol):
+                assert symbol == "EL_DEMAND_YCRST"
+                return pd.concat([load.astype({"Year": str}), other_year])
+
+        return FakeResults()
+
+    monkeypatch.setattr(cli, "run_mainresults", fake_mainresults)
+
+    assert cli.load_run_demand(tmp_path, "backcast_PA_R2023", 2023).Scenario.unique().tolist() == ["backcast_PA_R2023"]
+    other = cli.load_run_demand(tmp_path, "backcast_F2023", 2023)
+    assert other.Scenario.unique().tolist() == ["backcast_F2023"]
+    assert other.Year.unique().tolist() == ["2023"]
+    # Reading another run leaves the cache of `format` as it was
+    assert (tmp_path / "backcastoutput" / "balmorel_load.csv").read_text() == cached_load
+    assert cli.cached_scenario_name(tmp_path) == "backcast_PA_R2023"
+
+
+def test_run_demand_of_a_run_without_mainresults_lists_the_scenario_names(tmp_path):
+    from pybalmorel.backcasting.__main__ import load_run_demand
+
+    _cache_load_results(tmp_path, "backcast_PA_R2023")
+    (tmp_path / "model").mkdir()
+    (tmp_path / "model" / "MainResults_backcast_PA_R2023.gdx").touch()
+
+    with pytest.raises(FileNotFoundError, match="MainResults_backcast_F2023.gdx.*: backcast_PA_R2023"):
+        load_run_demand(tmp_path, "backcast_F2023", 2023)
+
+
+@pytest.mark.parametrize(
+    "args, expected",
+    [([], None), (["--scenario-name", "backcast_PA_R2023"], "backcast_PA_R2023")],
+)
+def test_demand_level_takes_the_previous_run_by_scenario_name(tmp_path, monkeypatch, args, expected):
+    from click.testing import CliRunner
+    import pybalmorel.backcasting.__main__ as cli
+    import pybalmorel.backcasting.demand as demand
+
+    scenario = tmp_path / "backcast"
+    _cache_load_results(scenario, "backcast_PA_R2023")
+    received = {}
+    monkeypatch.setattr(cli, "load_observed_load", lambda *args: pd.DataFrame({"DK_1": [1.0]}))
+    monkeypatch.setattr(
+        demand, "generate_demand_level", lambda folder, name, *args, **kwargs: received.update(kwargs, name=name)
+    )
+
+    result = CliRunner().invoke(cli.main, ["demand-level", str(scenario), str(tmp_path), "2023", *args])
+
+    assert result.exit_code == 0, result.output
+    assert received["name"] == "backcast"
+    if expected is None:
+        # Without a name, generate_demand_level reads the run `format` cached last
+        assert received["load_results"] is None
+    else:
+        assert received["load_results"].Scenario.unique().tolist() == [expected]
+
+
+@pytest.mark.parametrize(
+    "args, message",
+    [(["--load-results", "balmorel_load.csv"], "not both"), (["--heat", "eurostat"], "only --heat model")],
+)
+def test_demand_level_scenario_name_needs_model_heat_and_no_load_results(tmp_path, args, message):
+    from click.testing import CliRunner
+    from pybalmorel.backcasting.__main__ import main
+
+    result = CliRunner().invoke(
+        main, ["demand-level", str(tmp_path / "backcast"), str(tmp_path), "2023", "--scenario-name", "x", *args]
+    )
+
+    assert result.exit_code == 2
+    assert message in result.output
+
+
 def test_netted_load_is_the_model_heat_level_hour_by_hour():
     from pybalmorel.backcasting.demand import demand_levels, netted_load
 

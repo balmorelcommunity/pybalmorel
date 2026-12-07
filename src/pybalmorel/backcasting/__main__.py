@@ -517,6 +517,69 @@ def mainresults_scenario_names(scenario_folder_path: str | Path) -> list[str]:
     )
 
 
+def cached_scenario_name(scenario_folder_path: str | Path) -> str | None:
+    """The run whose results backcastoutput/ caches, as balmorel_scenario_name.txt records it.
+
+    Args:
+        scenario_folder_path (str | Path): The Balmorel scenario folder.
+
+    Returns:
+        str | None: The scenario name, or None if no run is recorded.
+    """
+    file = Path(scenario_folder_path).joinpath("backcastoutput", "balmorel_scenario_name.txt")
+    return file.read_text().strip() if file.exists() else None
+
+
+def run_mainresults(scenario_folder_path: str | Path, scenario_name: str) -> MainResults:
+    """One run's MainResults_<scenario_name>.gdx from the scenario's model folder.
+
+    Args:
+        scenario_folder_path (str | Path): The Balmorel scenario folder.
+        scenario_name (str): The run.
+
+    Raises:
+        FileNotFoundError: If the model folder has no MainResults_<scenario_name>.gdx,
+            listing the scenario names that have one.
+
+    Returns:
+        MainResults: The run's results.
+    """
+    model_path = Path(scenario_folder_path).joinpath("model")
+    gdx_file = f"MainResults_{scenario_name}.gdx"
+    if not model_path.joinpath(gdx_file).exists():
+        raise FileNotFoundError(
+            f"No {gdx_file} in {model_path}. Scenario names with results there: "
+            f"{', '.join(mainresults_scenario_names(scenario_folder_path)) or 'none'}"
+        )
+    return MainResults(
+        gdx_file, paths=str(model_path.absolute()), system_directory=config("GAMS_SYSTEM_DIR", None)
+    )  # pyright: ignore
+
+
+def load_run_demand(scenario_folder_path: str | Path, scenario_name: str, year: int) -> pd.DataFrame:
+    """One run's EL_DEMAND_YCRST in `year`, as balmorel_load.csv holds it.
+
+    Read from backcastoutput/balmorel_load.csv if `format` cached this run,
+    else from its MainResults (without touching the cache).
+
+    Args:
+        scenario_folder_path (str | Path): The Balmorel scenario folder.
+        scenario_name (str): The run, as in MainResults_<scenario_name>.gdx.
+        year (int): The Backcast Year.
+
+    Returns:
+        pd.DataFrame: EL_DEMAND_YCRST of `year` (MWh per hour).
+    """
+    cached_file = Path(scenario_folder_path).joinpath("backcastoutput", "balmorel_load.csv")
+    if cached_scenario_name(scenario_folder_path) == scenario_name and cached_file.exists():
+        print(f"Reading the load of {scenario_name} from the cached balmorel_load.csv")
+        return pd.read_csv(cached_file)
+
+    results = run_mainresults(scenario_folder_path, scenario_name)
+    load = results.get_result("EL_DEMAND_YCRST")
+    return load[load.Year.astype(str) == str(year)]
+
+
 def load_balmorel_data(
     scenario_name: str, scenario_folder_path: str, year: int, overwrite: bool
 ):
@@ -547,10 +610,7 @@ def load_balmorel_data(
         "balmorel_generation.csv",
         "balmorel_flows.csv",
     ]
-    cached_scenario_file = path.joinpath("balmorel_scenario_name.txt")
-    cached_scenario = (
-        cached_scenario_file.read_text().strip() if cached_scenario_file.exists() else None
-    )
+    cached_scenario = cached_scenario_name(scenario_folder_path)
     cached = all(path.joinpath(file).exists() for file in cached_files)
     if cached and cached_scenario != scenario_name and not overwrite:
         print(
@@ -558,22 +618,10 @@ def load_balmorel_data(
             f"not {scenario_name}"
         )
     if not cached or cached_scenario != scenario_name or overwrite:
-        model_path = Path(scenario_folder_path).joinpath("model")
-        gdx_file = f"MainResults_{scenario_name}.gdx"
-        if not model_path.joinpath(gdx_file).exists():
-            available = mainresults_scenario_names(scenario_folder_path)
-            raise FileNotFoundError(
-                f"No {gdx_file} in {model_path}. Scenario names with results there: "
-                f"{', '.join(available) or 'none'}"
-            )
+        results = run_mainresults(scenario_folder_path, scenario_name)
         print(
-            f"Loading Balmorel timeseries results from {gdx_file} (may take a while - will be cached afterwards)"
+            f"Loading Balmorel timeseries results of {scenario_name} (may take a while - will be cached afterwards)"
         )
-        results = MainResults(
-            gdx_file,
-            paths=model_path.absolute().__str__(),
-            system_directory=config("GAMS_SYSTEM_DIR", None),
-        )  # pyright: ignore
         load = results.get_result("EL_DEMAND_YCRST").query(f"Year == '{year}'")
         elprices = results.get_result("EL_PRICE_YCRST").query(f"Year == '{year}'")
         generation = results.get_result("PRO_YCRAGFST").query(
@@ -586,7 +634,7 @@ def load_balmorel_data(
         generation.to_csv(path.joinpath("balmorel_generation.csv"), index=False)
         flows.to_csv(path.joinpath("balmorel_flows.csv"), index=False)
         # Last, so an interrupted write leaves no record of a complete cache
-        cached_scenario_file.write_text(scenario_name)
+        path.joinpath("balmorel_scenario_name.txt").write_text(scenario_name)
     else:
         print(
             f"Loading cached Balmorel results of {scenario_name} (set overwrite=True to reload MainResults)"
@@ -1696,30 +1744,14 @@ def load_reservoir_generation(
     from .hydrostorage import RESERVOIR_TECH_TYPE
 
     columns = ["Area", "Season", "Time", "Technology", "Value"]
-    cache = balmorel_scenario_path / "backcastoutput"
-    cached_scenario_file = cache / "balmorel_scenario_name.txt"
-    if (
-        cached_scenario_file.exists()
-        and cached_scenario_file.read_text().strip() == scenario_name
-        and (cache / "balmorel_generation.csv").exists()
-    ):
+    cached_file = balmorel_scenario_path / "backcastoutput" / "balmorel_generation.csv"
+    if cached_scenario_name(balmorel_scenario_path) == scenario_name and cached_file.exists():
         print(f"Reading the reservoir generation of {scenario_name} from the cached balmorel_generation.csv")
-        chunks = pd.read_csv(
-            cache / "balmorel_generation.csv", usecols=columns, chunksize=2_000_000
-        )
+        chunks = pd.read_csv(cached_file, usecols=columns, chunksize=2_000_000)
         return pd.concat(chunk[chunk.Technology == RESERVOIR_TECH_TYPE] for chunk in chunks)
 
-    model_path = balmorel_scenario_path / "model"
-    gdx_file = f"MainResults_{scenario_name}.gdx"
-    if not (model_path / gdx_file).exists():
-        raise FileNotFoundError(
-            f"No {gdx_file} in {model_path}. Scenario names with results there: "
-            f"{', '.join(mainresults_scenario_names(balmorel_scenario_path)) or 'none'}"
-        )
-    print(f"Reading the reservoir generation from {gdx_file}")
-    results = MainResults(
-        gdx_file, paths=str(model_path.absolute()), system_directory=config("GAMS_SYSTEM_DIR", None)
-    )  # pyright: ignore
+    results = run_mainresults(balmorel_scenario_path, scenario_name)
+    print(f"Reading the reservoir generation of {scenario_name} from its MainResults")
     generation = results.get_result("PRO_YCRAGFST")
     generation = generation[
         (generation.Year.astype(str) == str(year))
@@ -2221,10 +2253,17 @@ def demand_profile(balmorel_scenario_path, entsoe_data_path, year, reload_input)
     "for heating (the first run of a new backcast year).",
 )
 @click.option(
+    "--scenario-name",
+    type=str,
+    default=None,
+    help="The previous run, as in model/MainResults_<scenario-name>.gdx, for --heat model. "
+    "Defaults to the run `format` cached last in backcastoutput/.",
+)
+@click.option(
     "--load-results",
     type=str,
     default=None,
-    help="The previous run's balmorel_load.csv (from `format`), for --heat model. "
+    help="The previous run's balmorel_load.csv (from `format`), for --heat model, instead of --scenario-name. "
     "Defaults to <balmorel-scenario-path>/backcastoutput/balmorel_load.csv.",
 )
 @click.option(
@@ -2243,6 +2282,7 @@ def demand_level(
     eurostat_data_path,
     reload_input,
     heat,
+    scenario_name,
     load_results,
     net_profile,
 ):
@@ -2261,7 +2301,9 @@ def demand_level(
     falling. With --heat eurostat (the first run of a new backcast year),
     Eurostat's electricity for household space and water heating and for
     district heating is left out of the level instead, and the profile stays
-    as `demand-profile` wrote it. Split over regions and users by the input
+    as `demand-profile` wrote it. The previous run is the one `format`
+    cached last, or --scenario-name (read from its MainResults unless it is
+    the cached one). Split over regions and users by the input
     data's DE. Eurostat responses are fetched once and cached. Writes
     <balmorel-scenario-path>/data/DE_ENTSOE.inc, which the scenario's DE.inc,
     INDUSTRY_DE.inc and INDIVUSERS_DE.inc must include, and
@@ -2271,8 +2313,14 @@ def demand_level(
 
     if heat == "model" and basis != "entsoe":
         raise click.UsageError("--heat model needs --basis entsoe")
+    if scenario_name is not None and load_results is not None:
+        raise click.UsageError("Give the previous run as --scenario-name or --load-results, not both")
+    if scenario_name is not None and heat != "model":
+        raise click.UsageError("--scenario-name picks the previous run, which only --heat model uses")
 
     balmorel_scenario_path = Path(balmorel_scenario_path)
+    if scenario_name is not None:
+        load_results = load_run_demand(balmorel_scenario_path, scenario_name, year)
     zones = load_observed_load(entsoe_data_path, year)
     if zones.empty:
         warn(
