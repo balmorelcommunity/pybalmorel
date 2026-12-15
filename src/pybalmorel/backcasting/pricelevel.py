@@ -7,8 +7,10 @@ with the Eurostat annual-average exchange rate.
 
 The tables are bundled rather than fetched, so backcast inputs are
 reproducible offline. Extend them once a year from:
-- HICP: Eurostat prc_hicp_aind, geo=EA (changing composition), coicop=CP00,
-  unit=INX_A_AVG (annual average index, 2015=100)
+- HICP: Eurostat prc_hicp_aind, geo=EA20, coicop=CP00, unit=INX_A_AVG (annual
+  average index, 2015=100). The same index as Balmorel's base data. Eurostat
+  discontinued the dataset with 2025 as its last year, so later years must be
+  chained on from its successor.
 - EUR/USD: Eurostat ert_bil_eur_a, currency=USD, statinfo=AVG (USD per EUR)
 
 Created on 15.10.2026
@@ -23,22 +25,22 @@ import pandas as pd
 
 PRICE_YEAR = 2016
 
-# Retrieved from Eurostat on 15.10.2026 (prc_hicp_aind updated 06.02.2026)
+# Retrieved from Eurostat on 15.12.2026 (prc_hicp_aind updated 06.02.2026)
 hicp_euro_area = {
-    2012: 98.05,
-    2013: 99.38,
+    2012: 98.06,
+    2013: 99.39,
     2014: 99.81,
     2015: 100.00,
     2016: 100.23,
-    2017: 101.78,
-    2018: 103.56,
-    2019: 104.80,
-    2020: 105.06,
-    2021: 107.78,
-    2022: 116.82,
-    2023: 123.15,
-    2024: 126.07,
-    2025: 128.75,
+    2017: 101.77,
+    2018: 103.55,
+    2019: 104.79,
+    2020: 105.05,
+    2021: 107.77,
+    2022: 116.83,
+    2023: 123.17,
+    2024: 126.08,
+    2025: 128.76,
 }
 
 # Retrieved from Eurostat on 15.10.2026 (ert_bil_eur_a updated 08.07.2026)

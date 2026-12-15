@@ -80,9 +80,13 @@ def inflation_correction(
     year_to: int,
     year_from: int,
     inflation_table: pd.DataFrame,
-    region: str = "EU",
+    region: str = "EA20",
 ):
-    """Inflation corrects a value based on an input inflation table"""
+    """Inflation corrects a value based on an input inflation table
+
+    The default region is the euro area (EA20), the index behind Balmorel's
+    EUR2016 input data and pybalmorel.backcasting.pricelevel (docs/adr/0009).
+    """
 
     inflation_table = inflation_table.query(f'geo == "{region}"')
 

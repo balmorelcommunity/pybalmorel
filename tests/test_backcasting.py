@@ -36,6 +36,7 @@ from pybalmorel.backcasting.flows import (
     observed_flow_limits,
 )
 from pybalmorel.backcasting.pricelevel import deflator, eur_per_usd, to_price_year
+from pybalmorel.economics.prices import inflation_correction
 from pybalmorel.entsoe import (
     find_transmission_file,
     neighbour_pairs,
@@ -132,12 +133,20 @@ def test_daily_to_backcast_grid_rejects_wrong_year():
 
 def test_deflator_is_hicp_ratio():
     assert deflator(2016) == 1.0
-    assert deflator(2024) == pytest.approx(100.23 / 126.07)
+    assert deflator(2024) == pytest.approx(100.23 / 126.08)
+
+
+def test_inflation_correction_defaults_to_the_deflator_index():
+    # Base data (inflation_correction) and backcasts (deflator) share one index
+    hicp = pd.DataFrame(
+        {"geo": ["EU", "EA20"], 2016: [100.25, 100.23], 2024: [130.21, 126.08]}
+    )
+    assert inflation_correction(1.0, 2016, 2024, hicp) == pytest.approx(deflator(2024))
 
 
 def test_usd_prices_are_converted_then_deflated():
     assert to_price_year(1.0824, 2024, currency="USD") == pytest.approx(
-        100.23 / 126.07
+        100.23 / 126.08
     )
     assert eur_per_usd(2023) == pytest.approx(1 / 1.0813)
 
@@ -1081,7 +1090,7 @@ def test_balmorel_prices_are_converted_to_the_backcast_year():
 
     prices = pd.DataFrame({"Region": ["DE"], "Value": [100.0]})
 
-    assert balmorel_prices_in_year(prices, 2023)["Value"].iloc[0] == pytest.approx(122.87, abs=0.01)
+    assert balmorel_prices_in_year(prices, 2023)["Value"].iloc[0] == pytest.approx(122.89, abs=0.01)
     assert prices["Value"].iloc[0] == 100.0
 
 
@@ -1115,7 +1124,7 @@ def test_balmorel_load_leaves_out_storage_charging_and_prices_are_nominal(tmp_pa
     load, prices, *_, components = get_and_format_balmorel("sc", str(tmp_path), 2023, "mean", False)
 
     assert load.Value.tolist() == [1000.0]
-    assert prices.Value.iloc[0] == pytest.approx(122.87, abs=0.01)
+    assert prices.Value.iloc[0] == pytest.approx(122.89, abs=0.01)
     assert (tmp_path / "backcastoutput" / "balmorel_prices.csv").read_text() == cached_prices
 
     entsoe_load = pd.DataFrame({"Region": "DE", "Time": _hours(1), "Value": 1100.0})
@@ -1147,7 +1156,7 @@ def test_lu_load_and_generation_are_compared_inside_de_but_its_price_is_not(tmp_
     assert load.set_index("Region").Value.to_dict() == {"DE": 1050.0}
     assert generation.set_index("Region").Value.to_dict() == {"DE": 920.0}
     # ENTSO-E has no LU price, and DE_LU's price is not an average with LU's
-    assert prices.set_index("Region").Value.to_dict() == pytest.approx({"DE": 122.87, "LU": 368.61}, abs=0.01)
+    assert prices.set_index("Region").Value.to_dict() == pytest.approx({"DE": 122.89, "LU": 368.66}, abs=0.01)
 
     entsoe_load = pd.DataFrame({"Region": "DE", "Time": _hours(1), "Value": 1100.0})
     table = load_components_table(components, entsoe_load, 2023)
