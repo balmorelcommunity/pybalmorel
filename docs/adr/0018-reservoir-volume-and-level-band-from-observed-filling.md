@@ -1,5 +1,10 @@
 # Fit five regions' reservoir volume and level band to the year's observed filling
 
+> Amended by [ADR 0020](0020-reservoir-hydro-as-a-weather-year-step.md):
+> the fit is now the `fit_band` key of the weatheryear `reservoir_hydro`
+> step, which writes absolute overrides instead of the factors in
+> `backcast/data/HYRSMAXVOL_G.inc` and `HYRSDATA.inc` described below.
+
 The hydro-storage comparison of 2026-12-03 (`hydro-storage`, runs
 `PABFHMTP` and `PABFHMTPXM`, 2023) rebuilt each region's Reservoir
 Trajectory and set it against its Reservoir Filling (ENTSO-E 16.1.D). The

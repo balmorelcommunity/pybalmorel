@@ -140,8 +140,11 @@ def split_yahoo_ttf_html(
 
 
 # ------------------------------- #
-#  2. FUELPRICE.inc (backcast)    #
+#  2. FUELPRICE_SERIES.inc        #
 # ------------------------------- #
+
+SERIES_FILE = "FUELPRICE_SERIES.inc"
+SERIES_HOOK = f"$if EXIST '../data/{SERIES_FILE}' $INCLUDE '../data/{SERIES_FILE}';"
 
 
 def write_fuelprice_override(
@@ -149,13 +152,14 @@ def write_fuelprice_override(
     year: int,
     scenario_data_path: str | Path,
 ) -> IncFile:
-    """Write FUELPRICE.inc with (S,T)-resolved historical fuel prices.
+    """Write FUELPRICE_SERIES.inc with the (S,T)-resolved prices of the Series Fuels.
 
-    Written as scenario-local 'data/FUELPRICE.inc', which bb4datainc.inc reads
-    ahead of base/data/FUELPRICE.inc (and that fallback's own separate
-    FUELPRICE_%SCNAME%.inc indirection) - see docs/adr/0001 in the Balmorel
-    repo. Requires FUELPRICE_DOL=YYY_AAA_FFF_SSS_TTT to be set in the
-    scenario's balopt.opt (not done here), and FUELPRICE_CONSTANT.inc (see
+    The file holds only the series; the annual prices of every other fuel
+    come from whatever the scenario's FUELPRICE.inc already includes, which
+    ensure_series_include then makes include this file at its end (see
+    docs/adr/0001 in the Balmorel repo). Requires
+    FUELPRICE_DOL=YYY_AAA_FFF_SSS_TTT to be set in the scenario's balopt.opt
+    (not done here), and FUELPRICE_CONSTANT.inc (see
     write_fuelprice_constant_override) to list every other fuel, or the model
     densely populates IFUELPRICE for every fuel in FFF.
 
@@ -188,12 +192,55 @@ def write_fuelprice_override(
         ),
         body="".join(body_parts) + "".join(assignments),
         suffix="",
-        name="FUELPRICE",
+        name="FUELPRICE_SERIES",
         path=str(scenario_data_path),
     )
     inc_file.save()
 
     return inc_file
+
+
+def ensure_series_include(scenario_data_path: str | Path) -> bool:
+    """Make the scenario's FUELPRICE.inc include FUELPRICE_SERIES.inc at its end.
+
+    The scenario's FUELPRICE.inc replaces base's, so it must keep providing
+    the annual prices: a scenario without one gets a FUELPRICE.inc that
+    includes base's and then the series. An existing one only gets the
+    `$if EXIST` include appended, whatever else it does (a scenario's own
+    choice of annual prices stays its own). A FUELPRICE.inc that still holds
+    the series tables itself (written by an earlier pybalmorel) is refused,
+    since the tables would be declared twice.
+
+    Args:
+        scenario_data_path (str | Path): The scenario's 'data' folder.
+
+    Returns:
+        bool: Whether FUELPRICE.inc was changed.
+    """
+    target = Path(scenario_data_path) / "FUELPRICE.inc"
+    if not target.exists():
+        target.write_text(
+            "$include '../../base/data/FUELPRICE.inc';\n\n"
+            "* Historical (S,T)-resolved prices of the Series Fuels (pybalmorel backcasting fuelprices)\n"
+            f"{SERIES_HOOK}\n"
+        )
+        return True
+
+    text = target.read_text()
+    if SERIES_HOOK in text:
+        return False
+    if re.search(r"^\s*TABLE\s+FUELPRICE_ST_", text, flags=re.M | re.I):
+        raise ValueError(
+            f"{target} still holds the series tables, written by an earlier pybalmorel. They now go to "
+            f"{SERIES_FILE}: delete them from {target.name}, keeping what provides the annual prices, "
+            "and run again."
+        )
+    target.write_text(
+        text + ("" if text.endswith("\n") else "\n")
+        + "\n* Historical (S,T)-resolved prices of the Series Fuels (pybalmorel backcasting fuelprices)\n"
+        + f"{SERIES_HOOK}\n"
+    )
+    return True
 
 
 def write_fuelprice_constant_override(
@@ -237,7 +284,8 @@ def generate_fuelprice_overrides(
     year: int,
     balmorel_scenario_path: str | Path,
 ) -> None:
-    """Convert backcast/historicalprices/ into FUELPRICE.inc + FUELPRICE_CONSTANT.inc.
+    """Convert backcast/historicalprices/ into FUELPRICE_SERIES.inc + FUELPRICE_CONSTANT.inc,
+    and make the scenario's FUELPRICE.inc include the former.
 
     Only NATGAS and COAL get real (S,T)-resolved prices - CO2 belongs to
     TAX_CO2_ST (see co2tax.py), and oil is not covered yet. Every other fuel is
@@ -270,6 +318,7 @@ def generate_fuelprice_overrides(
     }
 
     scenario_data_path = Path(balmorel_scenario_path) / "data"
+    ensure_series_include(scenario_data_path)
     write_fuelprice_override(fuel_grids, year, scenario_data_path)
     write_fuelprice_constant_override(list(fuel_grids), scenario_data_path)
 

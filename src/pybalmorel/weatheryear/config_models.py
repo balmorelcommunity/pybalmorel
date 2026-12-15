@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import glob
 import os
+import re
 from dataclasses import dataclass
 from typing import Any
 
@@ -18,6 +19,7 @@ _MODULE_KEYS = {
     "demand_model_results",
     "hydro_model_results",
     "hydro_flh",
+    "reservoir_hydro",
     "cop_model_results",
     "corres_results",
     "weatheryear_inputs_folder",
@@ -199,6 +201,8 @@ def load_weatheryear_config(config_fn: str, required_keys: set[str] | None = Non
             normalized[key] = AnnuityCalculationConfig.from_raw(value)
         elif key == "hydro_flh":
             normalized[key] = HydroFlhConfig.from_raw(value, os.path.dirname(config_fn))
+        elif key == "reservoir_hydro":
+            normalized[key] = ReservoirHydroConfig.from_raw(value, os.path.dirname(config_fn))
         elif key in {"RGs_to_keep", "corres_results"}:
             normalized[key] = _expect_dict_of_list_str(value, key)
         elif key in {"turbine_to_keep", "tech_to_keep"}:
@@ -355,6 +359,97 @@ class HydroFlhConfig:
             scenario=scenario,
             capacity_year=capacity_year,
         )
+
+
+@dataclass(frozen=True)
+class ReservoirHydroConfig:
+    """The reservoir_hydro block: Reservoir Steps, their Hydro Bid Curve, the
+    Reservoir Volume and (for `fit_band`) the Level Band of the weather year,
+    written as overrides into the data of `scenario` (see ADR 0020 and
+    pybalmorel.weatheryear.reservoir_hydro).
+
+    `curve_year` defaults to the weather year and `capacity_year` to
+    `curve_year`. `volume_years` is a list of years or 'FROM-TO'; by default
+    every year ENTSO-E has published (2015 to the last complete year).
+    """
+
+    balmorel_path: str
+    scenario: str
+    entsoe_path: str
+    curve_year: int | None = None
+    capacity_year: int | None = None
+    volume_years: tuple[int, ...] = ()
+    steps: int = 10
+    fit_band: tuple[str, ...] = ()
+    keep_capacities: tuple[str, ...] = ()
+    lowest_vom: float = 1.0
+    min_hours: int = 50
+    min_capacity: float = 200.0
+    min_rank_corr: float = 0.5
+    download: bool = True
+
+    def resolved_volume_years(self) -> list[int]:
+        """`volume_years`, or 2015 to the last complete year if not given."""
+        if self.volume_years:
+            return list(self.volume_years)
+        from datetime import date
+
+        from ..entsoe.hydro_bid_curve import FIRST_FILLING_YEAR
+
+        return list(range(FIRST_FILLING_YEAR, date.today().year))
+
+    @staticmethod
+    def _years(value: Any) -> tuple[int, ...]:
+        if isinstance(value, str) and re.fullmatch(r"\d{4}-\d{4}", value.strip()):
+            first, last = (int(v) for v in value.strip().split("-"))
+            if first > last:
+                raise ConfigValidationError(f"reservoir_hydro['volume_years'] {value!r} runs backwards")
+            return tuple(range(first, last + 1))
+        if isinstance(value, int):
+            return (value,)
+        if isinstance(value, list) and all(isinstance(v, int) for v in value) and value:
+            return tuple(sorted(value))
+        raise ConfigValidationError("reservoir_hydro['volume_years'] must be a year, a list of years or 'FROM-TO'")
+
+    @classmethod
+    def from_raw(cls, raw: Any, config_dir: str = "") -> "ReservoirHydroConfig":
+        raw = _expect_dict(raw, "reservoir_hydro")
+        known = set(cls.__dataclass_fields__)
+        if unknown := sorted(set(raw) - known):
+            raise ConfigValidationError(f"Unknown key(s) in reservoir_hydro: {', '.join(unknown)}")
+        paths = {}
+        for key in ("balmorel_path", "scenario", "entsoe_path"):
+            value = _require(raw, key, "reservoir_hydro")
+            if not isinstance(value, str):
+                raise ConfigValidationError(f"reservoir_hydro['{key}'] must be a string")
+            paths[key] = value if key == "scenario" else os.path.normpath(os.path.join(config_dir, value))
+        kwargs: dict[str, Any] = dict(paths)
+        try:
+            for key in ("curve_year", "capacity_year", "steps", "min_hours"):
+                if raw.get(key) is not None:
+                    kwargs[key] = int(raw[key])
+            for key in ("lowest_vom", "min_capacity", "min_rank_corr"):
+                if raw.get(key) is not None:
+                    kwargs[key] = float(raw[key])
+        except (TypeError, ValueError) as exc:
+            raise ConfigValidationError(f"reservoir_hydro: {exc}") from exc
+        if raw.get("volume_years") is not None:
+            kwargs["volume_years"] = cls._years(raw["volume_years"])
+        for key in ("fit_band", "keep_capacities"):
+            if raw.get(key) is not None:
+                kwargs[key] = tuple(_expect_list_of_str(raw[key], f"reservoir_hydro['{key}']"))
+        if "download" in raw:
+            if not isinstance(raw["download"], bool):
+                raise ConfigValidationError("reservoir_hydro['download'] must be true or false")
+            kwargs["download"] = raw["download"]
+        if kwargs.get("steps", 10) < 1:
+            raise ConfigValidationError("reservoir_hydro['steps'] must be at least 1")
+        return cls(**kwargs)
+
+    @classmethod
+    def from_file(cls, config_fn: str) -> "ReservoirHydroConfig":
+        raw = load_weatheryear_config(config_fn, required_keys={"reservoir_hydro"})
+        return raw["reservoir_hydro"]
 
 
 @dataclass(frozen=True)

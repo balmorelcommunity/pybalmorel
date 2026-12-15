@@ -119,7 +119,7 @@ python -m pybalmorel.backcasting demand-level \
 # Split a saved Yahoo Finance TTF=F page into natural_gas_TTF_<year>.csv
 python -m pybalmorel.backcasting ttf-csv <html-path> <historicalprices-path>
 
-# Write FUELPRICE.inc + FUELPRICE_CONSTANT.inc: historical NATGAS/COAL prices
+# Write FUELPRICE_SERIES.inc + FUELPRICE_CONSTANT.inc: historical NATGAS/COAL prices
 python -m pybalmorel.backcasting fuelprices \
     <balmorel-scenario-path> \
     <historicalprices-path> \
@@ -698,8 +698,15 @@ Daily prices apply to the UTC calendar day on the Backcast Calendar,
 carrying the last price forward over weekends and holidays. Two files are
 written to `<scenario-path>/data/`:
 
-- `FUELPRICE.inc` — the (S,T)-resolved NATGAS and COAL prices.
+- `FUELPRICE_SERIES.inc` — the (S,T)-resolved NATGAS and COAL prices.
 - `FUELPRICE_CONSTANT.inc` — flags every other fuel as constant over the year.
+
+The scenario's own `FUELPRICE.inc` replaces base's, so it is what provides
+the annual prices of every other fuel. pybalmorel leaves its contents alone
+and only appends an `$if EXIST` include of `FUELPRICE_SERIES.inc` at its
+end; a scenario without one gets one that includes base's `FUELPRICE.inc`
+first. A `FUELPRICE.inc` that still holds the series tables (written by an
+earlier pybalmorel) is refused: delete the tables from it and run again.
 
 Only natural gas and coal are covered; oil is not covered yet. For annual
 averages instead, see the

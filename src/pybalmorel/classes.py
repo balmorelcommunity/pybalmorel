@@ -763,5 +763,14 @@ class WEATHERYEAR:
     def get_hydro_data(self):
         create_hydro_inc(self.config_fn,self.year,self.output_folder)
 
+    def get_reservoir_hydro(self, gams_system_directory: str | None = None):
+        """Write the reservoir_hydro overrides of the weather year into the
+        scenario's data (see pybalmorel.weatheryear.reservoir_hydro, ADR 0020)."""
+        from .weatheryear.config_models import ReservoirHydroConfig
+        from .weatheryear.reservoir_hydro import write_reservoir_hydro
+
+        return write_reservoir_hydro(ReservoirHydroConfig.from_file(self.config_fn), self.year,
+                                     self.output_folder, gams_system_directory)
+
     def get_cop_data(self):
         create_cop_inc(self.config_fn,self.year,self.output_folder)

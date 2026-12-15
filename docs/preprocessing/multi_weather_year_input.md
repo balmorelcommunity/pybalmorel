@@ -84,6 +84,22 @@ hydro_flh:
   scenario: backcast        # whose GKFX receives the inflow
   capacity_year: 2023       # the Y of GKFX
 
+# --- Reservoir hydro (optional, run by get_reservoir_hydro()) ---
+# Reservoir Steps priced by the year's Hydro Bid Curve, and volumes fitted to
+# ENTSO-E's Reservoir Filling, written as overrides into the scenario's data.
+reservoir_hydro:
+  balmorel_path: ../..      # Balmorel root, relative to this config file
+  scenario: backcast        # whose data receives the overrides (base too)
+  entsoe_path: ../entsoedata  # ENTSO-E csv's, relative to this config file
+  # curve_year: 2023        # hours of the Hydro Bid Curve [default: the weather year]
+  # capacity_year: 2023     # the Y of GKFX the steps and volumes are computed for [default: curve_year]
+  # volume_years: 2015-2024 # years of the highest filling, int, list or FROM-TO [default: 2015 to last year]
+  # fit_band: [BG, PT]      # regions whose Level Band is fitted too [default: none]
+  # keep_capacities: [NO2_A1]  # areas that keep their own steps [default: none]
+  # steps: 10               # Reservoir Steps per area, must exist in GGG [default: 10]
+  # lowest_vom: 1.0         # VOM of step 1 [default: 1.0]
+  # download: true          # fetch missing ENTSO-E csv's (needs an API key) [default: true]
+
 # --- CapDev time-series aggregation ---
 # Representative seasons (S) and hours (T) used for the aggregated resolution
 CapDev_timesteps_to_keep:
@@ -175,6 +191,23 @@ By default the hydro full-load-hour files (`WTRRSFLH_WY.inc`, `WTRRRFLH_WY.inc`)
 4. **Plausibility check per country.** A country fails if a reservoir series equals the area's run-of-river series, if a series equals another area's series, if its long-term CorRES energy is more than ±20% from the bundled observed long-term Natural-Inflow Hydro (`pybalmorel.weatheryear.hydro_reference`, Eurostat 2013–2022 and the Swiss Federal Office of Energy), or if CorRES covers its hydro capacity only partly (an area and hydro type with `GKFX` but no column) or not at all. A failing country gets the **Hydro Inflow Fallback**: the observed long-term energy, times the year's relative factor, split over its areas and hydro types by Balmorel's base FLH × `GKFX`. An area and type without a CorRES column takes its country's factor, and a country without any column gets a factor of 1, so no variation between years. A missing base FLH counts as 0, and a failing country without a reference value keeps its base FLH times the factor. The base FLH is read from the `base` scenario.
 
 The run stops if any FLH is above 8,760 h or if every country fails the check, since both point to wrong units.
+
+## Reservoir Hydro
+
+`get_reservoir_hydro()` aligns a scenario's reservoir hydro with the weather year, as set by the `reservoir_hydro` block (see [ADR 0020](../adr/0020-reservoir-hydro-as-a-weather-year-step.md)). It reads the scenario's input data with `Balmorel.load_incfiles`, so a cached `<scenario>_input_data.gdx` is reused, and needs ENTSO-E's generation, day-ahead prices and Reservoir Filling (16.1.D) in `entsoe_path`.
+
+1. **Reservoir Steps.** Every area's reservoir hydro is split into `steps` equal `GNR_RES_WTR_NOPMP_MC-*` steps, from whatever reservoir technologies the area has (`GNR_RES_WTR_PMP_MC-01` joins step 1). Areas in `keep_capacities` keep their own steps.
+2. **Hydro Bid Curve.** For each ENTSO-E zone, the year's hourly reservoir output and prices are paired by rank within each week, and price is regressed on week effects plus `steps` utilisation bands, then made non-decreasing. Each step's VOM is its band's premium above the lowest one, on top of `lowest_vom`, in the Price Year. A zone with less than 200 MW of hydro, a median within-week rank correlation below 0.5 or fewer than 3 estimated bands takes the median curve of the zones that pass.
+3. **Reservoir Volume.** In regions with a flat Level Band and ENTSO-E data, `HYRSMAXVOL_G` is set so that the highest level Balmorel can reach equals the highest filling over `volume_years`, raised or cut. Regions with a seasonal envelope (the Nordics) keep their volume.
+4. **Level Band.** Only for `fit_band` regions: a flat band from the lowest filling over `volume_years` to the region's highest `HYRSMAXVOL` share.
+
+Everything goes to `<SYMBOL>_RESERVOIR.inc` files in the scenario's `data/` folder: `GKFX_RESERVOIR.inc`, `HYRSMAXVOL_G_RESERVOIR.inc`, `GOMVCOSTO_RESERVOIR.inc` and, with `fit_band`, `HYRSDATA_RESERVOIR.inc`. Each is included by one `$if EXIST` line appended once to the scenario's `GKFX.inc`, `HYRSMAXVOL_G.inc`, `GOMVCOSTO.inc` and `HYRSDATA.inc`. A scenario without its own copy of one of these files gets one that includes base's first. Every value written is absolute, so rerunning on a GDX that already includes the overrides writes the same files. To undo the step, delete the override files: the `$if EXIST` lines then do nothing.
+
+The tables (`curves.csv`, `diagnostics.csv`, `steps.csv`, `volumes.csv`) go to `<output_folder>/<curve_year>/reservoir_hydro/`. To plot the steps of every area, and the hours behind a region's curve:
+
+```bash
+python -m pybalmorel.weatheryear.reservoir_hydro_plot 2023 --entsoe-path ../entsoedata -r NO2
+```
 
 ## Demand Plausibility Check
 

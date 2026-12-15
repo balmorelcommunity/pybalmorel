@@ -128,6 +128,14 @@ _Avoid_: Hydro calibration (the Backcast Year's own generation is never the refe
 The most energy a country's hydro reservoirs can hold, counted as the electricity their stored water would generate.
 _Avoid_: Storage capacity (ambiguous with the turbines' power)
 
+**Hydro Bid Curve**:
+The premium a country's reservoir hydro asks above the week's water value, as a function of the share of its capacity that runs. Estimated from one year's observed hourly hydro output and day-ahead prices, so it belongs to that year like its weather.
+_Avoid_: Hydro MC curve, supply curve, marginal cost curve (it is an offer above the water value, not a cost)
+
+**Reservoir Step**:
+One of the equal slices of a country's reservoir hydro capacity, each offered at its own point of the Hydro Bid Curve. Together the steps let reservoir hydro bid more for running harder.
+_Avoid_: Hydro unit (suggests run-of-river and pumped storage too), MC step
+
 **Level Band**:
 The lowest and highest level a country's reservoirs may hold at the start of each week, as shares of the Reservoir Volume. A band that follows each week's historical range (a seasonal envelope, as in the Nordics) steers the Reservoir Trajectory through the year; a flat band only bounds it.
 _Avoid_: HYRSDATA band, storage band
@@ -152,4 +160,4 @@ _Avoid_: Target (ambiguous between the two)
 The comparison of Balmorel's hourly cross-border flows (`X_FLOW_YCRST`) with ENTSO-E's physical flows, per directed border between Canonical Region Names. Unlike the XKFX overrides, nothing is split: both sides are summed up to the canonical border and internal links are dropped. Hours Balmorel leaves out of its results count as zero flow. `Limit` is the Observed Flow Limit, which ENTSO-E exceeds in about 1% of its flowing hours by construction. ENTSO-E flows are physical (including loop flows) while Balmorel's are commercial, so some mismatch is expected and not a model error. With a Weekly Flow Cap, a direction's weekly flow can't exceed the observed one, so weekly over-use is no evidence; weekly under-use and the hourly shape within the week still are.
 
 **Series Fuel**:
-A fuel whose backcast price varies within the year (NATGAS and COAL daily; FUELOIL, HEAVYFUELOIL and LIGHTOIL weekly) rather than taking an annual value from the scenario data. The set of series fuels determines which fuels are dropped from the annual price table and flagged as non-constant.
+A fuel whose backcast price varies within the year (NATGAS and COAL, daily) rather than taking an annual value from the scenario data. Weekly prices for FUELOIL, HEAVYFUELOIL and LIGHTOIL are planned, not built. The set of series fuels determines which fuels are dropped from the annual price table and flagged as non-constant.

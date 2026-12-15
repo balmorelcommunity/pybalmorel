@@ -2726,13 +2726,15 @@ def ttf_csv(html_path, historicalprices_path):
 @click.argument("historicalprices-path", type=str)
 @click.argument("year", type=int)
 def fuelprices(balmorel_scenario_path, historicalprices_path, year):
-    """Write FUELPRICE.inc + FUELPRICE_CONSTANT.inc: (S,T)-resolved historical
+    """Write FUELPRICE_SERIES.inc + FUELPRICE_CONSTANT.inc: (S,T)-resolved historical
     NATGAS/COAL prices for backcasting.
 
     Reads HISTORICALPRICES_PATH's CSVs, converts them to the Price Year
     (EUR2016, bundled HICP and EUR/USD tables), maps them onto the UTC Backcast
-    Calendar and writes <balmorel-scenario-path>/data/FUELPRICE.inc and
-    FUELPRICE_CONSTANT.inc. See docs/adr/0001-fuelprice-season-term-resolution.md
+    Calendar and writes <balmorel-scenario-path>/data/FUELPRICE_SERIES.inc and
+    FUELPRICE_CONSTANT.inc. The scenario's FUELPRICE.inc, which provides the
+    annual prices, gets an include of FUELPRICE_SERIES.inc at its end; a
+    scenario without one gets one that includes base's. See docs/adr/0001-fuelprice-season-term-resolution.md
     in the Balmorel repo. Warns if balopt.opt doesn't set
     FUELPRICE_DOL=YYY_AAA_FFF_SSS_TTT (it is never edited).
     """
