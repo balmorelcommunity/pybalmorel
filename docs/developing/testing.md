@@ -38,7 +38,7 @@ Change these to match your machine if needed. The GAMS-dependent tests are:
 
 ## Continuous integration
 
-GitHub Actions (`.github/workflows/tests.yml`) runs on every push and pull request to `master`. It builds a conda environment from `environment.yaml`, installs the checked-out pybalmorel over it with `pip install -e .`, and runs `tests/online_tests.sh`.
+GitHub Actions (`.github/workflows/tests.yml`) runs on every push and pull request to `master`. It builds a conda environment with the dependencies in `environment.yaml`, installs the checked-out pybalmorel into it with `pip install -e .`, and runs `tests/online_tests.sh`. Don't add pybalmorel itself to `environment.yaml`: CI would then try to fetch it from PyPI, which fails for a version that is not released yet.
 
 As GAMS is not available on GitHub's runners, `online_tests.sh` only runs the GAMS-free tests. When adding tests:
 

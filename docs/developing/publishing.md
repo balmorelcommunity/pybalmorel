@@ -14,9 +14,8 @@ New versions of pybalmorel are distributed to [PyPI](https://pypi.org/project/py
    - `pyproject.toml`
    - `docs/conf.py`
    - `docs/get_started/installation.md`
-   - `environment.yaml`
 
-   Avoid a blind project-wide find & replace, as the old version number can also appear in unrelated dependency pins in `pyproject.toml`. The `release-update` pixi task does the replacement in these four files, but the old and new versions are written into the task itself, so edit it before running it.
+   Avoid a blind project-wide find & replace, as the old version number can also appear in unrelated dependency pins in `pyproject.toml`. The `release-update` pixi task does the replacement in these three files, but the old and new versions are written into the task itself, so edit it before running it.
 
 3. **Build and upload**:
 

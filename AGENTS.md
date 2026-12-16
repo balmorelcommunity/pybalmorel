@@ -311,9 +311,11 @@ imported in user-facing documentation examples.
 ## CI
 
 `.github/workflows/tests.yml` runs on every push/PR using micromamba and
-`environment.yaml`, then installs the checked-out `pybalmorel` over the PyPI
-version (`pip install -e .`), so CI tests the branch, not the last release. It
-runs only `tests/online_tests.sh` (GAMS-free tests). Ensure every file listed
-there stays GAMS-free. Use the `user` pixi environment to test what is on PyPI.
+`environment.yaml` (dependencies only), then installs the checked-out
+`pybalmorel` (`pip install -e .`), so CI tests the branch, not the last release.
+Do not add `pybalmorel` to `environment.yaml`; an unreleased version cannot be
+fetched from PyPI. It runs only `tests/online_tests.sh` (GAMS-free tests). Ensure
+every file listed there stays GAMS-free. Use the `user` pixi environment to test
+what is on PyPI.
 
 `.github/workflows/sphinx.yml` builds and deploys documentation to GitHub Pages.
