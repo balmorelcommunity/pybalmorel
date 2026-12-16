@@ -8,6 +8,7 @@ Tools for preparing Balmorel input data. The [overview](preprocessing/overview.m
 preprocessing/overview.md
 preprocessing/timeseriesagg.md
 preprocessing/multi_weather_year_input.md
+preprocessing/hydro_bid_curve.md
 preprocessing/economics.md
 preprocessing/entsoe.md
 preprocessing/preparing_backcast.md
