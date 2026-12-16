@@ -67,17 +67,24 @@ It does throw away real information: which price and output occurred together. T
 
 So the question is: *which curve makes Balmorel's hydro vary as much as real hydro did, given the real prices?* Sorting answers that. It matches the week's spread of prices to its spread of outputs. Using the real hours instead gives a flatter curve, and then hydro swings too much.
 
-This was checked by predicting each zone's real hourly output in 2023 from the real prices and each week's total output. The table shows the median of the 24 zones that pass:
+### Why does sorting work, and when doesn't it?
 
-| Curve | Typical error (% of capacity) | Swings within the week, compared with real |
+It works when the order is already real. A reservoir has limited water, so the producer saves it for the hours with the highest prices. The hours with the highest price are then mostly also the hours with the highest output, and sorting only tidies up the exceptions. Where that isn't true, sorting invents a relation: it *always* gives a rising curve, even from random data.
+
+The real, unsorted hours show which case a zone is in. This was tested by predicting each zone's real hourly output from the real prices, the curve and each week's total output (2023, error in % of capacity, median of the 24 zones that pass):
+
+| Test | Error with the curve | Error if output were constant all week |
 |---|---|---|
-| Sorted separately (used) | 12 | 1.06 × |
-| Real hours | 14 | 1.29 × |
-| Fixed steps of €1 to €10 | 31 | 2.46 × |
+| Real data | 12 | 16 |
+| 2023 curves used on 2024 | 13 | 17 |
+| Outputs shuffled at random within each week | 23 | 16 |
 
-The sorted curve had the lowest error in all 24 zones, and in 23 of them when the 2023 curves were tested on 2024. For NO2 the two methods are almost equal (8.3% and 8.6%).
+The curve beats a constant output in 23 of 24 zones (not NO1). With shuffled data, it loses in all of them. In theory, the curve only beats a constant output when the correlation is above about 0.5, which is the limit each zone has to pass.
 
-The weakness is that sorting *always* gives a rising curve, even if price and hydro are unrelated. The curve itself can't reveal that, so each zone has to pass a separate check on the real, unsorted hours (see the next question).
+Wind power gives an independent estimate of the slope, since it moves the price but has no direct reason to change reservoir output:
+
+- **Nordics: supported.** The sorted curve agrees with the wind estimate in 7 of 9 zones (the real hours in 3). In NO2 and NO5 it is about 15% and 30% too steep.
+- **Continent: less certain.** The sorted curve agrees in CH, but looks too flat in DE, FR and AT. Elsewhere, wind says too little to tell. Part of the match there may just be that price and hydro share the same daily rhythm.
 
 ### When is the median curve used instead?
 
