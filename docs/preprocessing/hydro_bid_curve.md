@@ -28,7 +28,7 @@ Two weeks in NO2 (nominal €/MWh):
 | 9 January | 123 | 36 | **87** |
 | 25 September | 40 | −43 | **83** |
 
-The prices are far apart, but the differences are almost the same. Over the whole year, the difference averages €79.4. Converted to €2016 (× 0.814), plus the €1 that step 1 is set to, step 6 costs **€65.6**.
+The prices are far apart, but the differences are almost the same. Over the whole year, a regression gives a typical difference of €79.4. Converted to €2016 (× 0.814), plus the €1 that step 1 is set to, step 6 costs **€65.6**.
 
 All ten steps for NO2 (€2016/MWh):
 
@@ -43,7 +43,7 @@ For each ENTSO-E zone, from one year of hourly hydro output and day-ahead prices
 1. **Scale the output.** Divide it by the zone's highest output (the 99.9th percentile), so it runs from 0 to 1.
 2. **Sort each week.** Sort the week's prices from low to high, sort its outputs from low to high *separately*, and put the two lists side by side. This ignores which price and output really occurred in the same hour ([why?](#why-sort-prices-and-outputs-separately)).
 3. **Sort into bands.** Put every hour in one of 10 bands: 0–10%, 10–20%, and so on.
-4. **Compare within weeks.** Find each band's average price difference from the lowest band, after removing each week's own price level (a regression with week effects).
+4. **Run a regression.** Explain every hour's price as *its week's level + its band's premium*. The premium is how much higher the price is in that band than in the lowest band ([why a regression?](#is-the-step-cost-an-average-or-a-regression-result)).
 5. **Never let the cost fall.** If a band comes out cheaper than the one below it, the two are averaged.
 6. **Convert.** Change to €2016 and add `lowest_vom` (€1 by default), which is the cost of step 1.
 
@@ -51,7 +51,17 @@ For each ENTSO-E zone, from one year of hourly hydro output and day-ahead prices
 
 ### Is the step cost the lowest price seen in that band?
 
-No, it is an average, and it is measured relative to the week. The lowest price would depend on a few unusual hours: in NO2's 0–10% band it was −€62.
+No, it is a typical price, and it is measured relative to the week. The lowest price would depend on a few unusual hours: in NO2's 0–10% band it was −€62.
+
+### Is the step cost an average or a regression result?
+
+A regression result. It fits this to all hours of the year at once:
+
+> price in an hour = level of its week + premium of its band
+
+It is not a straight line through price and output. Each band gets its own premium, so the curve can have any shape.
+
+Once the week levels are known, a band's premium is simply the average of *price − week level* over its hours. The regression is needed to find the week levels, because most weeks don't reach every band. In NO2 in 2023, only 19 of 53 weeks had hours at 0–10%, and only 2 had hours in all ten bands. Averaging the prices in each band directly would mix expensive and cheap weeks: step 10 would come out at €145 above step 1 instead of €135, because its hours come mostly from expensive winter weeks.
 
 ### Why subtract the week's price level?
 
@@ -127,6 +137,6 @@ Run it from the weatheryear folder, after the `reservoir_hydro` step. The figure
 
 - **Top:** how hard hydro ran in every hour of the year. Each row is a week, and each column is an hour of the week.
 - **Bottom left:** the sorting of one week. Open circles are the real hours, and filled dots are the same prices with the sorted outputs.
-- **Bottom right:** all weeks together, with each week's level removed. The large outlined dots are the band averages, and the orange staircase is the step costs Balmorel gets.
+- **Bottom right:** all weeks together, with each week's level removed. The large outlined dots are the band premiums from the regression, and the orange staircase is the step costs Balmorel gets.
 
 The method in full is in the docstring of `pybalmorel.entsoe.hydro_bid_curve`, and the design choices are in [ADR 0020](../adr/0020-reservoir-hydro-as-a-weather-year-step.md).
