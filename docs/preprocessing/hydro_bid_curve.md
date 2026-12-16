@@ -41,7 +41,7 @@ All ten steps for NO2 (€2016/MWh):
 For each ENTSO-E zone, from one year of hourly hydro output and day-ahead prices:
 
 1. **Scale the output.** Divide it by the zone's highest output (the 99.9th percentile), so it runs from 0 to 1.
-2. **Pair by rank.** Within each week, match the lowest output with the lowest price, the second lowest with the second lowest, and so on.
+2. **Sort each week.** Sort the week's prices from low to high, sort its outputs from low to high *separately*, and put the two lists side by side. This ignores which price and output really occurred in the same hour ([why?](#why-sort-prices-and-outputs-separately)).
 3. **Sort into bands.** Put every hour in one of 10 bands: 0–10%, 10–20%, and so on.
 4. **Compare within weeks.** Find each band's average price difference from the lowest band, after removing each week's own price level (a regression with week effects).
 5. **Never let the cost fall.** If a band comes out cheaper than the one below it, the two are averaged.
@@ -61,9 +61,23 @@ It mostly reflects how scarce water and power were that week. That is the water 
 
 Many weeks never drop to 0–10% output. The regression then estimates what the price would have been there, from the bands the week did reach. The result can be negative.
 
-### Why pair by rank?
+### Why sort prices and outputs separately?
 
-Price and hydro output should rise together within a week, but wind, outages and cables blur this. Pairing by rank removes that noise. It also *always* gives a rising curve, even where price and hydro are unrelated, so each zone has to pass a check first.
+It does throw away real information: which price and output occurred together. The reason is how Balmorel works. Within a week, Balmorel's hydro follows one rising curve, so a higher price always means the same or more output. In reality this is only roughly true, because other things also affect hydro.
+
+So the question is: *which curve makes Balmorel's hydro vary as much as real hydro did, given the real prices?* Sorting answers that. It matches the week's spread of prices to its spread of outputs. Using the real hours instead gives a flatter curve, and then hydro swings too much.
+
+This was checked by predicting each zone's real hourly output in 2023 from the real prices and each week's total output. The table shows the median of the 24 zones that pass:
+
+| Curve | Typical error (% of capacity) | Swings within the week, compared with real |
+|---|---|---|
+| Sorted separately (used) | 12 | 1.06 × |
+| Real hours | 14 | 1.29 × |
+| Fixed steps of €1 to €10 | 31 | 2.46 × |
+
+The sorted curve had the lowest error in all 24 zones, and in 23 of them when the 2023 curves were tested on 2024. For NO2 the two methods are almost equal (8.3% and 8.6%).
+
+The weakness is that sorting *always* gives a rising curve, even if price and hydro are unrelated. The curve itself can't reveal that, so each zone has to pass a separate check on the real, unsorted hours (see the next question).
 
 ### When is the median curve used instead?
 
@@ -105,7 +119,7 @@ python -m pybalmorel.weatheryear.reservoir_hydro_plot 2023 --entsoe-path ../ents
 Run it from the weatheryear folder, after the `reservoir_hydro` step. The figure `hydro_bid_curve_hours_NO2_2023` has three panels:
 
 - **Top:** how hard hydro ran in every hour of the year. Each row is a week, and each column is an hour of the week.
-- **Bottom left:** pairing by rank in one week. Open circles are the real hours, and filled dots are the same prices after pairing.
+- **Bottom left:** the sorting of one week. Open circles are the real hours, and filled dots are the same prices with the sorted outputs.
 - **Bottom right:** all weeks together, with each week's level removed. The large outlined dots are the band averages, and the orange staircase is the step costs Balmorel gets.
 
 The method in full is in the docstring of `pybalmorel.entsoe.hydro_bid_curve`, and the design choices are in [ADR 0020](../adr/0020-reservoir-hydro-as-a-weather-year-step.md).
