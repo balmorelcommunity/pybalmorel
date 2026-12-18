@@ -88,6 +88,14 @@ _Avoid_: Capacity factor, load factor (those describe output, not availability)
 The share of a country's fossil, biomass or waste `GKFX` of one fuel group that could run in a given week of the Backcast Year: ENTSO-E's installed capacity as a share of `GKFX` (at most 1), less the capacity ENTSO-E reports as out of service that week. Taken from ENTSO-E's installed capacity and outage reports, never from observed output, because the fossil mix is a Validation Metric. Written as weekly `GKRATE` overrides to `GKRATE_THERMAL_ENTSOE.inc` (see ADR 0014). A Calibration Input.
 _Avoid_: Capacity factor (that describes output); Nuclear Availability (that is taken from observed output)
 
+**Transmission Availability**:
+The share of one direction's Observed Flow Limit that could be used in a given week of the Backcast Year: the capacity ENTSO-E's transmission outage reports leave in service after planned and forced outages (not a TSO's operational security limits), capped at the Observed Flow Limit, as a share of it, averaged over the week. Only directions whose reports describe the whole border are rated (see ADR 0016); every other direction is rated 1. Taken from outage reports, never from observed flows, because flows are a Validation Metric. Written as weekly `XKRATE` overrides to `XKRATE_ENTSOE.inc`. A Calibration Input.
+_Avoid_: NTC, offered capacity (a TSO's market allocation, which also cuts for internal congestion); weekly limit (collides with Observed Flow Limit and Weekly Flow Cap)
+
+**Weekly Flow Cap**:
+The most electricity one direction of a canonical border may carry in a given week of the Backcast Year: ENTSO-E's mean observed flow in that direction over the week's hours with data, as a share of the Observed Flow Limit, times the week's hours. Balmorel may move that energy in whichever hours it likes, within each hour's capacity, but no more over the week; a week without flow closes the direction for that week. Weeks with flow data in fewer than half their hours, and directions without data, are not capped. Every Balmorel line of the direction gets the same share. Written to `XFLOWCAP_S.inc`, whose existence switches Balmorel's `XFLOWCAP` addon on (see ADR 0017). Used as a Calibration Input, but by exception: it is taken from observed flows, a Validation Metric, and a prospective scenario could not be given it, so it fixes the ceiling of each direction's weekly flow energy by construction.
+_Avoid_: Transmission Availability (that limits the power in every hour, from outage reports); weekly energy limit (says nothing of where the cap comes from)
+
 **Must-run Floor**:
 The lowest electricity output a zone's fossil, biomass or waste fuel group kept in a week of the Backcast Year when it would have paid to stop: the week's lowest observed hourly output (ENTSO-E), for weeks in which the zone's day-ahead price stayed at or below 40 €/MWh for at least 4 hours, and for biomass and waste in every week. Balmorel must produce at least that much, or pay a penalty per MWh short. It fixes only the bottom of the fossil mix by construction; the fossil mix above the floor stays a Validation Metric. Written to `MUSTRUN_FLOOR.inc`, whose existence switches Balmorel's `MUSTRUN` addon on. A Calibration Input.
 _Avoid_: Minimum load (a property of one unit); Must-run (a plant flag, not an observed level)
@@ -97,11 +105,15 @@ The annual output a country's wind or solar fleet could deliver in the Backcast 
 _Avoid_: Capacity factor (that describes output after curtailment)
 
 **Observed Demand Profile**:
-The hourly ENTSO-E actual load of a region's Canonical Region Name in the Backcast Year, on the Backcast Calendar, used as the `DE_VAR_T` of the exogenous electricity users (`OTHER`, `RESE`). Implausible or missing hours are interpolated; a region with more than 2% of them takes its profile from the scenario's input data instead. Written to `DE_VAR_T_ENTSOE.inc`. Balmorel scales it to the annual `DE`, so only the shape is observed. ENTSO-E load is total load, so it also carries part of the endogenous demand's variation. A Calibration Input.
-_Avoid_: Demand (the annual level still comes from `DE`)
+The hourly ENTSO-E actual load of a region's Canonical Region Name in the Backcast Year, on the Backcast Calendar, used as the `DE_VAR_T` of the exogenous electricity users (`OTHER`, `RESE`) in the first run of a Backcast Year, and after it in the regions the Netted Demand Profile can't cover. Implausible or missing hours are interpolated; a region with more than 2% of them takes its profile from the scenario's input data instead. Written to `DE_VAR_T_ENTSOE.inc`. Balmorel scales it to the annual `DE`, so only the shape is observed. ENTSO-E load is total load, so it also carries the variation of the electric heating Balmorel adds on top, which is counted twice. A Calibration Input.
+_Avoid_: Demand (the annual level still comes from `DE`); Netted Demand Profile (the shape after the first run)
+
+**Netted Demand Profile**:
+The hourly shape of a region's exogenous electricity demand in a Backcast run after the first: its ENTSO-E load in each hour of the Backcast Calendar, less what the previous backcast run added on top of `DE` in that hour (its transmission losses, its electricity for heat, and its distribution losses on anything but exogenous demand), net of Balmorel's distribution losses and floored at 0. It is the `DE_VAR_T` of every user the region has `DE` for, so the shape of its whole exogenous demand. Its annual total is the Demand Level: the two are one series, iterated together, so that Balmorel's load is ENTSO-E's in every hour. Where Balmorel's electric heating is off, the netted profile carries the error (IT 2023: half as high in winter as in summer); its winter/summer ratio against the load's is part of the electric-heating finding. ENTSO-E load is cleaned as for the Observed Demand Profile before netting. A region whose load fails that check, or whose Demand Level isn't written, keeps its Observed Demand Profile. Written to `DE_VAR_T_ENTSOE.inc` (see ADR 0019). A Calibration Input.
+_Avoid_: Observed Demand Profile (ENTSO-E's raw shape); residual load (load net of wind and solar)
 
 **Demand Level**:
-The annual exogenous electricity demand (`DE`) of a region in the Backcast Year: its ENTSO-E load over the Backcast Calendar, extrapolated to the 8760 hours Balmorel spreads `DE` over, less what the previous backcast run added on top of `DE`: its transmission losses, the electricity it used for heat (`ENDOGENOUS_ELECT2HEAT`), and its distribution losses on anything but exogenous demand (on that heating, and on wind and solar output); all net of Balmorel's distribution losses. Its electric heating and losses respond to the level, so the level is iterated over runs for as long as the user finds the previous run's residual (its load's miss, net of distribution losses) worth closing. The first run of a new Backcast Year has no previous run and leaves out the electricity Eurostat reports for heating instead (household space and water heating, electric boilers and heat pumps in district heating). Taken from ENTSO-E's load rather than Eurostat's final consumption because the two differ in coverage (DE: ENTSO-E sees 7% less). Split over regions and users by the input data's `DE`. Written as `DE` overrides to `DE_ENTSOE.inc`, which the Backcast applies again after the INDUSTRY and INDIVUSERS addons have adjusted `DE` (see ADR 0015). ENTSO-E load is thereby a Calibration Input at every level, the system's and each country's, and a country's load gap is not a supply-side error. Electric heating, Balmorel's against Eurostat's, stays a Validation Metric.
+The annual exogenous electricity demand (`DE`) of a region in the Backcast Year: its ENTSO-E load over the Backcast Calendar, extrapolated to the 8760 hours Balmorel spreads `DE` over, less what the previous backcast run added on top of `DE`: its transmission losses, the electricity it used for heat (`ENDOGENOUS_ELECT2HEAT`), and its distribution losses on anything but exogenous demand (on that heating, and on wind and solar output); all net of Balmorel's distribution losses. Its electric heating and losses respond to the level, so the level is iterated over runs for as long as the user finds the previous run's residual (its load's miss, net of distribution losses) worth closing. The first run of a new Backcast Year has no previous run and leaves out the electricity Eurostat reports for heating instead (household space and water heating, electric boilers and heat pumps in district heating). Taken from ENTSO-E's load rather than Eurostat's final consumption because the two differ in coverage (DE: ENTSO-E sees 7% less). Split over regions and users by the input data's `DE`. Written as `DE` overrides to `DE_ENTSOE.inc`, which the Backcast applies again after the INDUSTRY and INDIVUSERS addons have adjusted `DE` (see ADR 0015). With the previous run's heating it is the annual total of the Netted Demand Profile (see ADR 0019). ENTSO-E load is thereby a Calibration Input at every level, the system's, each country's and each hour's, and a country's load gap is not a supply-side error. Electric heating, Balmorel's against Eurostat's, stays a Validation Metric.
 _Avoid_: Final consumption (Eurostat's figure, with different coverage); Demand (the level alone, without the Observed Demand Profile)
 
 **Natural-Inflow Hydro**:
@@ -109,22 +121,46 @@ Run-of-river and reservoir hydro fed by natural water inflow. It excludes pumped
 _Avoid_: Hydro (ambiguous about pumped storage)
 
 **Hydro Inflow Fallback**:
-For a country whose CorRES inflow fails the plausibility check, or that CorRES covers only partly or not at all, the inflow level comes from observed long-term Natural-Inflow Hydro instead; CorRES still provides that year's variation where it has data, and a country without CorRES data gets none. A stopgap until CorRES fixes and completes its inflow series (see ADR 0011).
+For a country whose CorRES inflow fails the plausibility check, or that CorRES covers only partly or not at all, the inflow level comes from observed long-term Natural-Inflow Hydro instead; CorRES still provides that year's variation where it has data, and a country without CorRES data borrows the variation of the nearest country that has it; a week without CorRES inflow borrows that week from the nearest country, at the borrowing country's own level. A stopgap until CorRES fixes and completes its inflow series (see ADR 0011).
 _Avoid_: Hydro calibration (the Backcast Year's own generation is never the reference)
+
+**Reservoir Volume**:
+The most energy a country's hydro reservoirs can hold, counted as the electricity their stored water would generate.
+_Avoid_: Storage capacity (ambiguous with the turbines' power)
+
+**Hydro Bid Curve**:
+The premium a country's reservoir hydro asks above the week's water value, as a function of the share of its capacity that runs. Estimated from one year's observed hourly hydro output and day-ahead prices, so it belongs to that year like its weather.
+_Avoid_: Hydro MC curve, supply curve, marginal cost curve (it is an offer above the water value, not a cost)
+
+**Reservoir Step**:
+One of the equal slices of a country's reservoir hydro capacity, each offered at its own point of the Hydro Bid Curve. Together the steps let reservoir hydro bid more for running harder.
+_Avoid_: Hydro unit (suggests run-of-river and pumped storage too), MC step
+
+**Level Band**:
+The lowest and highest level a country's reservoirs may hold at the start of each week, as shares of the Reservoir Volume. A band that follows each week's historical range (a seasonal envelope, as in the Nordics) steers the Reservoir Trajectory through the year; a flat band only bounds it.
+_Avoid_: HYRSDATA band, storage band
+
+**Reservoir Filling**:
+The energy stored in a country's hydro reservoirs at the start of each week of the Backcast Year, as the country reports it to ENTSO-E. Coverage is the country's own and may include pumped-storage basins. Its annual extremes are a Calibration Input (they set the Reservoir Volume and, where the seasonal envelope is missing or borrowed, the Level Band); its weekly course is a Validation Metric.
+_Avoid_: Storage profile, filling rate (ENTSO-E's name; it is an energy, not a share)
+
+**Reservoir Trajectory**:
+The level of a country's hydro reservoirs at the start of each week of a Backcast run. It is compared against the Reservoir Filling.
+_Avoid_: Storage profile
 
 **Calibration Input**:
 A Backcast input derived from observed data for the Backcast Year that says what was available or given that year (nuclear outages, the usable interconnector capacity, the shape of exogenous demand), not what the model should decide. Results that a calibration input fixes by construction are not evidence in Backcast validation.
 _Avoid_: Tuning, fitting
 
 **Validation Metric**:
-A result the model must reproduce on its own to pass Backcast validation: prices, cross-border flows, the fossil mix, electric heating (reported apart, see Backcast), and the timing of nuclear and hydro output within the year. Never derived from the same data as a Calibration Input.
+A result the model must reproduce on its own to pass Backcast validation: prices, cross-border flows (with a Weekly Flow Cap, only where they fall short of the observed weekly energy, and their shape within the week), the fossil mix, electric heating (reported apart, see Backcast), the timing of nuclear and hydro output within the year, and the Reservoir Trajectory. Never derived from the same data as a Calibration Input, with two exceptions: the Weekly Flow Cap, which is taken from observed flows (ADR 0017), and the Reservoir Filling, whose annual extremes set Reservoir Volumes and Level Bands (ADR 0018).
 _Avoid_: Target (ambiguous between the two)
 
 **Flow Validation**:
-The comparison of Balmorel's hourly cross-border flows (`X_FLOW_YCRST`) with ENTSO-E's physical flows, per directed border between Canonical Region Names. Unlike the XKFX overrides, nothing is split: both sides are summed up to the canonical border and internal links are dropped. Hours Balmorel leaves out of its results count as zero flow. `Limit` is the Observed Flow Limit, which ENTSO-E exceeds in about 1% of its flowing hours by construction. ENTSO-E flows are physical (including loop flows) while Balmorel's are commercial, so some mismatch is expected and not a model error.
+The comparison of Balmorel's hourly cross-border flows (`X_FLOW_YCRST`) with ENTSO-E's physical flows, per directed border between Canonical Region Names. Unlike the XKFX overrides, nothing is split: both sides are summed up to the canonical border and internal links are dropped. Hours Balmorel leaves out of its results count as zero flow. `Limit` is the Observed Flow Limit, which ENTSO-E exceeds in about 1% of its flowing hours by construction. ENTSO-E flows are physical (including loop flows) while Balmorel's are commercial, so some mismatch is expected and not a model error. With a Weekly Flow Cap, a direction's weekly flow can't exceed the observed one, so weekly over-use is no evidence; weekly under-use and the hourly shape within the week still are.
 
 **Series Fuel**:
-A fuel whose backcast price varies within the year (NATGAS and COAL daily; FUELOIL, HEAVYFUELOIL and LIGHTOIL weekly) rather than taking an annual value from the scenario data. The set of series fuels determines which fuels are dropped from the annual price table and flagged as non-constant.
+A fuel whose backcast price varies within the year (NATGAS and COAL, daily) rather than taking an annual value from the scenario data. Weekly prices for FUELOIL, HEAVYFUELOIL and LIGHTOIL are planned, not built. The set of series fuels determines which fuels are dropped from the annual price table and flagged as non-constant.
 
 ### IAMC reporting
 

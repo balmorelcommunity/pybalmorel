@@ -35,7 +35,7 @@ dependencies:
   - click>=8
   - pip
   - pip:
-    - pybalmorel==1.4.2
+    - pybalmorel==1.5.0
 ```
 
 ## GAMS

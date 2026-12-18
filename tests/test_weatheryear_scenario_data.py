@@ -51,6 +51,8 @@ SOURCE_FILES = {
     "COP_WY_air_air.inc": "COP('AT_A', 'HP') = COP('AT_A', 'HP') * 1.0;\n",
 }
 
+RRRAAA = "SET RRRAAA(RRR,AAA) 'Areas in regions'\n/\nSE4 . SE4A\nNO2 . NO2_A1\nAT . AT_A\n/;\n"
+
 STATIC_FILES = {
     "DH_RESH.inc": "DH(YYY,'DK1_A','RESH') = DH(YYY,'DK1_A','RESH')*1.02;\n",
     "GKFX_renewable.inc": "* existing fleet - must not be copied\n",
@@ -66,8 +68,11 @@ def written(tmp_path: Path) -> Path:
     for name, text in STATIC_FILES.items():
         (tmp_path / "to_balmorel" / name).write_text(text)
 
+    (tmp_path / "RRRAAA.inc").write_text(RRRAAA)
+
     dest_dir = tmp_path / "data"
-    write_scenario_data(capdev_dir, tmp_path / "to_balmorel", dest_dir, drop_areas=("DK3",))
+    write_scenario_data(capdev_dir, tmp_path / "to_balmorel", dest_dir, drop_areas=("DK3",),
+                        rrraaa=tmp_path / "RRRAAA.inc")
     return dest_dir
 
 
@@ -133,9 +138,48 @@ def test_hydro_flh_scales_the_base_value(written: Path):
     assert "WTRRSFLH('AT_A') = 1.05*WTRRSFLH('AT_A');" in rs
 
 
-def test_hydro_profiles_get_base_catch_all(written: Path):
-    assert "= WTRRRVAR_T('NO2_A1',SSS,TTT);" in (written / "WTRRRVAR_T.inc").read_text()
-    assert "=WTRRSVAR_S('SE4A',SSS);" in (written / "WTRRSVAR_S.inc").read_text()
+def test_hydro_profiles_borrow_the_nearest_regions_profile(written: Path):
+    run_of_river = (written / "WTRRRVAR_T.inc").read_text()
+    reservoir = (written / "WTRRSVAR_S.inc").read_text()
+    # Only NO2_A1 has a run-of-river profile and only SE4A a reservoir one
+    assert ("WTRRRVAR_T(AAA,SSS,TTT)$(RRRAAA('AT',AAA) AND WTRRRFLH(AAA))"
+            " = WTRRRVAR_T('NO2_A1',SSS,TTT);") in run_of_river
+    assert ("WTRRSVAR_S(AAA,SSS)$(RRRAAA('NO2',AAA) AND (WTRRSFLH(AAA) GE 1))"
+            " = WTRRSVAR_S('SE4A',SSS);") in reservoir
+    # Base's catch-alls are gone
+    assert "NOT SUM((S,T)" not in run_of_river
+    assert "WTRRSVAR_S(AAA,SSS) =0" not in reservoir
+
+
+def test_only_writes_the_named_files(tmp_path: Path):
+    capdev_dir = tmp_path / "CapDev" / "raw"
+    capdev_dir.mkdir(parents=True)
+    for name, text in SOURCE_FILES.items():
+        (capdev_dir / name).write_text(text)
+    (tmp_path / "RRRAAA.inc").write_text(RRRAAA)
+
+    written = write_scenario_data(capdev_dir, tmp_path, tmp_path / "data", rrraaa=tmp_path / "RRRAAA.inc",
+                                  only=("WTRRSVAR_S.inc", "WTRRRVAR_T.inc"))
+    assert sorted(p.name for p in written) == ["WTRRRVAR_T.inc", "WTRRSVAR_S.inc"]
+    assert sorted(p.name for p in (tmp_path / "data").iterdir()) == ["WTRRRVAR_T.inc", "WTRRSVAR_S.inc"]
+
+    with pytest.raises(ValueError, match="WTRRSVAR_X.inc"):
+        write_scenario_data(capdev_dir, tmp_path, tmp_path / "data", rrraaa=tmp_path / "RRRAAA.inc",
+                            only=("WTRRSVAR_X.inc",))
+
+
+def test_hydro_profiles_need_rrraaa(tmp_path: Path):
+    capdev_dir = tmp_path / "CapDev" / "raw"
+    capdev_dir.mkdir(parents=True)
+    (capdev_dir / "WTRRSVAR_S_WY.inc").write_text(SOURCE_FILES["WTRRSVAR_S_WY.inc"])
+    with pytest.raises(FileNotFoundError, match="RRRAAA"):
+        write_scenario_data(capdev_dir, tmp_path, tmp_path / "data")
+    # Base's RRRAAA.inc, as the scenario's model/ folder sees it, is found
+    base = tmp_path / "base" / "data"
+    base.mkdir(parents=True)
+    (base / "RRRAAA.inc").write_text(RRRAAA)
+    write_scenario_data(capdev_dir, tmp_path, tmp_path / "scenario" / "data")
+    assert "RRRAAA('NO2',AAA)" in (tmp_path / "scenario" / "data" / "WTRRSVAR_S.inc").read_text()
 
 
 def test_wind_gets_area_fallbacks_and_wind_catch_all(written: Path):

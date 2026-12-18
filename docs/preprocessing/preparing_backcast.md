@@ -6,7 +6,9 @@ so its results can be compared with what actually happened (see
 `pybalmorel.backcasting` covers the whole workflow:
 
 1. **Prepare** the Backcast's inputs: download ENTSO-E data, derive the
-   `XKFX` transmission override from ENTSO-E's Observed Flow Limit, the
+   `XKFX` transmission override from ENTSO-E's Observed Flow Limit and its
+   weekly [transmission availability](#transmission-availability), the
+   [weekly flow cap](#weekly-flow-cap), the
    weekly [nuclear](#nuclear-availability) and
    [thermal availability](#thermal-availability), the
    [must-run floor](#must-run-floor), the [VRE level](#vre-level), the
@@ -21,8 +23,10 @@ so its results can be compared with what actually happened (see
 The transmission override follows ADRs
 [0005](../adr/0005-observed-max-flow-not-ntc-for-backcasting.md),
 [0006](../adr/0006-xkfx-override-file-not-regeneration.md),
-[0007](../adr/0007-split-entsoe-and-backcasting-packages.md) and
-[0010](../adr/0010-observed-flow-limit-percentile.md).
+[0007](../adr/0007-split-entsoe-and-backcasting-packages.md),
+[0010](../adr/0010-observed-flow-limit-percentile.md),
+[0016](../adr/0016-transmission-availability-from-outage-reports.md) and
+[0017](../adr/0017-weekly-flow-cap-from-observed-flows.md).
 `pybalmorel.backcasting` depends on [`pybalmorel.entsoe`](entsoe.md) for raw
 data access and on `pybalmorel.MainResults` for Balmorel results — never the
 other way round.
@@ -54,6 +58,20 @@ python -m pybalmorel.backcasting transmission-flow-limit \
     <entsoe-data-path> \
     <year> \
     [--percentile 99]
+
+# Write XKRATE_ENTSOE.inc: weekly transmission availability from ENTSO-E outage reports
+python -m pybalmorel.backcasting transmission-availability \
+    <balmorel-scenario-path> \
+    <entsoe-data-path> \
+    <year> \
+    [--min-reported-share 0.5] [--max-exceeded-share 0.2] [--reload-input]
+
+# Write XFLOWCAP_S.inc: weekly flow cap per direction from the observed weekly flow
+python -m pybalmorel.backcasting weekly-flow-cap \
+    <balmorel-scenario-path> \
+    <entsoe-data-path> \
+    <year> \
+    [--min-hours-share 0.5] [--reload-input]
 
 # Write GKRATE_ENTSOE.inc: weekly nuclear availability from ENTSO-E nuclear output
 python -m pybalmorel.backcasting nuclear-availability \
@@ -95,13 +113,13 @@ python -m pybalmorel.backcasting demand-level \
     <balmorel-scenario-path> \
     <entsoe-data-path> \
     <year> \
-    [--heat model|eurostat] [--load-results PATH] [--basis entsoe|eurostat] \
+    [--heat model|eurostat] [--scenario-name NAME | --load-results PATH] [--basis entsoe|eurostat] \
     [--coverage-bounds 0.8 1.3] [--eurostat-data-path PATH] [--reload-input]
 
 # Split a saved Yahoo Finance TTF=F page into natural_gas_TTF_<year>.csv
 python -m pybalmorel.backcasting ttf-csv <html-path> <historicalprices-path>
 
-# Write FUELPRICE.inc + FUELPRICE_CONSTANT.inc: historical NATGAS/COAL prices
+# Write FUELPRICE_SERIES.inc + FUELPRICE_CONSTANT.inc: historical NATGAS/COAL prices
 python -m pybalmorel.backcasting fuelprices \
     <balmorel-scenario-path> \
     <historicalprices-path> \
@@ -128,14 +146,19 @@ for every zone in `pybalmorel.entsoe.bidding_zones`:
 | `load` | `<year>_<zone>_load.csv` | `format`, `demand-profile`, `demand-level`, `must-run-floor` |
 | `day_ahead_prices` | `<year>_<zone>_day_ahead_prices.csv` | `format`, `must-run-floor` |
 | `generation` | `<year>_<zone>_generation.csv` | `format`, `nuclear-availability`, `thermal-availability`, `must-run-floor`, `vre-flh` |
-| `crossborder_flows` | `<year>_<from>-<to>_crossborder_flows.csv` | `transmission-flow-limit`, `format` |
+| `crossborder_flows` | `<year>_<from>-<to>_crossborder_flows.csv` | `transmission-flow-limit`, `transmission-availability`, `weekly-flow-cap`, `format` |
 | `installed_generation_capacity` | `<year>_<zone>_installed_generation_capacity.csv` | `thermal-availability` |
 | `unavailability_of_generation_units` | `<year>_<zone>_unavailability_of_generation_units.csv` | `thermal-availability` |
+| `unavailability_of_transmission` | `<year>_<from>-<to>_unavailability_of_transmission.csv` | `transmission-availability` |
 
 Without `--query`, the first four are downloaded. The capacity and outage
 queries must be asked for. `--query` is repeatable.
 
-Flows are fetched for every directed pair of neighbouring zones.
+Flows and transmission outage reports are fetched for every directed pair of
+neighbouring zones. The transmission outage reports are fetched over the
+Backcast Calendar's 52 weeks, not the calendar year, by pybalmorel's own
+client (`pybalmorel.entsoe.outages`), because entsoe-py reads only the first
+200 reports of a query; it waits up to 180 seconds for a response.
 
 IE's load is fetched for Ireland's control area (`<year>_IE_load.csv`), not
 the all-island `IE_SEM` bidding zone, because Balmorel has Northern Ireland in
@@ -256,6 +279,118 @@ $if EXIST '../data/GKRATE_THERMAL_ENTSOE.inc' $INCLUDE '../data/GKRATE_THERMAL_E
 Thermal Availability is taken from capacity and outage reports, never from
 observed output, so the fossil mix stays a Validation Metric.
 
+## Transmission availability
+
+The `transmission-availability` command writes
+`<scenario-path>/data/XKRATE_ENTSOE.inc`: one `XKRATE` per Balmorel line
+(`IRRRE`, `IRRRI`) and Backcast Calendar week, for the directions whose
+ENTSO-E transmission outage reports describe the whole border. The rating is
+the direction's Transmission Availability: the capacity the reports leave in
+service, capped at the Observed Flow Limit, as a share of that limit,
+averaged over the minutes of the week. It reads the files of
+`download --query unavailability_of_transmission --query crossborder_flows`
+and the Observed Flow Limits (`XKFX`) from the input GDX, so run
+`transmission-flow-limit` first.
+
+- Only the latest revision of each report counts, cancelled reports are
+  dropped, and rows the download repeats exactly count once. Planned and
+  forced outages both count. Where reports overlap, the lowest remaining
+  capacity holds.
+- Reports on an "Operational Security" asset are dropped: Svenska kraftnät
+  and Fingrid file year-long operational security limits on the Swedish and
+  Finnish borders as planned maintenance, and a TSO limiting a border for
+  its own grid is not an outage.
+- A border made of several ENTSO-E zone pairs (e.g. one to Italy, whose
+  bidding zones are one Canonical Region) sums the pairs' remaining
+  capacities; a pair without a report at that time counts its largest
+  reported capacity.
+- A direction is rated only if all three hold. Every other direction keeps a
+  rating of 1.
+  - Its largest reported capacity is at least `--min-reported-share` (0.5)
+    of its Observed Flow Limit. Smaller values report a single line of the
+    border (0 then means one circuit is out, not the border).
+  - It isn't a border of Core's flow-based market coupling (AT, BE, CZ, DE,
+    FR, HR, HU, NL, PL, RO, SI, SK on both sides), whose reports give no
+    border capacity.
+  - Observed flow exceeded the reported capacity, by more than 10 MW or 2%
+    of the largest report, in less than `--max-exceeded-share` (0.2) of the
+    hours with a report. More often means the reports don't describe the
+    border's capacity.
+- Every Balmorel line between the two zones gets the direction's rating. A
+  rating of 0 is written as `eps`, since Balmorel reads 0 as 1.
+- The weekly ratings are saved to
+  `backcastoutput/transmission_availability.csv`, and every direction's
+  limit, report counts, filter values and the reason it was not rated to
+  `backcastoutput/transmission_availability_borders.csv`.
+
+The scenario's `data/XKRATE.inc` must include the file after the base
+ratings (the command warns if it doesn't):
+
+```gams
+$if EXIST '../data/XKRATE_ENTSOE.inc' $INCLUDE '../data/XKRATE_ENTSOE.inc';
+```
+
+Transmission Availability is taken from outage reports, never from observed
+flows, so cross-border flows stay a Validation Metric. Flows only decide,
+once per direction and for the whole year, whether its reports are credible,
+and can only remove a rating (see
+[ADR 0016](../adr/0016-transmission-availability-from-outage-reports.md)).
+The [weekly flow cap](#weekly-flow-cap) gives that up for weekly flow energy.
+
+## Weekly flow cap
+
+The `weekly-flow-cap` command writes `<scenario-path>/data/XFLOWCAP_S.inc`:
+one `XFLOWCAP_S` per Balmorel line (`IRRRE`, `IRRRI`) and Backcast Calendar
+week. The value is the direction's Weekly Flow Cap: ENTSO-E's mean observed
+flow in that direction over the week's hours with data, as a share of the
+direction's Observed Flow Limit. It reads the files of
+`download --query crossborder_flows` and the Observed Flow Limits (`XKFX`)
+from the input GDX, so run `transmission-flow-limit` first.
+
+Balmorel's `xflowcap` addon turns the share into a cap on the week's energy
+(a Backcast Calendar week is a Balmorel season):
+
+```gams
+SUM(T, IHOURSINST(S,T) * VX_T(Y,IRE,IRI,S,T))
+  =L= XFLOWCAP_S(IRE,IRI,S) * SUM(T, IHOURSINST(S,T)) * (XKFX(Y,IRE,IRI) + VXKNACCUMNET(Y,IRE,IRI))
+```
+
+Within the week Balmorel places the energy in whichever hours it likes, up
+to each hour's capacity (`XKFX` × `XKRATE`); over the week it moves no more
+than was observed.
+
+- Negative flow values count as 0.
+- A week with flow data in fewer than `--min-hours-share` (0.5) of its hours
+  is not capped, nor is a direction without flow data. Missing data is not
+  zero flow.
+- A share that rounds to 0 is written as `eps`, which closes the direction
+  for the week.
+- Every Balmorel line between the two zones gets the direction's share.
+- The cap has no slack. Zero flow always meets it, so it can't make the
+  model infeasible.
+- `IHOURSINST` weights both sides, so a sampled run caps the sampled hours'
+  weighted energy.
+- The weekly shares, hours with data and mean flows are saved to
+  `backcastoutput/weekly_flow_cap.csv`.
+
+The backcast's option files switch the addon on as soon as the file exists
+(the command warns if `model/balopt.opt` doesn't):
+
+```gams
+$if EXIST '../data/XFLOWCAP_S.inc' $Setglobal XFLOWCAP yes
+```
+
+Delete `XFLOWCAP_S.inc` to run without the cap.
+
+The Weekly Flow Cap is the one Calibration Input taken from a Validation
+Metric. It fixes the ceiling of each direction's weekly flow energy by
+construction, so with the cap on, Flow Validation is evidence only for
+weekly under-use and the shape of the flow within the week, and a run without
+the cap is the test of trade (see
+[ADR 0017](../adr/0017-weekly-flow-cap-from-observed-flows.md)). In 2023, 172
+of the 179 directions with an Observed Flow Limit are capped, 565 TWh at a
+limit-weighted mean share of 0.28.
+
 ## Must-run floor
 
 The `must-run-floor` command writes the data of Balmorel's `MUSTRUN` addon
@@ -356,9 +491,12 @@ Caveats:
 - ENTSO-E actual load is total load. It includes demand that Balmorel
   models endogenously: heat pumps, electric boilers, EV charging and
   electrolysis. Using its shape for the exogenous users counts part of
-  their temperature and time-of-day variation twice. For a backcast this is
-  a much smaller error than the corrupt profiles. A cleaner option is to
-  subtract an estimate of those loads first.
+  their temperature and time-of-day variation twice: in
+  `backcast_PABFHMTP_R2023`, +42.5 TWh too much load in December–February
+  and −27.1 TWh too little in June–August. From the second run of a year
+  on, `demand-level` replaces the profile with the netted demand profile,
+  which subtracts the previous run's own heating hour by hour (see
+  [Netted demand profile](#netted-demand-profile)).
 - The demand profile is a Calibration Input: the load-shape correlation in
   [Backcast validation](../postprocessing/validating_backcast.md) is no
   longer independent evidence. Only the annual level and the endogenous
@@ -393,9 +531,14 @@ ENTSO-E's, if the run's heating and losses stay as they were. They respond to pr
 
 1. **Iteration 0**: a solved full-year backcast. For a new Backcast Year,
    generate the level with `--heat eurostat` first (below), and solve.
-2. Run `format` on the solved run. It writes
-   `backcastoutput/balmorel_load.csv`, which `demand-level` reads by
-   default (`--load-results` to read another).
+2. Run `format` on the solved run (`--scenario-name` if it isn't
+   `<folder>_R<year>`). It writes `backcastoutput/balmorel_load.csv`,
+   which `demand-level` reads by default, so `demand-level` takes the run
+   formatted last. To take another run without formatting it, give
+   `demand-level --scenario-name <name>` (the run as in
+   `model/MainResults_<name>.gdx`, read from there unless it is the
+   formatted run; the cache is left as it is), or `--load-results PATH`
+   for a `balmorel_load.csv` elsewhere.
 3. Run `demand-level` (`--heat model` is the default) and solve again.
 4. Repeat 2-3 for as long as you like. The command prints the previous
    run's residual, X_k less that run's exogenous load, summed over Europe
@@ -440,6 +583,49 @@ sampled run).
   losses (`OtherDistLossTWh`), exogenous load (`PrevExoTWh`) and
   `ResidualTWh`, and Balmorel's electric heating less Eurostat's
   (`E2H_minus_H_TWh`).
+
+### Netted demand profile
+
+With `--heat model`, `demand-level` does the netting above hour by hour,
+and rewrites `DE_VAR_T_ENTSOE.inc` as well
+([ADR 0019](../adr/0019-demand-profile-iterated-net-of-the-models-own-heating.md)):
+
+X_{k,t} = (L_{k,t} − T_{k,t} − E_{k,t} − O_{k,t})(1 − d_k)
+
+with the previous run's terms taken per hour from `balmorel_load.csv`.
+
+- ENTSO-E's load is cleaned first, as for the observed demand profile:
+  hours outside 0.2–3 times the median are interpolated, and a zone with
+  more than 2% of them is not netted. X itself is not cleaned.
+- X, floored at 0, becomes the `DE_VAR_T` of every user the region has `DE`
+  for (`OTHER`, `RESE` and `PII`). The shape of its whole exogenous demand
+  is therefore X.
+- The level is X's mean times 8760, so the level and the profile are one
+  series. Balmorel's load is then ENTSO-E's in every hour, as long as the
+  run's heating and losses stay as they were. Both are iterated together.
+- DE4-* share DE's netted profile. LU takes its share of DE_LU's load hour
+  by hour, as its level does.
+- Regions whose level isn't written, or whose ENTSO-E load fails the check
+  (AL, BA in 2023), keep the observed demand profile, which is written into
+  the same file. The command also adds the file's `$include` to
+  `DE_VAR_T.inc` if a weather-year run removed it.
+- `--no-net-profile` writes the level only.
+
+The summary adds, per country:
+
+- `HourlyResidualTWh`: X less the previous run's exogenous load, summed in
+  absolute terms over hours and zones.
+- `FlooredHours` and `FlooredTWh`: the hours where X was below 0 and their
+  energy (2 hours in IT, about 0 TWh, in the 2023 dry run).
+- `WinterSummerLoad` and `WinterSummerNetted`: the December–February mean
+  over the June–August mean, of ENTSO-E's load and of X.
+
+Where Balmorel's electric heating is wrong, X carries the error. IT's
+netted profile is 0.56 times as high in winter as in summer, against 0.98
+for its load, so the ratio gap is part of the electric-heating finding.
+The command prints the hourly residual summed over countries. The first
+netted step from `backcast_PABFHMTP_R2023` starts from 192 TWh, against
+8.1 TWh annual.
 
 `--heat eurostat` leaves out the electricity Eurostat reports for heating
 instead of E_k, with no T_k or O_k: households' space and water
@@ -512,8 +698,15 @@ Daily prices apply to the UTC calendar day on the Backcast Calendar,
 carrying the last price forward over weekends and holidays. Two files are
 written to `<scenario-path>/data/`:
 
-- `FUELPRICE.inc` — the (S,T)-resolved NATGAS and COAL prices.
+- `FUELPRICE_SERIES.inc` — the (S,T)-resolved NATGAS and COAL prices.
 - `FUELPRICE_CONSTANT.inc` — flags every other fuel as constant over the year.
+
+The scenario's own `FUELPRICE.inc` replaces base's, so it is what provides
+the annual prices of every other fuel. pybalmorel leaves its contents alone
+and only appends an `$if EXIST` include of `FUELPRICE_SERIES.inc` at its
+end; a scenario without one gets one that includes base's `FUELPRICE.inc`
+first. A `FUELPRICE.inc` that still holds the series tables (written by an
+earlier pybalmorel) is refused: delete the tables from it and run again.
 
 Only natural gas and coal are covered; oil is not covered yet. For annual
 averages instead, see the
@@ -552,7 +745,7 @@ when Balmorel would ignore what they wrote:
 - **API Key**: set `ENTSOE_API_KEY` in `.env`, or provide it when prompted.
 - **GAMS Path**: set `GAMS_SYSTEM_DIR` in `.env` for Balmorel result processing.
 - **Output**: raw ENTSO-E data in `<entsoe-data-path>`; Eurostat data in
-  `<scenario-path>/eurostatdata/`; XKFX, GKRATE, MUSTRUN, WNDFLH, SOLEFLH, DE,
+  `<scenario-path>/eurostatdata/`; XKFX, XKRATE, GKRATE, MUSTRUN, WNDFLH, SOLEFLH, DE,
   DE_VAR_T, fuel price and CO2 tax overrides written to `<scenario-path>/data/`;
   summaries and validation data in `<scenario-path>/backcastoutput/`.
 
@@ -561,7 +754,9 @@ when Balmorel would ignore what they wrote:
 1. Raw ENTSO-E data fetched via `pybalmorel.entsoe` (`download`) and saved
    as CSV.
 2. The XKFX override is computed from the ENTSO-E flows
-   (`transmission-flow-limit`), the GKRATE overrides from the ENTSO-E
+   (`transmission-flow-limit`), the XKRATE overrides from the transmission
+   outage reports (`transmission-availability`), the XFLOWCAP_S caps from the
+   observed weekly flows (`weekly-flow-cap`), the GKRATE overrides from the ENTSO-E
    nuclear output (`nuclear-availability`) and from installed capacity and
    outages (`thermal-availability`), the MUSTRUN files from output and
    prices (`must-run-floor`), the WNDFLH and SOLEFLH overrides from wind

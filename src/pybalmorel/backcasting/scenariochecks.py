@@ -105,7 +105,7 @@ def check_hardcoded_fuelprices(
 
     HYDROGEN_FUELPRICE.inc assigns FUELPRICE_HYDROGEN, which overrides
     IFUELPRICE wherever it is nonzero - a hardcoded COAL or NATGAS price there
-    silently replaces the generated FUELPRICE.inc.
+    silently replaces the generated FUELPRICE_SERIES.inc.
 
     Args:
         balmorel_scenario_path (str | Path): The scenario folder.
@@ -134,7 +134,7 @@ def check_hardcoded_fuelprices(
     if offending:
         print(
             f"Warning: {inc_path} assigns prices for {fuels} - these override "
-            "the generated FUELPRICE.inc. Remove them for a backcast:\n  "
+            "the generated FUELPRICE_SERIES.inc. Remove them for a backcast:\n  "
             + "\n  ".join(offending)
         )
 

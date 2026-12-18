@@ -18,10 +18,10 @@ comparison comes out empty.
 ```bash
 # Fetch and format data for validation
 python -m pybalmorel.backcasting format \
-    <balmorel-scenario> \
     <balmorel-scenario-path> \
     <entsoe-data-path> \
     <year> \
+    [--scenario-name <folder>_R<year>] \
     [--elpriceaggfunc mean] \
     [--overwrite] \
     [--allow-unmapped]
@@ -47,11 +47,19 @@ Plot options:
 
 `format` options:
 
+- `--scenario-name` — the run to compare, as in
+  `<scenario-path>/model/MainResults_<scenario-name>.gdx`. Defaults to
+  `<folder>_R<year>`, e.g. `backcast_R2023` for the folder `backcast`: the
+  name of a rolling-horizon run. If that file doesn't exist, `format` lists
+  the scenario names that do. `backcastoutput/` holds one run at a time, so
+  `statistics` and the plot commands show the run formatted last.
 - `--elpriceaggfunc` — how electricity prices are aggregated across the
   sub-regions of a canonical zone (any pandas aggregation, e.g. `mean`,
   `max`). Defaults to `mean`.
 - `--overwrite` — regenerate the cached `.csv` files in
-  `<scenario-path>/backcastoutput/` instead of reusing them.
+  `<scenario-path>/backcastoutput/` instead of reusing them. The cache is
+  read again anyway when it holds another run than `--scenario-name`
+  (`balmorel_scenario_name.txt` records which).
 - `--allow-unmapped` — compare technologies without a category as
   `Unmapped` instead of stopping (see
   [Technology categories](#technology-categories)).
@@ -161,7 +169,13 @@ with. Depending on which preparation commands were run:
 - **Demand profiles**
   ([`demand-profile`](../preprocessing/preparing_backcast.md#demand-profiles)):
   the load-shape correlation that `statistics` prints compares observed
-  load with itself, up to Balmorel's endogenous demand.
+  load with itself, up to Balmorel's endogenous demand. With the netted
+  demand profile
+  ([`demand-level --heat model`](../preprocessing/preparing_backcast.md#netted-demand-profile))
+  the hourly load matches ENTSO-E's up to the previous run's hourly
+  residual. The netted profile's winter/summer ratio against the load's
+  (`WinterSummerNetted`, `WinterSummerLoad`) is then part of the
+  electric-heating finding.
 - **Demand level**
   ([`demand-level`](../preprocessing/preparing_backcast.md#demand-level)):
   a country's annual load matches ENTSO-E's up to the previous run's
@@ -183,6 +197,13 @@ with. Depending on which preparation commands were run:
   annual nuclear output and the bottom of the fossil mix are set. Prices,
   flows, the fossil mix above the floor, and the timing of nuclear and
   hydro output within the year stay Validation Metrics.
+- **Weekly flow cap**
+  ([`weekly-flow-cap`](../preprocessing/preparing_backcast.md#weekly-flow-cap)):
+  no direction's weekly flow energy can exceed the observed one, since the
+  cap is taken from it. Only weekly under-use and the flow's shape within the
+  week remain evidence on trade; prices are the main evidence instead. Run
+  without `XFLOWCAP_S.inc` to test trade
+  ([ADR 0017](../adr/0017-weekly-flow-cap-from-observed-flows.md)).
 
 ## Flow validation
 
@@ -202,7 +223,11 @@ of the limit. ENTSO-E exceeds the limit in about 1% of its flowing hours by
 construction, while Balmorel cannot. If Balmorel sits at the limit far more
 often than ENTSO-E does, the Observed Flow Limit is binding more than it did
 in reality. The
-`flows` command plots duration curves per border.
+`flows` command plots duration curves per border. With the
+[weekly flow cap](../preprocessing/preparing_backcast.md#weekly-flow-cap) on,
+a border's weekly energy can't exceed ENTSO-E's, except in the weeks and
+directions without enough flow data to be capped; the correlation and the
+hours at the limit still test where in the week Balmorel trades.
 
 ENTSO-E flows are physical, including loop flows, while Balmorel's are
 commercial. Some borders will therefore mismatch for reasons the model

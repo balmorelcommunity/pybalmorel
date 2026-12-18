@@ -504,6 +504,30 @@ def test_generation_ignores_actual_consumption(tmp_path):
     assert entsoe_to_category["Hydro Pumped Storage"] == "Storage"
 
 
+def test_monthly_prices_are_time_weighted_with_backcast_calendar_coverage():
+    from pybalmorel.backcasting.__main__ import POOLED_REGION, monthly_prices
+
+    # The 2023 Backcast Calendar starts Monday 2 January, so January has 30 x 24 hours
+    prices = pd.DataFrame({
+        "Region": ["DK1", "DK1", "DK1", "FR"],
+        "Time": [
+            "2023-01-31 22:00:00+00:00", "2023-01-31 23:00:00+00:00",
+            "2023-02-01 00:00:00+00:00", "2023-01-31 23:00:00+00:00",
+        ],
+        "ENTSOE": [10.0, 20.0, 30.0, 60.0],
+        "BALMOREL": [1.0, 2.0, 3.0, np.nan],  # FR's hour lacks Balmorel, so it is left out
+    })
+
+    monthly = monthly_prices(prices, 2023).set_index(["Region", "Month"])
+
+    assert monthly.loc[("DK1", 1), ["ENTSOE", "BALMOREL"]].tolist() == pytest.approx([15.0, 1.5])
+    assert monthly.loc[("DK1", 1), "Coverage"] == pytest.approx(2 / 720)
+    assert monthly.loc[("DK1", 2), "Hours"] == 1
+    assert "FR" not in monthly.index.get_level_values("Region")
+    assert monthly.loc[(POOLED_REGION, 1), "ENTSOE"] == pytest.approx(15.0)
+    assert monthly.index[0][0] == POOLED_REGION
+
+
 def test_neighbour_pairs_are_symmetric_and_include_missing_borders():
     pairs = neighbour_pairs(["FR", "BE", "10YDK-1--------W", "DE_LU", "GR", "10Y1001A1001A788", "XK", "AL"])
 
@@ -527,6 +551,7 @@ def test_neighbour_pairs_are_symmetric_and_include_missing_borders():
             ["--query", "installed_generation_capacity", "--query", "unavailability_of_generation_units"],
             ["installed_generation_capacity", "unavailability_of_generation_units"],
         ),
+        (["--query", "unavailability_of_transmission"], ["unavailability_of_transmission"]),
     ],
 )
 def test_download_command(tmp_path, monkeypatch, args, expected):
@@ -546,6 +571,13 @@ def test_download_command(tmp_path, monkeypatch, args, expected):
         "fetch_annual_transmission_data",
         lambda query, pairs, year, path, api_key: calls.append((query, year)),
     )
+
+    def fetch_outages(pairs, year, path, api_key, start, end):
+        # Outage reports are fetched on the Backcast Calendar, not the calendar year
+        assert (start, end) == (first_monday(year), first_monday(year) + pd.Timedelta(weeks=52))
+        calls.append(("unavailability_of_transmission", year))
+
+    monkeypatch.setattr(entsoe_module, "fetch_annual_transmission_outages", fetch_outages)
 
     data_path = tmp_path / "entsoedata"
     result = CliRunner().invoke(main, ["download", str(data_path), "2023", *args])
@@ -1094,9 +1126,11 @@ def test_balmorel_prices_are_converted_to_the_backcast_year():
     assert prices["Value"].iloc[0] == 100.0
 
 
-def _write_balmorel_cache(scenario_path, year: int = 2023) -> None:
+def _write_balmorel_cache(scenario_path, year: int = 2023, scenario_name: str | None = "sc") -> None:
     cache = scenario_path / "backcastoutput"
     cache.mkdir(parents=True)
+    if scenario_name is not None:
+        (cache / "balmorel_scenario_name.txt").write_text(scenario_name)
     st = {"Year": year, "Season": "S01", "Time": "T001"}
     pd.DataFrame([{**st, "Region": "DE4-E", "Value": 100.0}]).to_csv(
         cache / "balmorel_prices.csv", index=False
@@ -1163,6 +1197,44 @@ def test_lu_load_and_generation_are_compared_inside_de_but_its_price_is_not(tmp_
     assert set(table.Region) == {"DE"}
     totals = table.set_index("Category").loc["Total compared"]
     assert totals.BALMOREL == pytest.approx(1050.0 / 1e6)
+
+
+def test_default_scenario_name_is_the_folder_and_rolling_year(tmp_path, monkeypatch):
+    from pybalmorel.backcasting.__main__ import default_scenario_name
+
+    scenario = tmp_path / "backcast"
+    scenario.mkdir()
+    assert default_scenario_name(scenario, 2023) == "backcast_R2023"
+    monkeypatch.chdir(scenario)
+    assert default_scenario_name(".", 2023) == "backcast_R2023"
+
+
+@pytest.mark.parametrize("cached_scenario", ["backcast_R2023", None])
+def test_the_cache_of_another_run_is_not_reused(tmp_path, cached_scenario):
+    from pybalmorel.backcasting.__main__ import load_balmorel_data
+
+    _write_balmorel_cache(tmp_path, scenario_name=cached_scenario)
+    (tmp_path / "model").mkdir()
+    (tmp_path / "model" / "MainResults_backcast_R2023.gdx").touch()
+
+    # Reading the requested run's MainResults, which is missing, is what fails
+    with pytest.raises(FileNotFoundError, match="MainResults_backcast_SPR_R2023.gdx"):
+        load_balmorel_data("backcast_SPR_R2023", str(tmp_path), 2023, False)
+    if cached_scenario is not None:
+        _, prices, *_ = load_balmorel_data(cached_scenario, str(tmp_path), 2023, False)
+        assert prices.Value.tolist() == [100.0]
+
+
+def test_missing_mainresults_lists_the_scenario_names(tmp_path):
+    from pybalmorel.backcasting.__main__ import load_balmorel_data
+
+    (tmp_path / "model").mkdir()
+    for name in ["backcast_R2023", "backcast_F2023"]:
+        (tmp_path / "model" / f"MainResults_{name}.gdx").touch()
+
+    with pytest.raises(FileNotFoundError, match="backcast_F2023, backcast_R2023"):
+        load_balmorel_data("backcast_R2024", str(tmp_path), 2024, False)
+    assert not (tmp_path / "backcastoutput").exists()
 
 
 def test_storage_and_flexibility_is_split():
@@ -1288,7 +1360,17 @@ def test_dark_generation_bars_use_the_dark_category_colours():
     assert all(bar.get_edgecolor() == to_rgba(THEMES["dark"]["surface"]) for bar in ax.patches)
 
 
-def test_generation_per_region_ticks_are_regions_with_balmorel_left_of_entsoe():
+@pytest.mark.parametrize(
+    "normalise, left_expected, right_expected, ylabel",
+    [
+        (False, [4.0 / 1e6, 2.0 / 1e6], [5.0 / 1e6, 3.0 / 1e6], "Generation (TWh)"),
+        # Each bar is normalised to its own total in the region
+        (True, [4.0 / 6.0 * 100, 2.0 / 6.0 * 100], [5.0 / 8.0 * 100, 3.0 / 8.0 * 100], "Share of annual generation (%)"),
+    ],
+)
+def test_generation_per_region_ticks_are_regions_with_balmorel_left_of_entsoe(
+    normalise, left_expected, right_expected, ylabel
+):
     import matplotlib
 
     matplotlib.use("Agg")
@@ -1302,7 +1384,7 @@ def test_generation_per_region_ticks_are_regions_with_balmorel_left_of_entsoe():
         ),
     )
 
-    fig, ax = plot_bar_chart(generation, ["Technology"], per_region=True)
+    fig, ax = plot_bar_chart(generation, ["Technology"], per_region=True, normalise=normalise)
 
     assert [label.get_text() for label in ax.get_xticklabels()] == ["DE", "DK"]
     legend_labels = [text.get_text() for text in ax.get_legend().get_texts()]
@@ -1312,10 +1394,67 @@ def test_generation_per_region_ticks_are_regions_with_balmorel_left_of_entsoe():
     de_bars = [bar for bar in ax.patches if abs(bar.get_x() + bar.get_width() / 2 - tick) < 0.5]
     left = [bar.get_height() for bar in de_bars if bar.get_x() + bar.get_width() / 2 < tick]
     right = [bar.get_height() for bar in de_bars if bar.get_x() + bar.get_width() / 2 > tick]
-    assert left == pytest.approx([4.0 / 1e6, 2.0 / 1e6])
-    assert right == pytest.approx([5.0 / 1e6, 3.0 / 1e6])
+    assert left == pytest.approx(left_expected)
+    assert right == pytest.approx(right_expected)
+    assert ax.get_ylabel() == ylabel
     texts = [text.get_text() for text in ax.texts]
     assert any("Left: Balmorel" in text and "Right: ENTSO-E" in text for text in texts)
+
+
+def _two_region_generation() -> pd.DataFrame:
+    return pd.DataFrame(
+        {"ENTSOE": [5.0, 3.0, 7.0, 1.0], "BALMOREL": [4.0, 2.0, 6.0, 2.0]},
+        index=pd.MultiIndex.from_product(
+            [["DE", "DK"], ["Fossil Solid", "Wind"], _hours(1)],
+            names=["Region", "Technology", "Time"],
+        ),
+    )
+
+
+def test_normalised_total_generation_bars_sum_to_100():
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from pybalmorel.backcasting.__main__ import plot_bar_chart
+
+    fig, ax = plot_bar_chart(_two_region_generation(), ["Technology"], normalise=True)
+
+    # Two bars (ENTSOE, BALMOREL), each of two segments, in the order of the legend
+    heights = [bar.get_height() for bar in ax.patches]
+    assert heights[0] + heights[2] == pytest.approx(100)
+    assert heights[1] + heights[3] == pytest.approx(100)
+    assert ax.get_ylim() == (0, 100)
+
+
+def test_normalise_without_categories_raises():
+    from pybalmorel.backcasting.__main__ import plot_bar_chart
+
+    with pytest.raises(Exception, match="columns_to_keep"):
+        plot_bar_chart(_two_region_generation(), per_region=True, normalise=True)
+
+
+def test_generation_command_saves_absolute_and_normalised_plots(tmp_path):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    from click.testing import CliRunner
+    from pybalmorel.backcasting.__main__ import main
+
+    scenario = tmp_path / "backcast"
+    (scenario / "backcastoutput").mkdir(parents=True)
+    _two_region_generation().to_csv(scenario / "backcastoutput" / "generation.csv")
+    output_dir = tmp_path / "plots"
+
+    result = CliRunner().invoke(
+        main, ["generation", str(scenario), "--output-dir", str(output_dir)]
+    )
+
+    assert result.exit_code == 0, result.output
+    assert sorted(path.name for path in output_dir.iterdir()) == [
+        "generation.png",
+        "generation_per_region.png",
+        "generation_per_region_normalised.png",
+    ]
 
 
 @pytest.mark.parametrize("style, corner_alpha", [("light", 1.0), ("dark", 0.0)])
@@ -1338,6 +1477,32 @@ def test_price_duration_command_saves_in_the_output_dir(tmp_path, style, corner_
 
     assert result.exit_code == 0, result.output
     assert mpimg.imread(output_dir / "price_duration_curves.png")[0, 0, 3] == corner_alpha
+
+
+@pytest.mark.parametrize("cached_name, expected", [("backcast_PA_R2023", "backcast_PA_R2023"), (None, "backcast")])
+def test_price_duration_title_names_the_formatted_run(tmp_path, monkeypatch, cached_name, expected):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from click.testing import CliRunner
+    import pybalmorel.backcasting.__main__ as cli
+
+    scenario = tmp_path / "backcast"
+    (scenario / "backcastoutput").mkdir(parents=True)
+    _synthetic_prices().to_csv(scenario / "backcastoutput" / "prices.csv", index=False)
+    if cached_name is not None:
+        (scenario / "backcastoutput" / "balmorel_scenario_name.txt").write_text(cached_name)
+    titles = []
+    monkeypatch.setattr(
+        cli, "plot_price_duration_curves", lambda prices, title, *args: (titles.append(title), (plt.figure(), None))[1]
+    )
+
+    result = CliRunner().invoke(cli.main, ["price-duration", str(scenario), "--output-dir", str(tmp_path / "plots")])
+
+    assert result.exit_code == 0, result.output
+    # Without a recorded run, the scenario folder names it
+    assert titles and titles[0].endswith(f"— {expected} vs ENTSO-E day-ahead")
 
 
 # %% ------------------------------- ###
@@ -2382,3 +2547,840 @@ def test_model_heat_header_names_the_previous_run(tmp_path):
     content = (tmp_path / "DE_ENTSOE.inc").read_text()
     assert "other than on exogenous demand of backcast_R2023" in content
     assert "ENDOGENOUS_ELECT2HEAT" in content
+
+
+# %% ------------------------------- ###
+###  15b. Netted demand profile      ###
+### ------------------------------- ###
+
+
+def _calendar_index():
+    from pybalmorel.backcasting.calendar import SEASONS, TERMS
+
+    return pd.MultiIndex.from_product([SEASONS, TERMS], names=["Season", "Term"])
+
+
+def _winter(year=2023):
+    """True in the December-February hours of the Backcast Calendar."""
+    from pybalmorel.backcasting.calendar import backcast_calendar
+
+    return backcast_calendar(year)["Timestamp"].dt.month.isin([12, 1, 2]).to_numpy()
+
+
+def _previous_hourly(values: dict[tuple[str, str], object], scenario="backcast_R2023") -> pd.DataFrame:
+    """previous_run_hourly's frame: (category, region) -> MWh per hour (scalar or 8736 values), others 0."""
+    regions = sorted({region for _, region in values})
+    columns = pd.MultiIndex.from_product([["EXO", "E2H", "TLoss", "DLoss"], regions], names=["Category", "Region"])
+    frame = pd.DataFrame(0.0, index=_calendar_index(), columns=columns)
+    for key, value in values.items():
+        frame[key] = value
+    frame.attrs["scenario"] = scenario
+    return frame
+
+
+def test_previous_run_hourly_keeps_every_hour_and_sums_to_the_annual_run(tmp_path):
+    from pybalmorel.backcasting.demand import previous_run_heat, previous_run_hourly
+
+    file = _write_load_results(
+        tmp_path, [("DK1", "EXOGENOUS", 2.0), ("DK1", "ENDOGENOUS_ELECT2HEAT", 0.5), ("NO1", "TRANS_LOSSES", 0.1)]
+    )
+
+    hourly = previous_run_hourly(file, 2023)
+
+    assert hourly.shape == (8736, 8)
+    assert hourly.index.names == ["Season", "Term"]
+    assert hourly[("E2H", "DK1")].tolist() == [0.5] * 8736
+    assert hourly[("EXO", "NO1")].sum() == 0.0
+    assert previous_run_heat(hourly, 2023).equals(previous_run_heat(file, 2023))
+    assert hourly.attrs["scenario"] == "backcast_R2023"
+
+
+def test_previous_run_hourly_takes_the_files_contents_too(tmp_path):
+    from pybalmorel.backcasting.demand import previous_run_hourly
+
+    file = _write_load_results(tmp_path, [("DK1", "EXOGENOUS", 2.0), ("DK1", "ENDOGENOUS_ELECT2HEAT", 0.5)])
+
+    from_frame = previous_run_hourly(pd.read_csv(file), 2023)
+
+    pd.testing.assert_frame_equal(from_frame, previous_run_hourly(file, 2023))
+    assert from_frame.attrs["scenario"] == "backcast_R2023"
+    with pytest.raises(ValueError, match="previous run's load is for 2023, not 2024"):
+        previous_run_hourly(pd.read_csv(file), 2024)
+
+
+def _cache_load_results(scenario_path, scenario_name: str):
+    """backcastoutput/ with `scenario_name`'s balmorel_load.csv, as `format` caches it."""
+    cache = scenario_path / "backcastoutput"
+    cache.mkdir(parents=True)
+    _write_load_results(cache, [("DK1", "EXOGENOUS", 2.0)], scenario=scenario_name)
+    (cache / "balmorel_scenario_name.txt").write_text(scenario_name)
+
+
+def test_run_demand_is_read_from_the_cache_only_if_it_is_that_runs(tmp_path, monkeypatch):
+    import pybalmorel.backcasting.__main__ as cli
+
+    _cache_load_results(tmp_path, "backcast_PA_R2023")
+    cached_load = (tmp_path / "backcastoutput" / "balmorel_load.csv").read_text()
+
+    def fake_mainresults(scenario_folder_path, scenario_name):
+        load = pd.read_csv(tmp_path / "backcastoutput" / "balmorel_load.csv").assign(Scenario=scenario_name)
+        other_year = load.head(3).assign(Year="2024")
+
+        class FakeResults:
+            def get_result(self, symbol):
+                assert symbol == "EL_DEMAND_YCRST"
+                return pd.concat([load.astype({"Year": str}), other_year])
+
+        return FakeResults()
+
+    monkeypatch.setattr(cli, "run_mainresults", fake_mainresults)
+
+    assert cli.load_run_demand(tmp_path, "backcast_PA_R2023", 2023).Scenario.unique().tolist() == ["backcast_PA_R2023"]
+    other = cli.load_run_demand(tmp_path, "backcast_F2023", 2023)
+    assert other.Scenario.unique().tolist() == ["backcast_F2023"]
+    assert other.Year.unique().tolist() == ["2023"]
+    # Reading another run leaves the cache of `format` as it was
+    assert (tmp_path / "backcastoutput" / "balmorel_load.csv").read_text() == cached_load
+    assert cli.cached_scenario_name(tmp_path) == "backcast_PA_R2023"
+
+
+def test_run_demand_of_a_run_without_mainresults_lists_the_scenario_names(tmp_path):
+    from pybalmorel.backcasting.__main__ import load_run_demand
+
+    _cache_load_results(tmp_path, "backcast_PA_R2023")
+    (tmp_path / "model").mkdir()
+    (tmp_path / "model" / "MainResults_backcast_PA_R2023.gdx").touch()
+
+    with pytest.raises(FileNotFoundError, match="MainResults_backcast_F2023.gdx.*: backcast_PA_R2023"):
+        load_run_demand(tmp_path, "backcast_F2023", 2023)
+
+
+@pytest.mark.parametrize(
+    "args, expected",
+    [([], None), (["--scenario-name", "backcast_PA_R2023"], "backcast_PA_R2023")],
+)
+def test_demand_level_takes_the_previous_run_by_scenario_name(tmp_path, monkeypatch, args, expected):
+    from click.testing import CliRunner
+    import pybalmorel.backcasting.__main__ as cli
+    import pybalmorel.backcasting.demand as demand
+
+    scenario = tmp_path / "backcast"
+    _cache_load_results(scenario, "backcast_PA_R2023")
+    received = {}
+    monkeypatch.setattr(cli, "load_observed_load", lambda *args: pd.DataFrame({"DK_1": [1.0]}))
+    monkeypatch.setattr(
+        demand, "generate_demand_level", lambda folder, name, *args, **kwargs: received.update(kwargs, name=name)
+    )
+
+    result = CliRunner().invoke(cli.main, ["demand-level", str(scenario), str(tmp_path), "2023", *args])
+
+    assert result.exit_code == 0, result.output
+    assert received["name"] == "backcast"
+    if expected is None:
+        # Without a name, generate_demand_level reads the run `format` cached last
+        assert received["load_results"] is None
+    else:
+        assert received["load_results"].Scenario.unique().tolist() == [expected]
+
+
+@pytest.mark.parametrize(
+    "args, message",
+    [(["--load-results", "balmorel_load.csv"], "not both"), (["--heat", "eurostat"], "only --heat model")],
+)
+def test_demand_level_scenario_name_needs_model_heat_and_no_load_results(tmp_path, args, message):
+    from click.testing import CliRunner
+    from pybalmorel.backcasting.__main__ import main
+
+    result = CliRunner().invoke(
+        main, ["demand-level", str(tmp_path / "backcast"), str(tmp_path), "2023", "--scenario-name", "x", *args]
+    )
+
+    assert result.exit_code == 2
+    assert message in result.output
+
+
+def test_netted_load_is_the_model_heat_level_hour_by_hour():
+    from pybalmorel.backcasting.demand import demand_levels, netted_load
+
+    winter = _winter()
+    load = pd.DataFrame({"DK1": np.where(winter, 3000.0, 2000.0)}, index=_calendar_index())
+    e2h = np.where(winter, 600.0, 100.0)
+    # Distribution losses on exogenous demand at d, plus 20 MW on wind output
+    previous = _previous_hourly(
+        {("EXO", "DK1"): 1900.0, ("E2H", "DK1"): e2h, ("TLoss", "DK1"): 30.0,
+         ("DLoss", "DK1"): 1900.0 * 0.05 / 0.95 + 20.0}
+    )
+    de, disloss = _de([("DK1", "OTHER", 12e6), ("DK1", "RESE", 6e6)]), _disloss({"DK1": 0.05})
+
+    netted, exo = netted_load(load, previous, de, disloss, 2023)
+
+    expected = (load["DK1"] - 30.0 - e2h - 20.0) * 0.95
+    assert netted["DK1"].to_numpy() == pytest.approx(expected.to_numpy())
+    assert exo["DK1"].tolist() == [1900.0] * 8736
+    # Its mean over Balmorel's year is the model-heat level for the same load: one series
+    levels, _ = demand_levels(
+        de, disloss, pd.Series({"DK1": load["DK1"].mean() * 8760}),
+        _balances({"DK": {"FC_E": 21000.0, **HEATING_GWH}}), 2023, heat="model",
+        previous=_previous({"DK1": (1900.0 * 8736, e2h.sum(), 30.0 * 8736, (1900.0 * 0.05 / 0.95 + 20.0) * 8736)}),
+    )
+    assert levels["Value"].sum() == pytest.approx(netted["DK1"].mean() * 8760)
+
+
+def test_netted_load_sums_de4_to_de_and_nets_shared_lu_on_its_own():
+    from pybalmorel.backcasting.demand import netted_load, split_shared_load
+
+    load = split_shared_load(
+        pd.DataFrame({"DE": 50000.0}, index=_calendar_index()),
+        _balances({"DE": {"FC_E": 480000.0}, "LU": {"FC_E": 20000.0}}),
+    )
+    previous = _previous_hourly(
+        {("E2H", "DE4-E"): 1000.0, ("E2H", "DE4-W"): 3000.0, ("TLoss", "DE4-W"): 500.0, ("E2H", "LU"): 100.0}
+    )
+    de = _de([("DE4-E", "OTHER", 1e8), ("DE4-W", "OTHER", 3e8), ("LU", "OTHER", 6e6)])
+
+    netted, _ = netted_load(load, previous, de, _disloss({}), 2023)
+
+    assert set(netted.columns) == {"DE", "LU"}
+    assert netted["DE"].iloc[0] == pytest.approx(50000.0 * 0.96 - 4500.0)
+    assert netted["LU"].iloc[0] == pytest.approx(50000.0 * 0.04 - 100.0)
+
+
+def test_netting_summary_reports_the_hourly_residual_floor_and_seasonal_shape():
+    from pybalmorel.backcasting.demand import netting_summary
+
+    winter = _winter()
+    load = pd.DataFrame(
+        {"NO1": np.where(winter, 400.0, 200.0), "NO2": 100.0, "DK1": 100.0}, index=_calendar_index()
+    )
+    netted = pd.DataFrame({"NO1": np.where(winter, 100.0, 200.0), "NO2": 100.0, "DK1": 100.0}, index=load.index)
+    netted.iloc[0, 2] = -10.0
+    exo = pd.DataFrame({"NO1": 150.0, "NO2": 100.0, "DK1": 100.0}, index=load.index)
+
+    summary = netting_summary(load, netted, exo, 2023).set_index("Country")
+
+    to_year = 8760 / 8736
+    # Summed over the country's regions and hours: NO1 misses by 50 in every hour, NO2 never
+    no = summary.loc["NO"]
+    assert no["HourlyResidualTWh"] == pytest.approx(50.0 * 8736 * to_year / 1e6)
+    assert no["WinterSummerLoad"] == pytest.approx(500.0 / 300.0)
+    assert no["WinterSummerNetted"] == pytest.approx(200.0 / 300.0)
+    assert no["FlooredHours"] == 0
+    dk = summary.loc["DK"]
+    assert dk["FlooredHours"] == 1
+    assert dk["FlooredTWh"] == pytest.approx(10.0 * to_year / 1e6)
+    assert dk["HourlyResidualTWh"] == pytest.approx(110.0 * to_year / 1e6)
+
+
+def test_observed_hourly_load_leaves_out_a_region_with_too_many_implausible_hours():
+    from pybalmorel.backcasting.demand import observed_hourly_load
+
+    hours = backcast_hours(2023)
+    fr = pd.Series(50000.0, index=hours)
+    fr.iloc[100] = np.nan
+    al = pd.Series(800.0, index=hours)
+    al.iloc[:500] = 0.0
+
+    hourly, interpolated = observed_hourly_load(pd.DataFrame({"FR": fr, "AL": al}), 2023)
+
+    assert list(hourly.columns) == ["FR"]
+    assert interpolated == {"FR": 1}
+    assert hourly["FR"].tolist() == [50000.0] * 8736
+
+
+def test_netted_profile_goes_to_every_user_and_the_header_names_the_run(tmp_path):
+    from pybalmorel.backcasting.demand import write_de_var_t_override
+
+    profile = pd.Series(1.0, index=_calendar_index())
+
+    write_de_var_t_override(
+        {"AT": profile, "UK": profile}, ["AT: netted", "UK: input data"], 2023, tmp_path,
+        users={"AT": ["OTHER", "RESE", "PII"]}, previous_scenario="backcast_R2023",
+    )
+
+    content = (tmp_path / "DE_VAR_T_ENTSOE.inc").read_text()
+    assert "DE_VAR_T('AT','PII',SSS,TTT)=DE_VAR_T('AT','OTHER',SSS,TTT);" in content
+    assert "DE_VAR_T('UK','RESE',SSS,TTT)=DE_VAR_T('UK','OTHER',SSS,TTT);" in content
+    assert "'UK','PII'" not in content
+    assert "exogenous demand of backcast_R2023" in content
+
+
+# %% ------------------------------- ###
+###  16. Transmission availability   ###
+### ------------------------------- ###
+
+OUTAGE_NAMESPACE = "urn:iec62325.351:tc57wg16:451-6:outagedocument:3:0"
+NO_OUTAGE_DATA = (
+    b'<Acknowledgement_MarketDocument xmlns="urn:iec62325.351:tc57wg16:451-1:acknowledgementdocument:7:0">'
+    b"<Reason><code>999</code><text>No matching data found for Data item Unavailability</text></Reason>"
+    b"</Acknowledgement_MarketDocument>"
+)
+
+
+def _outage_document(mrid, revision=1, docstatus=None, series=""):
+    status = f"<docStatus><value>{docstatus}</value></docStatus>" if docstatus else ""
+    return (
+        f'<Unavailability_MarketDocument xmlns="{OUTAGE_NAMESPACE}">'
+        f"<mRID>{mrid}</mRID><revisionNumber>{revision}</revisionNumber><type>A78</type>{status}"
+        f"{series}<Reason><code>B18</code><text>Cable fault</text></Reason>"
+        "</Unavailability_MarketDocument>"
+    ).encode()
+
+
+def _outage_series(out_domain, in_domain, periods="", businesstype="A54"):
+    assets = "".join(
+        f"<Asset_RegisteredResource><mRID>10T-{name}</mRID><name>Skagerrak {name}</name>"
+        "<asset_PSRType.psrType>B22</asset_PSRType.psrType></Asset_RegisteredResource>"
+        for name in ("4", "3")
+    )
+    return (
+        f"<TimeSeries><mRID>1</mRID><businessType>{businesstype}</businessType>"
+        f"<in_Domain.mRID>{in_domain}</in_Domain.mRID><out_Domain.mRID>{out_domain}</out_Domain.mRID>"
+        f"<quantity_Measure_Unit.name>MAW</quantity_Measure_Unit.name><curveType>A03</curveType>{assets}"
+        f"{periods}</TimeSeries>"
+    )
+
+
+def _outage_period(start, end, points):
+    return (
+        f"<Available_Period><timeInterval><start>{start}</start><end>{end}</end></timeInterval>"
+        "<resolution>PT1M</resolution>"
+        + "".join(
+            f"<Point><position>{position}</position><quantity>{quantity}</quantity></Point>"
+            for position, quantity in points
+        )
+        + "</Available_Period>"
+    )
+
+
+def _outage_zip(documents):
+    import io
+    import zipfile
+
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for index, document in enumerate(documents):
+            archive.writestr(f"{index}.xml", document)
+    return buffer.getvalue()
+
+
+class _FakeResponse:
+    def __init__(self, content, status_code=200):
+        self.content = content
+        self.text = content.decode(errors="replace")
+        self.status_code = status_code
+
+
+def test_outage_points_hold_until_the_next_position():
+    from pybalmorel.entsoe.outages import parse_transmission_outage_document
+
+    period = _outage_period("2023-01-02T00:00Z", "2023-01-02T03:00Z", [(1, 700), (61, 0)])
+    rows = parse_transmission_outage_document(
+        _outage_document("a", 2, series=_outage_series("DK1", "NO2", period))
+    )
+
+    utc = lambda time: pd.Timestamp(time, tz="UTC")  # noqa: E731
+    assert [(row["start"], row["end"], row["avail_qty"]) for row in rows] == [
+        (utc("2023-01-02 00:00"), utc("2023-01-02 01:00"), 700.0),
+        (utc("2023-01-02 01:00"), utc("2023-01-02 03:00"), 0.0),
+    ]
+    row = rows[0]
+    assert row["docstatus"] == "Active"  # an active document carries no status
+    assert (row["mrid"], row["revision"], row["businesstype"]) == ("a", 2, "Unplanned outage")
+    assert (row["out_domain"], row["in_domain"]) == ("DK1", "NO2")
+    assert row["asset_name"] == "Skagerrak 4|Skagerrak 3"
+    assert row["asset_psrtype"] == "DC Link|DC Link"
+    assert row["reason"] == "Cable fault"
+
+
+def test_outage_zip_keeps_cancelled_documents_and_series_without_periods():
+    from pybalmorel.entsoe.outages import parse_transmission_outage_response
+
+    documents = [
+        _outage_document("a", docstatus="A09", series=_outage_series("DE", "PL")),
+        _outage_document("b", series=_outage_series("DE", "PL")),
+    ]
+    rows, n_documents = parse_transmission_outage_response(_outage_zip(documents))
+
+    assert n_documents == 2
+    assert [(row["mrid"], row["docstatus"], row["avail_qty"]) for row in rows] == [
+        ("a", "Cancelled", None),
+        ("b", "Active", None),
+    ]
+
+
+def test_outage_download_pages_remembers_no_data_and_survives_timeouts(tmp_path, monkeypatch):
+    import requests
+    import pybalmorel.entsoe.outages as outages
+
+    monkeypatch.setattr(outages, "PAGE_SIZE", 2)
+    monkeypatch.setattr(outages.time, "sleep", lambda seconds: None)
+    dk1, no2, fr = zone_eic_code("DK_1"), zone_eic_code("NO_2"), zone_eic_code("FR")
+    period = _outage_period("2023-01-02T00:00Z", "2023-01-02T01:00Z", [(1, 500)])
+    calls = []
+
+    def fake_get(url, params, timeout):
+        calls.append((params["out_Domain"], params["offset"]))
+        if params["out_Domain"] == fr:
+            return _FakeResponse(NO_OUTAGE_DATA)
+        if params["out_Domain"] == no2:
+            raise requests.exceptions.ReadTimeout
+        # DK1 -> NO2: two full pages, then a last one
+        documents = 2 if params["offset"] < 4 else 1
+        return _FakeResponse(
+            _outage_zip(
+                _outage_document(f"{params['offset']}-{index}", series=_outage_series(dk1, no2, period))
+                for index in range(documents)
+            )
+        )
+
+    monkeypatch.setattr(outages.requests, "get", fake_get)
+    pairs = [("DK_1", "NO_2"), ("FR", "LU"), ("NO_2", "DK_1")]
+    start = first_monday(2023)
+    end = start + pd.Timedelta(weeks=52)
+
+    outages.fetch_annual_transmission_outages(pairs, 2023, tmp_path, "key", start=start, end=end)
+
+    assert [offset for zone, offset in calls if zone == dk1] == [0, 2, 4]
+    assert len([zone for zone, offset in calls if zone == no2]) == 5  # retried, then left for a rerun
+    saved = pd.read_csv(tmp_path / "2023_DK_1-NO_2_unavailability_of_transmission.csv")
+    assert saved["mrid"].nunique() == 5
+
+    # Second run: the no-data pair and the fetched pair are skipped, the timed out one retried
+    calls.clear()
+    outages.fetch_annual_transmission_outages(pairs, 2023, tmp_path, "key", start=start, end=end)
+    assert {zone for zone, offset in calls} == {no2}
+
+
+def _transmission_report(
+    mrid, revision, start, end, available, docstatus="Active", kind="Planned maintenance", reverse=False
+):
+    """A row of load_transmission_outages for DK1 -> NO2."""
+    dk1, no2 = zone_eic_code("DK_1"), zone_eic_code("NO_2")
+    return {
+        "mrid": mrid,
+        "revision": revision,
+        "docstatus": docstatus,
+        "businesstype": kind,
+        "out_domain": no2 if reverse else dk1,
+        "in_domain": dk1 if reverse else no2,
+        "asset_mrid": "10T-1",
+        "asset_name": "Skagerrak 1-4",
+        "asset_psrtype": "DC Link",
+        "unit": "MAW",
+        "start": start,
+        "end": end,
+        "avail_qty": available,
+        "reason": "",
+        "ZoneFrom": dk1,
+        "ZoneTo": no2,
+        "From": "DK1",
+        "To": "NO2",
+    }
+
+
+def _transmission_event(region_from, region_to, available, start, hours, event="a"):
+    """A row of latest_events whose zones are the canonical regions."""
+    return {
+        "From": region_from,
+        "To": region_to,
+        "ZoneFrom": region_from,
+        "ZoneTo": region_to,
+        "Event": event,
+        "Kind": "Planned",
+        "Start": start,
+        "End": start + pd.Timedelta(hours=hours),
+        "Available": available,
+        "Asset": "Cable",
+    }
+
+
+def test_latest_transmission_outage_revision_counts_and_void_or_foreign_rows_do_not():
+    from pybalmorel.backcasting.transmission import latest_events
+
+    monday = first_monday(2023)
+    day = pd.Timedelta(days=1)
+    events = latest_events(
+        pd.DataFrame(
+            [
+                _transmission_report("a", 1, monday, monday + 4 * day, 700.0),
+                _transmission_report("a", 2, monday, monday + day, 700.0),
+                _transmission_report("a", 2, monday, monday + day, 700.0),  # an exact duplicate
+                _transmission_report("b", 1, monday, monday + day, 0.0, docstatus="Cancelled"),
+                _transmission_report("c", 1, monday, monday + day, 100.0, reverse=True),
+                _transmission_report("d", 1, None, None, None),  # flow-based: no capacity
+            ]
+        )
+    )
+
+    assert events[["Event", "Kind", "Available"]].to_numpy().tolist() == [["a", "Planned", 700.0]]
+    assert events["End"].iloc[0] == monday + day
+
+
+def test_operational_security_limits_are_not_transmission_outages():
+    from pybalmorel.backcasting.transmission import latest_events
+
+    monday = first_monday(2023)
+    day = pd.Timedelta(days=1)
+    restriction = _transmission_report("s", 1, monday, monday + 300 * day, 100.0)
+    restriction["asset_name"] = "Operational Security SE3"  # Svk's year-long limit, filed as planned maintenance
+
+    events = latest_events(
+        pd.DataFrame([_transmission_report("a", 1, monday, monday + day, 700.0), restriction])
+    )
+
+    assert events["Event"].tolist() == ["a"]
+
+
+def test_overlapping_transmission_outages_take_the_lowest_capacity_capped_at_the_limit():
+    from pybalmorel.backcasting.transmission import remaining_capacity, weekly_ratings
+
+    week2 = first_monday(2023) + pd.Timedelta(weeks=1)
+    events = pd.DataFrame(
+        [
+            _transmission_event("DK1", "NO2", 1000.0, week2, 48, "a"),
+            _transmission_event("DK1", "NO2", 500.0, week2 + pd.Timedelta(days=1), 48, "b"),
+            # Above the limit, so it takes nothing away
+            _transmission_event("DK1", "NO2", 1500.0, week2 + pd.Timedelta(days=4), 24, "c"),
+        ]
+    )
+
+    ratings = weekly_ratings(remaining_capacity(events, 2023), limit=1400.0)
+
+    # Day 1 at 1000, days 2-3 at 500, the rest of the week at the limit
+    assert ratings[1] == pytest.approx((1000 + 2 * 500 + 4 * 1400) / (7 * 1400))
+    assert np.delete(ratings, 1).tolist() == [1.0] * 51
+
+
+def test_transmission_outage_spanning_two_weeks_lowers_both_by_the_minute():
+    from pybalmorel.backcasting.transmission import remaining_capacity, weekly_ratings
+
+    sunday = first_monday(2023) + pd.Timedelta(days=6)
+    events = pd.DataFrame(
+        [
+            _transmission_event("DK1", "NO2", 0.0, sunday, 48, "a"),
+            _transmission_event("DK1", "NO2", 0.0, sunday + pd.Timedelta(weeks=2), 0.5, "b"),
+            # Starts before the Backcast Calendar
+            _transmission_event("DK1", "NO2", 0.0, first_monday(2023) - pd.Timedelta(days=1), 25, "c"),
+        ]
+    )
+
+    ratings = weekly_ratings(remaining_capacity(events, 2023), limit=1000.0)
+
+    assert ratings[:4] == pytest.approx([1 - 25 / 168, 6 / 7, 1 - 30 / 10080, 1.0])
+
+
+def test_border_of_several_zone_pairs_counts_the_largest_report_of_a_pair_without_an_event():
+    from pybalmorel.backcasting.transmission import remaining_capacity
+
+    monday = first_monday(2023)
+    hour = pd.Timedelta(hours=1)
+    events = pd.DataFrame(
+        {
+            "ZoneFrom": ["A1", "A1", "A2", "A2"],
+            "ZoneTo": ["B"] * 4,
+            "Start": [monday, monday + 5 * hour, monday + hour, monday + 10 * hour],
+            "End": [monday + 2 * hour, monday + 6 * hour, monday + 3 * hour, monday + 11 * hour],
+            "Available": [200.0, 1000.0, 100.0, 500.0],
+        }
+    )
+
+    remaining = remaining_capacity(events, 2023)[::60]
+
+    # A1 reports 1000 at most and A2 500; no event on either is no limit
+    assert remaining[:4].tolist() == [200.0 + 500.0, 200.0 + 100.0, 1000.0 + 100.0, np.inf]
+
+
+def test_only_directions_whose_reports_describe_the_border_are_rated():
+    from pybalmorel.backcasting.transmission import transmission_ratings
+
+    week2 = first_monday(2023) + pd.Timedelta(weeks=1)
+    events = pd.DataFrame(
+        [
+            _transmission_event("DK1", "NO2", 700.0, week2, 48),
+            _transmission_event("NO2", "DK1", 300.0, week2, 48),
+            _transmission_event("DK2", "DE", 300.0, week2, 48),
+            _transmission_event("DE", "NL", 3000.0, week2, 48),
+            _transmission_event("SE3", "FI", 600.0, week2, 48),
+            _transmission_event("GB", "DK1", 0.0, week2, 48),
+        ]
+    )
+    limits = pd.Series(
+        {
+            ("DK1", "NO2"): 1400.0,
+            ("NO2", "DK1"): 1400.0,
+            ("DK2", "DE"): 600.0,
+            ("DE", "NL"): 4000.0,
+            ("SE3", "FI"): 1200.0,
+            ("FI", "SE3"): 1200.0,
+        }
+    )
+    hours = backcast_hours(2023)
+    flows = pd.concat(
+        [
+            pd.DataFrame({"From": "DK1", "To": "NO2", "Time": hours, "Value": 600.0}),
+            pd.DataFrame({"From": "DK2", "To": "DE", "Time": hours, "Value": 500.0}),
+        ]
+    )
+
+    ratings, borders = transmission_ratings(events, limits, flows, 2023)
+
+    reasons = borders.set_index(["From", "To"])["Reason"]
+    assert reasons[("DK1", "NO2")] == ""
+    assert reasons[("NO2", "DK1")] == "reports single lines (largest 21% of the limit)"
+    assert reasons[("DK2", "DE")] == "flow exceeded the reports in 100% of the outage hours"
+    assert reasons[("DE", "NL")] == "flow-based border (Core)"
+    assert reasons[("SE3", "FI")] == "no observed flow in the outage hours"
+    assert reasons[("FI", "SE3")] == "no outage reports"
+    assert reasons[("GB", "DK1")] == "no Observed Flow Limit"
+    assert borders.set_index(["From", "To"]).loc[("DK1", "NO2"), "EventHours"] == 48
+
+    assert set(zip(ratings["From"], ratings["To"])) == {("DK1", "NO2")}
+    week = ratings.set_index("Season")["Rating"]
+    assert len(week) == 52
+    assert week["S02"] == pytest.approx(1 - 48 / 168 * 0.5)
+    assert week.drop("S02").eq(1).all()
+
+    # The thresholds are options
+    ratings, borders = transmission_ratings(
+        events, limits, flows, 2023, min_reported_share=0.2, max_exceeded_share=1.1
+    )
+    assert set(zip(ratings["From"], ratings["To"])) == {("DK1", "NO2"), ("DK2", "DE")}
+    assert borders.set_index(["From", "To"]).loc[("NO2", "DK1"), "Reason"] == (
+        "no observed flow in the outage hours"
+    )
+
+
+def test_border_lines_keep_the_years_external_lines_with_their_canonical_border():
+    from pybalmorel.backcasting.transmission import border_lines
+
+    xkfx = pd.DataFrame(
+        {
+            "Scenario": "backcast",
+            "Y": ["2023", "2023", "2023", "2050"],
+            "IRRRE": ["DE4-N", "DE4-N", "DK1", "DK1"],
+            "IRRRI": ["DK1", "DE4-E", "DE4-N", "DE4-N"],
+            "Value": [1000.0, 5000.0, 0.0, 900.0],
+        }
+    )
+
+    assert border_lines(xkfx, 2023).to_numpy().tolist() == [["DE4-N", "DK1", "DE", "DK1", 1000.0]]
+
+
+def test_every_balmorel_line_of_a_rated_direction_gets_its_rating_and_zero_is_eps(tmp_path):
+    from pybalmorel.backcasting.transmission import write_xkrate_override
+
+    ratings = pd.DataFrame(
+        {
+            "From": "DE",
+            "To": "DK1",
+            "Season": [f"S{season:02d}" for season in range(1, 53)],
+            "Rating": [0.0] + [1.0] * 51,
+        }
+    )
+    lines = pd.DataFrame(
+        {
+            "RegionFrom": ["DE4-N", "DE4-E", "DK2"],
+            "RegionTo": ["DK1", "DK1", "DE4-E"],
+            "From": ["DE", "DE", "DK2"],
+            "To": ["DK1", "DK1", "DE"],
+            "Capacity": [1000.0, 500.0, 600.0],
+        }
+    )
+
+    write_xkrate_override(ratings, lines, tmp_path)
+
+    text = (tmp_path / "XKRATE_ENTSOE.inc").read_text()
+    assert "XKRATE('DE4-N','DK1','S01')=eps;" in text
+    assert "XKRATE('DE4-E','DK1','S52')=1.0000;" in text
+    assert "=0;" not in text
+    assert text.count("XKRATE(") == 104
+    assert "'DK2'" not in text
+
+
+def test_xkrate_without_the_include_warns(tmp_path):
+    import warnings
+
+    from pybalmorel.backcasting.transmission import XKRATE_ENTSOE_INCLUDE, check_xkrate_include
+
+    xkrate_inc = tmp_path / "XKRATE.inc"
+    xkrate_inc.write_text("XKRATE(IRRRE,IRRRI,S)$(XKRATE(IRRRE,IRRRI,S) GT 0) = 1;\n")
+    with pytest.warns(UserWarning, match="doesn't include XKRATE_ENTSOE.inc"):
+        check_xkrate_include(xkrate_inc)
+
+    xkrate_inc.write_text(XKRATE_ENTSOE_INCLUDE + "\n")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        check_xkrate_include(xkrate_inc)
+
+
+def test_transmission_availability_command_writes_the_override_and_tables(tmp_path, monkeypatch):
+    from click.testing import CliRunner
+    import pybalmorel.backcasting.transmission as transmission
+    from pybalmorel.backcasting.__main__ import main
+
+    class FakeModel:
+        def get_input(self, symbol):
+            assert symbol == "XKFX"
+            return pd.DataFrame(
+                {"Y": "2023", "IRRRE": ["DK1", "NO2"], "IRRRI": ["NO2", "DK1"], "Value": [1400.0, 1400.0]}
+            )
+
+    monkeypatch.setattr(transmission, "load_scenario_input", lambda *args, **kwargs: (FakeModel(), {}))
+    entsoe = tmp_path / "entsoedata"
+    entsoe.mkdir()
+    week2 = first_monday(2023) + pd.Timedelta(weeks=1)
+    report = _transmission_report("a", 1, week2, week2 + pd.Timedelta(days=2), 700.0)
+    pd.DataFrame([report]).drop(columns=["ZoneFrom", "ZoneTo", "From", "To"]).to_csv(
+        entsoe / "2023_DK_1-NO_2_unavailability_of_transmission.csv", index=False
+    )
+    _write_flow_csv(entsoe, "2023_DK_1-NO_2_crossborder_flows.csv", [600.0] * 8736, freq="h")
+    scenario = tmp_path / "balmorel" / "backcast"
+    (scenario / "data").mkdir(parents=True)
+    (scenario / "data" / "XKRATE.inc").write_text(transmission.XKRATE_ENTSOE_INCLUDE + "\n")
+
+    result = CliRunner().invoke(main, ["transmission-availability", str(scenario), str(entsoe), "2023"])
+
+    assert result.exit_code == 0, result.output
+    text = (scenario / "data" / "XKRATE_ENTSOE.inc").read_text()
+    assert f"XKRATE('DK1','NO2','S02')={1 - 48 / 168 * 0.5:.4f};" in text
+    assert text.count("XKRATE(") == 52
+    borders = pd.read_csv(scenario / "backcastoutput" / "transmission_availability_borders.csv")
+    assert borders.set_index(["From", "To"]).loc[("NO2", "DK1"), "Reason"] == "no outage reports"
+    ratings = pd.read_csv(scenario / "backcastoutput" / "transmission_availability.csv")
+    assert len(ratings) == 52
+
+
+# %% ------------------------------- ###
+###        Weekly flow cap          ###
+### ------------------------------- ###
+
+
+def _weekly_flows(values, direction=("DK1", "NO2")):
+    """Hourly flows of one direction over the Backcast Calendar, as load_entsoe_flows returns them."""
+    return pd.DataFrame(
+        {"From": direction[0], "To": direction[1], "Time": backcast_hours(2023), "Value": values}
+    )
+
+
+def test_weekly_mean_flow_is_over_the_hours_with_data_and_negative_flow_counts_as_none():
+    from pybalmorel.backcasting.flowcap import weekly_mean_flows
+
+    values = np.full(52 * 168, 10.0)
+    values[:84], values[84:168] = 100.0, 300.0  # S01: mean 200
+    values[168:252], values[252:336] = -50.0, 100.0  # S02: negative read as 0, mean 50
+    values[336:504] = np.nan
+    values[336:396] = 1.0  # S03: 60 of 168 hours, too few
+    values[504:672] = np.nan
+    values[504:594] = 40.0  # S04: 90 of 168 hours, mean over those
+
+    weekly = weekly_mean_flows(_weekly_flows(values), 2023).set_index("Season")
+
+    assert weekly.loc["S01", "MeanFlow"] == pytest.approx(200.0)
+    assert weekly.loc["S02", "MeanFlow"] == pytest.approx(50.0)
+    assert "S03" not in weekly.index
+    assert weekly.loc["S04", ["Hours", "MeanFlow"]].tolist() == [90, 40.0]
+    assert weekly.loc["S52", "MeanFlow"] == pytest.approx(10.0)
+    assert len(weekly) == 51
+    assert len(weekly_mean_flows(_weekly_flows(values), 2023, min_hours_share=0.3)) == 52
+
+
+def test_weekly_flow_cap_is_the_mean_flow_as_a_share_of_the_summed_line_capacity():
+    from pybalmorel.backcasting.flowcap import weekly_flow_caps, weekly_mean_flows
+
+    flows = pd.concat(
+        [
+            _weekly_flows(np.full(52 * 168, 600.0), ("DE", "DK1")),
+            _weekly_flows(np.full(52 * 168, 100.0), ("NO2", "DK1")),  # no Balmorel line
+            _weekly_flows(np.full(52 * 168, 100.0), ("DK1", "DE")),  # limit 0
+        ]
+    )
+    limits = pd.Series(
+        {("DE", "DK1"): 1500.0, ("DK1", "DE"): 0.0, ("DK1", "NO2"): 1400.0}  # DK1 -> NO2 has no flows
+    ).rename_axis(["From", "To"])
+
+    caps = weekly_flow_caps(weekly_mean_flows(flows, 2023), limits)
+
+    assert set(zip(caps["From"], caps["To"])) == {("DE", "DK1")}
+    assert len(caps) == 52
+    assert caps["Limit"].eq(1500.0).all()
+    assert caps["Share"].to_numpy() == pytest.approx(0.4)
+
+
+def test_every_balmorel_line_of_a_capped_direction_gets_its_share_and_zero_is_eps(tmp_path):
+    from pybalmorel.backcasting.flowcap import write_xflowcap
+
+    caps = pd.DataFrame(
+        {
+            "From": "DE",
+            "To": "DK1",
+            "Season": [f"S{season:02d}" for season in range(1, 53)],
+            "Share": [0.0] + [0.5] * 51,
+        }
+    )
+    lines = pd.DataFrame(
+        {
+            "RegionFrom": ["DE4-N", "DE4-E", "DK2"],
+            "RegionTo": ["DK1", "DK1", "DE4-E"],
+            "From": ["DE", "DE", "DK2"],
+            "To": ["DK1", "DK1", "DE"],
+            "Capacity": [1000.0, 500.0, 600.0],
+        }
+    )
+
+    write_xflowcap(caps, lines, tmp_path)
+
+    text = (tmp_path / "XFLOWCAP_S.inc").read_text()
+    assert "PARAMETER XFLOWCAP_S(IRRRE,IRRRI,SSS)" in text
+    assert "'DE4-N'.'DK1'.S01 eps\n" in text
+    assert "'DE4-E'.'DK1'.S52 0.5000\n" in text
+    assert text.count("'.S") == 104
+    assert "'DK2'" not in text
+    assert text.rstrip().endswith("/;")
+
+
+def test_xflowcap_without_the_switch_warns(tmp_path):
+    import warnings
+
+    from pybalmorel.backcasting.flowcap import XFLOWCAP_SWITCH, check_xflowcap_switch
+
+    balopt = tmp_path / "balopt.opt"
+    balopt.write_text("$Setglobal MUSTRUN\n")
+    with pytest.warns(UserWarning, match="doesn't set XFLOWCAP"):
+        check_xflowcap_switch(balopt)
+
+    balopt.write_text("$Setglobal XFLOWCAP\n" + XFLOWCAP_SWITCH + "\n")
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        check_xflowcap_switch(balopt)
+
+
+def test_weekly_flow_cap_command_writes_the_caps(tmp_path, monkeypatch):
+    from click.testing import CliRunner
+    import pybalmorel.backcasting.flowcap as flowcap
+    from pybalmorel.backcasting.__main__ import main
+
+    class FakeModel:
+        def get_input(self, symbol):
+            assert symbol == "XKFX"
+            return pd.DataFrame(
+                {"Y": "2023", "IRRRE": ["DK1", "NO2"], "IRRRI": ["NO2", "DK1"], "Value": [1400.0, 1400.0]}
+            )
+
+    monkeypatch.setattr(flowcap, "load_scenario_input", lambda *args, **kwargs: (FakeModel(), {}))
+    entsoe = tmp_path / "entsoedata"
+    entsoe.mkdir()
+    _write_flow_csv(entsoe, "2023_DK_1-NO_2_crossborder_flows.csv", [700.0] * 8736, freq="h")
+    scenario = tmp_path / "balmorel" / "backcast"
+    (scenario / "data").mkdir(parents=True)
+    (scenario / "model").mkdir()
+    (scenario / "model" / "balopt.opt").write_text("$Setglobal XFLOWCAP\n" + flowcap.XFLOWCAP_SWITCH + "\n")
+
+    result = CliRunner().invoke(main, ["weekly-flow-cap", str(scenario), str(entsoe), "2023"])
+
+    assert result.exit_code == 0, result.output
+    text = (scenario / "data" / "XFLOWCAP_S.inc").read_text()
+    assert "'DK1'.'NO2'.S01 0.5000\n" in text
+    assert text.count("'.S") == 52
+    assert "NO2 -> DK1" in result.output or "NO2->DK1" in result.output
+    caps = pd.read_csv(scenario / "backcastoutput" / "weekly_flow_cap.csv")
+    assert len(caps) == 52

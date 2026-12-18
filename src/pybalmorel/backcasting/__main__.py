@@ -21,8 +21,13 @@ from pathlib import Path
 import click
 from decouple import config
 from .. import MainResults
-from ..entsoe import bidding_zone_translation, entsoe_code_to_region, load_files
-from .calendar import backcast_hours, from_backcast_grid
+from ..entsoe import (
+    TRANSMISSION_OUTAGES,
+    bidding_zone_translation,
+    entsoe_code_to_region,
+    load_files,
+)
+from .calendar import N_SEASONS, backcast_hours, first_monday, from_backcast_grid
 from .demand import SHARED_LOAD
 from .flows import (
     OBSERVED_FLOW_PERCENTILE,
@@ -177,6 +182,12 @@ entsoe_capacity_queries = [
     "unavailability_of_generation_units",
 ]
 
+# ENTSO-E query for transmission-availability, downloaded only on request
+entsoe_outage_queries = [TRANSMISSION_OUTAGES]
+
+# ENTSO-E query for hydro-storage (weekly reservoir filling, 16.1.D), downloaded only on request
+entsoe_storage_queries = ["aggregate_water_reservoirs_and_hydro_storage"]
+
 # Balmorel load categories that are storage charging, which ENTSO-E's
 # Actual Total Load excludes
 STORAGE_CHARGING_CATEGORIES = ("ENDO_INTRASTO",)
@@ -238,6 +249,13 @@ PRICE_DURATION_REGION_ORDER = [
     "AL",
     "ME",
 ]
+
+# Months whose joined hours cover less than this share of their Backcast
+# Calendar hours get hollow markers in prices-monthly
+MONTHLY_PRICE_MIN_COVERAGE = 0.9
+
+# The Region label of the pooled (all region-hours) rows of monthly_prices
+POOLED_REGION = "All bidding zones"
 
 # ------------------------------- #
 #          1. Functions           #
@@ -329,10 +347,14 @@ def load_entsoe_data(entsoe_data_path: str, year: int, resampling: str = "h"):
             )
 
     # Cross-border flows are loaded separately, see flows.load_entsoe_flows
-    # and capacities and outages by thermal.py
+    # and capacities and outages by thermal.py and transmission.py
     known_suffixes = tuple(
         f"_{data_item}.csv"
-        for data_item in data_items + ["crossborder_flows"] + entsoe_capacity_queries
+        for data_item in data_items
+        + ["crossborder_flows"]
+        + entsoe_capacity_queries
+        + entsoe_outage_queries
+        + entsoe_storage_queries
     ) + ("_nodata.txt",)
     for item in path.glob(f"{year}_*"):
         if not item.name.endswith(known_suffixes):
@@ -474,41 +496,155 @@ def format_balmorel_df(df: pd.DataFrame, year: int) -> pd.DataFrame:
     return from_backcast_grid(df_out, year)
 
 
+def default_scenario_name(scenario_folder_path: str | Path, year: int) -> str:
+    """The scenario name of a rolling-horizon Backcast of `year`, <folder>_R<year>.
+
+    Args:
+        scenario_folder_path (str | Path): The Balmorel scenario folder.
+        year (int): The Backcast Year.
+
+    Returns:
+        str: E.g. 'backcast_R2023' for the folder 'backcast' and 2023.
+    """
+    return f"{Path(scenario_folder_path).resolve().name}_R{year}"
+
+
+def mainresults_scenario_names(scenario_folder_path: str | Path) -> list[str]:
+    """The scenario names with a MainResults_<scenario-name>.gdx in a scenario's model folder.
+
+    Args:
+        scenario_folder_path (str | Path): The Balmorel scenario folder.
+
+    Returns:
+        list[str]: Sorted scenario names.
+    """
+    return sorted(
+        file.name.removeprefix("MainResults_").removesuffix(".gdx")
+        for file in Path(scenario_folder_path).joinpath("model").glob("MainResults_*.gdx")
+    )
+
+
+def cached_scenario_name(scenario_folder_path: str | Path) -> str | None:
+    """The run whose results backcastoutput/ caches, as balmorel_scenario_name.txt records it.
+
+    Args:
+        scenario_folder_path (str | Path): The Balmorel scenario folder.
+
+    Returns:
+        str | None: The scenario name, or None if no run is recorded.
+    """
+    file = Path(scenario_folder_path).joinpath("backcastoutput", "balmorel_scenario_name.txt")
+    return file.read_text().strip() if file.exists() else None
+
+
+def run_mainresults(scenario_folder_path: str | Path, scenario_name: str) -> MainResults:
+    """One run's MainResults_<scenario_name>.gdx from the scenario's model folder.
+
+    Args:
+        scenario_folder_path (str | Path): The Balmorel scenario folder.
+        scenario_name (str): The run.
+
+    Raises:
+        FileNotFoundError: If the model folder has no MainResults_<scenario_name>.gdx,
+            listing the scenario names that have one.
+
+    Returns:
+        MainResults: The run's results.
+    """
+    model_path = Path(scenario_folder_path).joinpath("model")
+    gdx_file = f"MainResults_{scenario_name}.gdx"
+    if not model_path.joinpath(gdx_file).exists():
+        raise FileNotFoundError(
+            f"No {gdx_file} in {model_path}. Scenario names with results there: "
+            f"{', '.join(mainresults_scenario_names(scenario_folder_path)) or 'none'}"
+        )
+    return MainResults(
+        gdx_file, paths=str(model_path.absolute()), system_directory=config("GAMS_SYSTEM_DIR", None)
+    )  # pyright: ignore
+
+
+def load_run_demand(scenario_folder_path: str | Path, scenario_name: str, year: int) -> pd.DataFrame:
+    """One run's EL_DEMAND_YCRST in `year`, as balmorel_load.csv holds it.
+
+    Read from backcastoutput/balmorel_load.csv if `format` cached this run,
+    else from its MainResults (without touching the cache).
+
+    Args:
+        scenario_folder_path (str | Path): The Balmorel scenario folder.
+        scenario_name (str): The run, as in MainResults_<scenario_name>.gdx.
+        year (int): The Backcast Year.
+
+    Returns:
+        pd.DataFrame: EL_DEMAND_YCRST of `year` (MWh per hour).
+    """
+    cached_file = Path(scenario_folder_path).joinpath("backcastoutput", "balmorel_load.csv")
+    if cached_scenario_name(scenario_folder_path) == scenario_name and cached_file.exists():
+        print(f"Reading the load of {scenario_name} from the cached balmorel_load.csv")
+        return pd.read_csv(cached_file)
+
+    results = run_mainresults(scenario_folder_path, scenario_name)
+    load = results.get_result("EL_DEMAND_YCRST")
+    return load[load.Year.astype(str) == str(year)]
+
+
 def load_balmorel_data(
     scenario_name: str, scenario_folder_path: str, year: int, overwrite: bool
 ):
-    "Load df from MainResults"
+    """Load one run's results from MainResults, cached in backcastoutput/.
+
+    The cache holds one run at a time: balmorel_scenario_name.txt records
+    which, and the results are read again for any other run.
+
+    Args:
+        scenario_name (str): The run, as in MainResults_<scenario_name>.gdx.
+        scenario_folder_path (str): The Balmorel scenario folder.
+        year (int): The Backcast Year.
+        overwrite (bool): Read the MainResults again instead of the cache.
+
+    Returns:
+        tuple[pd.DataFrame, ...]: EL_DEMAND_YCRST, EL_PRICE_YCRST,
+            PRO_YCRAGFST (electricity) and X_FLOW_YCRST of `year`.
+
+    Raises:
+        FileNotFoundError: If the results must be read and the scenario folder
+            has no MainResults_<scenario_name>.gdx.
+    """
 
     path = Path(scenario_folder_path).joinpath("backcastoutput")
-    path.mkdir(exist_ok=True)
     cached_files = [
         "balmorel_prices.csv",
         "balmorel_load.csv",
         "balmorel_generation.csv",
         "balmorel_flows.csv",
     ]
-    if (not all(path.joinpath(file).exists() for file in cached_files)) or overwrite:
+    cached_scenario = cached_scenario_name(scenario_folder_path)
+    cached = all(path.joinpath(file).exists() for file in cached_files)
+    if cached and cached_scenario != scenario_name and not overwrite:
         print(
-            "Loading Balmorel timeseries results from .gdx file (may take a while - will be cached afterwards)"
+            f"The cached Balmorel results are of {cached_scenario or 'an unrecorded run'}, "
+            f"not {scenario_name}"
         )
-        results = MainResults(
-            f"MainResults_{scenario_name}.gdx",
-            paths=Path(scenario_folder_path).joinpath("model").absolute().__str__(),
-            system_directory=config("GAMS_SYSTEM_DIR", None),
-        )  # pyright: ignore
+    if not cached or cached_scenario != scenario_name or overwrite:
+        results = run_mainresults(scenario_folder_path, scenario_name)
+        print(
+            f"Loading Balmorel timeseries results of {scenario_name} (may take a while - will be cached afterwards)"
+        )
         load = results.get_result("EL_DEMAND_YCRST").query(f"Year == '{year}'")
         elprices = results.get_result("EL_PRICE_YCRST").query(f"Year == '{year}'")
         generation = results.get_result("PRO_YCRAGFST").query(
             f"Year == '{year}' and Commodity == 'ELECTRICITY'"
         )
         flows = results.get_result("X_FLOW_YCRST").query(f"Year == '{year}'")
+        path.mkdir(exist_ok=True)
         load.to_csv(path.joinpath("balmorel_load.csv"), index=False)
         elprices.to_csv(path.joinpath("balmorel_prices.csv"), index=False)
         generation.to_csv(path.joinpath("balmorel_generation.csv"), index=False)
         flows.to_csv(path.joinpath("balmorel_flows.csv"), index=False)
+        # Last, so an interrupted write leaves no record of a complete cache
+        path.joinpath("balmorel_scenario_name.txt").write_text(scenario_name)
     else:
         print(
-            "Loading cached Balmorel results (set overwrite=True to reload MainResults)"
+            f"Loading cached Balmorel results of {scenario_name} (set overwrite=True to reload MainResults)"
         )
         load = pd.read_csv(path.joinpath("balmorel_load.csv"))
         elprices = pd.read_csv(path.joinpath("balmorel_prices.csv"))
@@ -978,10 +1114,23 @@ def load_and_align(
     return prices, loads, generation, flows
 
 
+def generation_shares(df: pd.DataFrame) -> pd.DataFrame:
+    """Each row's values as percentages of the row's total.
+
+    Args:
+        df (pd.DataFrame): One row per bar, one column per stacked category.
+
+    Returns:
+        pd.DataFrame: The same frame with every row summing to 100.
+    """
+    return df.div(df.sum(axis=1), axis=0) * 100
+
+
 def plot_bar_chart(
     df: pd.DataFrame,
     columns_to_keep: list = [],
     per_region: bool = False,
+    normalise: bool = False,
     style: str = "light",
 ) -> tuple[Figure, Axes]:
     """Stacked bars of ENTSO-E's and Balmorel's annual generation.
@@ -997,11 +1146,19 @@ def plot_bar_chart(
         per_region (bool, optional): Draw a pair of bars per region instead
             of one pair in total, Balmorel's left of the region's tick and
             ENTSO-E's right of it. Defaults to False.
+        normalise (bool, optional): Show each bar as shares of its own annual
+            total (%) instead of TWh, so bars of any size share one scale.
+            Needs columns_to_keep. Defaults to False.
         style (str, optional): 'light' or 'dark', see plot_style. Defaults to 'light'.
 
     Returns:
         tuple[Figure, Axes]: The figure and its axes.
     """
+    if normalise and len(columns_to_keep) == 0:
+        raise Exception(
+            "normalise needs columns_to_keep: a bar is only split into shares when it is stacked by category"
+        )
+
     with plot_style(style) as (tokens, fuel_colours):
         bar_style = dict(
             kind="bar",
@@ -1018,13 +1175,16 @@ def plot_bar_chart(
                 values=["BALMOREL", "ENTSOE"],
                 aggfunc=lambda x: np.sum(x) / 1e6,
             )
+            bars = {source: df_agg[source] for source in ["BALMOREL", "ENTSOE"]}
+            if normalise:
+                bars = {source: generation_shares(bar) for source, bar in bars.items()}
             # position=1 puts the bar's right edge on the tick, position=0 its left edge.
             # The legend takes Balmorel's segments only, one entry per category
-            df_agg["BALMOREL"].plot(
+            bars["BALMOREL"].plot(
                 ax=ax, position=1, width=0.4, legend=False, **bar_style
             )
             handles, labels = ax.get_legend_handles_labels()
-            df_agg["ENTSOE"].plot(
+            bars["ENTSOE"].plot(
                 ax=ax, position=0, width=0.4, legend=False, **bar_style
             )
             ax.legend(handles, labels, loc="center left", bbox_to_anchor=(1.01, 0.5))
@@ -1054,12 +1214,19 @@ def plot_bar_chart(
                     df_agg = df.pivot_table(
                         index=columns_to_keep, aggfunc=lambda x: np.sum(x) / 1e6
                     ).T
+                    if normalise:
+                        df_agg = generation_shares(df_agg)
                 else:
                     df_agg = df.T.sum() / 1e6
 
             df_agg.plot(ax=ax, **bar_style)
             ax.legend(loc="center left", bbox_to_anchor=(1.01, 0.5))
-        ax.set_ylabel("Generation (TWh)")
+
+        if normalise:
+            ax.set_ylim(0, 100)
+            ax.set_ylabel("Share of annual generation (%)")
+        else:
+            ax.set_ylabel("Generation (TWh)")
 
     return fig, ax
 
@@ -1275,6 +1442,200 @@ def plot_price_duration_curves(
     return fig, np.array(axes)
 
 
+def monthly_prices(prices: pd.DataFrame, year: int) -> pd.DataFrame:
+    """Monthly mean prices per region, and pooled over all region-hours, from prices.csv.
+
+    Means are time-weighted over the hours both ENTSO-E and Balmorel have
+    (the rows of prices.csv), per UTC calendar month. Coverage is the share
+    of the month's Backcast Calendar hours those hours make up, so the short
+    first and last months of the Backcast Calendar are not counted as gaps.
+    The pooled rows (Region POOLED_REGION) weigh every region-hour equally.
+
+    Args:
+        prices (pd.DataFrame): Columns 'Region', 'Time', 'ENTSOE' and
+            'BALMOREL' (nominal €/MWh of the Backcast Year), as in prices.csv.
+        year (int): The Backcast Year.
+
+    Returns:
+        pd.DataFrame: Columns 'Region', 'Month' (1-12), 'ENTSOE', 'BALMOREL'
+            (€/MWh), 'Hours' and 'Coverage' (0-1), pooled rows first.
+    """
+    prices = prices.reset_index().dropna(subset=["ENTSOE", "BALMOREL"])
+    prices = prices.assign(Month=pd.to_datetime(prices.Time, utc=True).dt.month)
+    calendar_hours = backcast_hours(year).month.value_counts()
+
+    def aggregate(df: pd.DataFrame, keys: list[str]) -> pd.DataFrame:
+        return df.groupby(keys).agg(
+            ENTSOE=("ENTSOE", "mean"),
+            BALMOREL=("BALMOREL", "mean"),
+            Hours=("ENTSOE", "size"),
+        ).reset_index()
+
+    per_region = aggregate(prices, ["Region", "Month"])
+    per_region["Coverage"] = per_region.Hours / per_region.Month.map(calendar_hours)
+    pooled = aggregate(prices, ["Month"]).assign(Region=POOLED_REGION)
+    pooled["Coverage"] = pooled.Hours / (
+        pooled.Month.map(calendar_hours) * prices.Region.nunique()
+    )
+    columns = ["Region", "Month", "ENTSOE", "BALMOREL", "Hours", "Coverage"]
+    return pd.concat([pooled[columns], per_region[columns]], ignore_index=True)
+
+
+def plot_monthly_prices(
+    monthly: pd.DataFrame,
+    title: str,
+    min_coverage: float = MONTHLY_PRICE_MIN_COVERAGE,
+    style: str = "light",
+) -> tuple[Figure, np.ndarray]:
+    """Small multiples of monthly mean prices, Balmorel against ENTSO-E.
+
+    The pooled panel comes first, then one panel per region in
+    PRICE_DURATION_REGION_ORDER and any other region alphabetically. All
+    panels share one y-range. Months with less than `min_coverage` of their
+    Backcast Calendar hours get hollow markers.
+
+    Args:
+        monthly (pd.DataFrame): Output of monthly_prices.
+        title (str): Figure title.
+        min_coverage (float, optional): Coverage below which a month's markers
+            are hollow. Defaults to MONTHLY_PRICE_MIN_COVERAGE.
+        style (str, optional): 'light' or 'dark', see plot_style. Defaults to 'light'.
+
+    Returns:
+        tuple[Figure, np.ndarray]: The figure and its axes, in panel order.
+    """
+    n_columns = 8
+    regions = set(monthly.Region) - {POOLED_REGION}
+    order = [region for region in PRICE_DURATION_REGION_ORDER if region in regions]
+    order += sorted(regions - set(order))
+    if POOLED_REGION in set(monthly.Region):
+        order = [POOLED_REGION] + order
+    lines = [
+        ("ENTSOE", ENTSOE_COLOUR, "ENTSO-E (observed)"),
+        ("BALMOREL", BALMOREL_COLOUR, "Balmorel (Price Year → nominal)"),
+    ]
+    values = monthly[["ENTSOE", "BALMOREL"]].to_numpy()
+    y_low = min(0.0, np.floor(values.min() / 50) * 50)
+    y_high = np.ceil(values.max() / 50) * 50 + 10
+    n_rows = int(np.ceil(len(order) / n_columns))
+    # Inches: 2.15 per row of panels plus a fixed header for title, subtitle and legend
+    height = 2.15 * n_rows + 1.6
+
+    with plot_style(style) as (tokens, _):
+        face = "none" if style == "dark" else tokens["surface"]
+        fig, axes = plt.subplots(
+            n_rows,
+            n_columns,
+            figsize=(17, height),
+            sharex=True,
+            sharey=True,
+            squeeze=False,
+            facecolor=face,
+        )
+        fig.subplots_adjust(
+            left=0.04,
+            right=0.99,
+            bottom=0.04,
+            top=1 - 1.35 / height,
+            hspace=0.45,
+            wspace=0.12,
+        )
+        for ax, region in zip(axes.flat, order):
+            df = monthly[monthly.Region == region].set_index("Month").sort_index()
+            partial = df.Coverage < min_coverage
+            for column, colour, label in lines:
+                ax.plot(
+                    df.index,
+                    df[column],
+                    color=colour,
+                    lw=1.6,
+                    marker="o",
+                    ms=3.5,
+                    solid_capstyle="round",
+                    label=label,
+                )
+                ax.plot(
+                    df.index[partial],
+                    df.loc[partial, column],
+                    ls="none",
+                    marker="o",
+                    ms=3.5,
+                    mfc=tokens["surface"],
+                    mec=colour,
+                    mew=1.2,
+                )
+            ax.set_facecolor(face)
+            ax.grid(axis="y", color=tokens["grid"], lw=0.8)
+            ax.set_axisbelow(True)
+            for spine in ["top", "right", "left"]:
+                ax.spines[spine].set_visible(False)
+            ax.spines["bottom"].set_color(tokens["axis"])
+            ax.tick_params(length=0, labelsize=7, colors=tokens["muted"])
+            ax.set_title(
+                region,
+                loc="left",
+                color=tokens["ink"],
+                fontsize=9,
+                fontweight="bold",
+                pad=3,
+            )
+            # Annual means over the joined hours, not the mean of the monthly means
+            weights = df.Hours / df.Hours.sum()
+            ax.set_title(
+                f"{(df.ENTSOE * weights).sum():.0f} / {(df.BALMOREL * weights).sum():.0f}",
+                loc="right",
+                color=tokens["ink2"],
+                fontsize=7.5,
+                pad=3,
+            )
+        ax = axes.flat[0]
+        ax.set_xlim(0.5, 12.5)
+        ax.set_xticks(range(1, 13), list("JFMAMJJASOND"))
+        ax.set_ylim(y_low, y_high)
+        ax.set_yticks(np.arange(y_low, y_high, 50))
+        for row in range(n_rows):
+            axes[row, 0].set_ylabel("€/MWh", fontsize=8, color=tokens["ink2"])
+        for index in range(len(order), n_rows * n_columns):
+            axes.flat[index].axis("off")
+            # The panel above an empty slot is the bottom of its column, so it keeps its month labels
+            if index - n_columns >= 0:
+                axes.flat[index - n_columns].xaxis.set_tick_params(labelbottom=True)
+
+        fig.suptitle(
+            title,
+            x=0.04,
+            ha="left",
+            fontsize=15,
+            fontweight="bold",
+            color=tokens["ink"],
+            y=1 - 0.25 / height,
+        )
+        fig.text(
+            0.04,
+            1 - 1.0 / height,
+            "Time-weighted monthly means over the hours both sources have; Balmorel converted from the Price Year "
+            "to nominal euros of the Backcast Year.\n"
+            "Panel right: annual mean ENTSO-E / Balmorel (€/MWh). "
+            f"Hollow markers: months with < {min_coverage:.0%} of their hours. "
+            f"{POOLED_REGION}: every region-hour weighted equally.",
+            fontsize=10,
+            color=tokens["ink2"],
+        )
+        handles, labels = axes.flat[0].get_legend_handles_labels()
+        fig.legend(
+            handles,
+            labels,
+            loc="upper right",
+            bbox_to_anchor=(0.99, 1 - 0.15 / height),
+            frameon=False,
+            fontsize=10,
+            ncol=2,
+            labelcolor=tokens["ink"],
+        )
+
+    return fig, axes.flat[: len(order)]
+
+
 # ------------------------------- #
 #            2. Main              #
 # ------------------------------- #
@@ -1306,10 +1667,16 @@ def main():
 # After that, the remaining folders should be created automatically, and the other functions should 'just'
 # be provided a scenario folder name
 @main.command()
-@click.argument("balmorel-scenario", type=str)
 @click.argument("balmorel-scenario-path", type=str)
 @click.argument("entsoe-data-path", type=str)
 @click.argument("year", type=int)
+@click.option(
+    "--scenario-name",
+    type=str,
+    default=None,
+    help="The run, as in model/MainResults_<scenario-name>.gdx. "
+    "Defaults to <folder>_R<YEAR>, e.g. backcast_R2023.",
+)
 @click.option(
     "--elpriceaggfunc",
     type=str,
@@ -1338,16 +1705,25 @@ def main():
     "instead of stopping with an error.",
 )
 def format(
-    balmorel_scenario,
     balmorel_scenario_path,
     entsoe_data_path,
     year,
+    scenario_name,
     elpriceaggfunc,
     overwrite,
     percentile,
     allow_unmapped,
 ):
+    """Join one run's MainResults with ENTSO-E data for YEAR.
 
+    Reads <balmorel-scenario-path>/model/MainResults_<scenario-name>.gdx and
+    writes the cached results and the comparison data (loads.csv, prices.csv,
+    generation.csv, flows.csv, load_components.csv) to
+    <balmorel-scenario-path>/backcastoutput/, replacing those of any run
+    formatted before.
+    """
+    if scenario_name is None:
+        scenario_name = default_scenario_name(balmorel_scenario_path, year)
     load_file, price_file, generation_file, flow_file = (
         Path(balmorel_scenario_path).joinpath("backcastoutput/loads.csv"),
         Path(balmorel_scenario_path).joinpath("backcastoutput/prices.csv"),
@@ -1356,7 +1732,7 @@ def format(
     )
 
     prices, loads, generation, flows = load_and_align(
-        balmorel_scenario,
+        scenario_name,
         balmorel_scenario_path,
         entsoe_data_path,
         year,
@@ -1369,6 +1745,7 @@ def format(
     prices.to_csv(price_file)
     generation.to_csv(generation_file)
     flows.to_csv(flow_file)
+    print(f"Wrote the comparison data of {scenario_name} to {load_file.parent}")
 
 
 @main.command()
@@ -1433,7 +1810,9 @@ def statistics(balmorel_scenario_path):
 def generation(balmorel_scenario_path, style, output_dir):
     """Plot ENTSO-E vs Balmorel annual generation per technology category.
 
-    Saves generation.png, in total, and generation_per_region.png.
+    Saves generation.png, in total, generation_per_region.png, in TWh, and
+    generation_per_region_normalised.png, as shares of each region's annual
+    generation (%).
     """
 
     generation_file = Path(balmorel_scenario_path).joinpath(
@@ -1453,6 +1832,16 @@ def generation(balmorel_scenario_path, style, output_dir):
     fig, _ = plot_bar_chart(generation, ["Technology"], per_region=True, style=style)
     save_figure(
         fig, output_dir, "generation_per_region.png", style, bbox_inches="tight"
+    )
+    fig, _ = plot_bar_chart(
+        generation, ["Technology"], per_region=True, normalise=True, style=style
+    )
+    save_figure(
+        fig,
+        output_dir,
+        "generation_per_region_normalised.png",
+        style,
+        bbox_inches="tight",
     )
 
 
@@ -1492,7 +1881,8 @@ def price_duration(balmorel_scenario_path, ylim, style, output_dir):
     """Plot price duration curves of Balmorel vs ENTSO-E, pooled and per region.
 
     Reads <balmorel-scenario-path>/backcastoutput/prices.csv from `format`, in
-    nominal euros of the Backcast Year, and saves price_duration_curves.png.
+    nominal euros of the Backcast Year, and saves price_duration_curves.png,
+    titled with the formatted run's scenario name.
     """
     prices_file = Path(balmorel_scenario_path).joinpath("backcastoutput/prices.csv")
     if not prices_file.exists():
@@ -1501,7 +1891,7 @@ def price_duration(balmorel_scenario_path, ylim, style, output_dir):
         )
     prices = pd.read_csv(prices_file)
     year = pd.to_datetime(prices.Time, utc=True).dt.year.mode().iloc[0]
-    scenario = Path(balmorel_scenario_path).resolve().name
+    scenario = cached_scenario_name(balmorel_scenario_path) or Path(balmorel_scenario_path).resolve().name
 
     fig, _ = plot_price_duration_curves(
         prices,
@@ -1510,6 +1900,52 @@ def price_duration(balmorel_scenario_path, ylim, style, output_dir):
         style,
     )
     path = save_figure(fig, output_dir, "price_duration_curves.png", style, dpi=130)
+    print(f"Saved {path} with {prices.Region.nunique()} regions")
+
+
+@main.command(name="prices-monthly")
+@click.argument("balmorel-scenario-path", type=str)
+@click.option(
+    "--min-coverage",
+    type=click.FloatRange(0, 1),
+    default=MONTHLY_PRICE_MIN_COVERAGE,
+    show_default=True,
+    help="Months with less than this share of their hours in both sources get hollow markers.",
+)
+@style_option
+@output_dir_option
+def prices_monthly(balmorel_scenario_path, min_coverage, style, output_dir):
+    """Plot monthly mean prices of Balmorel vs ENTSO-E, pooled and per region.
+
+    Reads <balmorel-scenario-path>/backcastoutput/prices.csv from `format`, in
+    nominal euros of the Backcast Year, writes backcastoutput/prices_monthly.csv
+    and saves prices_monthly.png, titled with the formatted run's scenario name.
+    """
+    prices_file = Path(balmorel_scenario_path).joinpath("backcastoutput/prices.csv")
+    if not prices_file.exists():
+        raise FileNotFoundError(
+            "Couldn't find price data and/or results.\nRun `python -m pybalmorel.backcasting format`"
+        )
+    prices = pd.read_csv(prices_file)
+    year = pd.to_datetime(prices.Time, utc=True).dt.year.mode().iloc[0]
+    scenario = cached_scenario_name(balmorel_scenario_path) or Path(balmorel_scenario_path).resolve().name
+
+    monthly = monthly_prices(prices, year)
+    monthly.to_csv(prices_file.with_name("prices_monthly.csv"), index=False)
+    partial = monthly[(monthly.Coverage < min_coverage) & (monthly.Region != POOLED_REGION)]
+    if not partial.empty:
+        print(
+            f"Months with < {min_coverage:.0%} of their hours: "
+            + ", ".join(f"{region} ({len(df)})" for region, df in partial.groupby("Region"))
+        )
+
+    fig, _ = plot_monthly_prices(
+        monthly,
+        f"Monthly mean prices {year} — {scenario} vs ENTSO-E day-ahead",
+        min_coverage,
+        style,
+    )
+    path = save_figure(fig, output_dir, "prices_monthly.png", style, dpi=130)
     print(f"Saved {path} with {prices.Region.nunique()} regions")
 
 
@@ -1535,6 +1971,173 @@ def flows(balmorel_scenario_path, style, output_dir):
 
     fig, _ = plot_flow_duration_curves(flows, style=style)
     save_figure(fig, output_dir, "flow_duration_curves.png", style, bbox_inches="tight")
+
+
+def load_reservoir_generation(
+    balmorel_scenario_path: Path, scenario_name: str, year: int
+) -> pd.DataFrame:
+    """A run's reservoir hydro generation from PRO_YCRAGFST.
+
+    Read from backcastoutput/balmorel_generation.csv if `format` cached this
+    run, else from its MainResults (without touching the cache).
+
+    Args:
+        balmorel_scenario_path (Path): The Balmorel scenario folder.
+        scenario_name (str): The run, as in MainResults_<scenario_name>.gdx.
+        year (int): The Backcast Year.
+
+    Returns:
+        pd.DataFrame: Columns 'Area', 'Season', 'Time', 'Technology' and 'Value' (MWh).
+    """
+    from .hydrostorage import RESERVOIR_TECH_TYPE
+
+    columns = ["Area", "Season", "Time", "Technology", "Value"]
+    cached_file = balmorel_scenario_path / "backcastoutput" / "balmorel_generation.csv"
+    if cached_scenario_name(balmorel_scenario_path) == scenario_name and cached_file.exists():
+        print(f"Reading the reservoir generation of {scenario_name} from the cached balmorel_generation.csv")
+        chunks = pd.read_csv(cached_file, usecols=columns, chunksize=2_000_000)
+        return pd.concat(chunk[chunk.Technology == RESERVOIR_TECH_TYPE] for chunk in chunks)
+
+    results = run_mainresults(balmorel_scenario_path, scenario_name)
+    print(f"Reading the reservoir generation of {scenario_name} from its MainResults")
+    generation = results.get_result("PRO_YCRAGFST")
+    generation = generation[
+        (generation.Year.astype(str) == str(year))
+        & (generation.Commodity == "ELECTRICITY")
+        & (generation.Technology == RESERVOIR_TECH_TYPE)
+    ]
+    return generation[columns]
+
+
+@main.command(name="hydro-storage")
+@click.argument("balmorel-scenario-path", type=str)
+@click.argument("entsoe-data-path", type=str)
+@click.argument("year", type=int)
+@click.option(
+    "--scenario-name",
+    type=str,
+    default=None,
+    help="The run, as in model/MainResults_<scenario-name>.gdx. "
+    "Defaults to <folder>_R<YEAR>, e.g. backcast_R2023.",
+)
+@click.option(
+    "--reload-input",
+    is_flag=True,
+    help="Run ReadData again instead of reusing the cached <scenario>_input_data.gdx (takes a while).",
+)
+@style_option
+@output_dir_option
+def hydro_storage(
+    balmorel_scenario_path, entsoe_data_path, year, scenario_name, reload_input, style, output_dir
+):
+    """Compare a run's hydro reservoir levels with ENTSO-E's weekly reservoir filling.
+
+    Rebuilds each region's Reservoir Trajectory from its inflow (input data)
+    and the run's reservoir generation (see pybalmorel.backcasting.hydrostorage),
+    next to ENTSO-E's filling (16.1.D, from `download --query
+    aggregate_water_reservoirs_and_hydro_storage`). Works for a full-year run
+    too (--scenario-name backcast_F2023): its sampled weeks are scaled to 168
+    hours. Writes backcastoutput/hydro_storage.csv and saves hydro_storage.png.
+    """
+    from .hydrostorage import (
+        RESERVOIR_QUERY,
+        level_summary,
+        load_observed_filling,
+        plot_reservoir_levels,
+        reservoir_inputs,
+        reservoir_levels,
+        weekly_release,
+    )
+    from .thermal import load_scenario_input
+
+    balmorel_scenario_path = Path(balmorel_scenario_path)
+    if scenario_name is None:
+        scenario_name = default_scenario_name(balmorel_scenario_path, year)
+
+    observed = load_observed_filling(entsoe_data_path, year)
+    if observed.empty:
+        warn(
+            f"No ENTSO-E reservoir filling for {year} in {entsoe_data_path}, so the plot is empty. "
+            f"Run `python -m pybalmorel.backcasting download {entsoe_data_path} {year} --query {RESERVOIR_QUERY}`"
+        )
+
+    model, names = load_scenario_input(
+        balmorel_scenario_path.resolve().parent,
+        balmorel_scenario_path.resolve().name,
+        config("GAMS_SYSTEM_DIR", None),
+        reload_input,
+    )
+    inputs = reservoir_inputs(
+        model.get_input("GKFX"),
+        model.get_input("GDATA"),
+        names,
+        model.get_input("WTRRSFLH"),
+        model.get_input("WTRRSVAR_S"),
+        model.get_input("HYRSMAXVOL_G"),
+        model.get_input("HYRSDATA"),
+        model.get_input("RRRAAA"),
+        year,
+    )
+    release = weekly_release(load_reservoir_generation(balmorel_scenario_path, scenario_name, year))
+    levels = reservoir_levels(inputs, release, observed)
+
+    output_file = balmorel_scenario_path / "backcastoutput" / "hydro_storage.csv"
+    output_file.parent.mkdir(exist_ok=True)
+    levels.to_csv(output_file, index=False)
+    print(f"Wrote the Reservoir Trajectories of {scenario_name} to {output_file}")
+    with pd.option_context("display.max_rows", None, "display.width", 200):
+        print("Annual reservoir figures (TWh; Swing is the highest minus the lowest level):")
+        print(level_summary(levels).round(2))
+
+    fig, _ = plot_reservoir_levels(
+        levels, year, f"Hydro reservoir levels {year}: {scenario_name} vs ENTSO-E", style
+    )
+    path = save_figure(fig, output_dir, "hydro_storage.png", style, bbox_inches="tight")
+    print(f"Saved {path}")
+
+
+@main.command(name="generation-monthly")
+@click.argument("balmorel-scenario-path", type=str)
+@click.option(
+    "--category",
+    "categories",
+    multiple=True,
+    default=("Hydro",),
+    show_default=True,
+    help="Technology category to also plot per region. Repeatable.",
+)
+@style_option
+@output_dir_option
+def generation_monthly(balmorel_scenario_path, categories, style, output_dir):
+    """Plot ENTSO-E vs Balmorel monthly generation, per category and per region of a category.
+
+    Reads backcastoutput/generation.csv from `format`, writes
+    backcastoutput/generation_monthly.csv, and saves generation_monthly.png
+    (one panel per category, summed over regions) and
+    generation_monthly_<category>.png per --category (one panel per region).
+    """
+    from .hydrostorage import monthly_generation, plot_monthly_generation
+
+    generation_file = Path(balmorel_scenario_path).joinpath("backcastoutput/generation.csv")
+    if not generation_file.exists():
+        raise FileNotFoundError(
+            "Couldn't find generation data and/or results.\nRun `python -m pybalmorel.backcasting format`"
+        )
+    monthly = monthly_generation(pd.read_csv(generation_file))
+    monthly.to_csv(generation_file.with_name("generation_monthly.csv"), index=False)
+
+    fig, _ = plot_monthly_generation(monthly, style=style)
+    save_figure(fig, output_dir, "generation_monthly.png", style, bbox_inches="tight")
+    for category in categories:
+        if category not in set(monthly.Technology):
+            warn(
+                f"No category '{category}' in {generation_file}; "
+                f"known: {', '.join(sorted(set(monthly.Technology)))}"
+            )
+            continue
+        fig, _ = plot_monthly_generation(monthly, by="Region", category=category, style=style)
+        name = category.replace(" & ", "_and_").replace(" ", "_")
+        save_figure(fig, output_dir, f"generation_monthly_{name}.png", style, bbox_inches="tight")
 
 
 @main.command(name="transmission-flow-limit")
@@ -1647,6 +2250,100 @@ def thermal_availability(balmorel_scenario_path, entsoe_data_path, year, reload_
         load_observed_generation(entsoe_data_path, year),
         gams_system_directory=config("GAMS_SYSTEM_DIR", None),
         reload_input=reload_input,
+    )
+
+
+@main.command(name="transmission-availability")
+@click.argument("balmorel-scenario-path", type=str)
+@click.argument("entsoe-data-path", type=str)
+@click.argument("year", type=int)
+@click.option(
+    "--min-reported-share",
+    type=float,
+    default=0.5,
+    show_default=True,
+    help="Rate a direction only if its largest reported capacity is at least this share of the Observed Flow Limit.",
+)
+@click.option(
+    "--max-exceeded-share",
+    type=float,
+    default=0.2,
+    show_default=True,
+    help="Rate a direction only if observed flow exceeded the reported capacity in less than this share of the outage hours.",
+)
+@click.option(
+    "--reload-input",
+    is_flag=True,
+    help="Run ReadData again instead of reusing the cached <scenario>_input_data.gdx (takes a while).",
+)
+def transmission_availability(
+    balmorel_scenario_path, entsoe_data_path, year, min_reported_share, max_exceeded_share, reload_input
+):
+    """Write XKRATE_ENTSOE.inc: weekly Transmission Availability from ENTSO-E outage reports.
+
+    Per direction of a canonical border and Backcast Calendar week: the mean
+    capacity ENTSO-E's transmission outage reports leave in service (from
+    `download --query unavailability_of_transmission`), capped at the
+    Observed Flow Limit (the scenario's XKFX), as a share of it. Only
+    directions whose reports describe the whole border are rated; the rest
+    keep 1. Writes <balmorel-scenario-path>/data/XKRATE_ENTSOE.inc, which the
+    scenario's XKRATE.inc must include, and
+    backcastoutput/transmission_availability*.csv, the ratings and why each
+    direction is rated or not. See CONTEXT.md and docs/adr/0016.
+    """
+    from .transmission import generate_transmission_availability
+
+    balmorel_scenario_path = Path(balmorel_scenario_path)
+    generate_transmission_availability(
+        balmorel_scenario_path.parent,
+        balmorel_scenario_path.name,
+        year,
+        entsoe_data_path,
+        gams_system_directory=config("GAMS_SYSTEM_DIR", None),
+        reload_input=reload_input,
+        min_reported_share=min_reported_share,
+        max_exceeded_share=max_exceeded_share,
+    )
+
+
+@main.command(name="weekly-flow-cap")
+@click.argument("balmorel-scenario-path", type=str)
+@click.argument("entsoe-data-path", type=str)
+@click.argument("year", type=int)
+@click.option(
+    "--min-hours-share",
+    type=float,
+    default=0.5,
+    show_default=True,
+    help="Cap a week only if it has observed flow in at least this share of its hours.",
+)
+@click.option(
+    "--reload-input",
+    is_flag=True,
+    help="Run ReadData again instead of reusing the cached <scenario>_input_data.gdx (takes a while).",
+)
+def weekly_flow_cap(balmorel_scenario_path, entsoe_data_path, year, min_hours_share, reload_input):
+    """Write XFLOWCAP_S.inc: a weekly energy cap per line from ENTSO-E's observed flows.
+
+    Per direction of a canonical border and Backcast Calendar week: the mean
+    observed flow (from `download --query crossborder_flows`) as a share of
+    the Observed Flow Limit (the scenario's XKFX), so Balmorel moves at most
+    the week's observed energy across the border. Writes
+    <balmorel-scenario-path>/data/XFLOWCAP_S.inc, read by Balmorel's xflowcap
+    addon (XFLOWCAP=yes in balopt.opt), and backcastoutput/weekly_flow_cap.csv.
+    Calibrates on the flow Validation Metric; see CONTEXT.md and docs/adr/0017.
+    """
+    from .flowcap import generate_weekly_flow_cap
+
+    balmorel_scenario_path = Path(balmorel_scenario_path)
+    generate_weekly_flow_cap(
+        balmorel_scenario_path.parent,
+        balmorel_scenario_path.name,
+        year,
+        entsoe_data_path,
+        gams_system_directory=config("GAMS_SYSTEM_DIR", None),
+        reload_input=reload_input,
+        min_hours_share=min_hours_share,
     )
 
 
@@ -1804,11 +2501,25 @@ def demand_profile(balmorel_scenario_path, entsoe_data_path, year, reload_input)
     "for heating (the first run of a new backcast year).",
 )
 @click.option(
+    "--scenario-name",
+    type=str,
+    default=None,
+    help="The previous run, as in model/MainResults_<scenario-name>.gdx, for --heat model. "
+    "Defaults to the run `format` cached last in backcastoutput/.",
+)
+@click.option(
     "--load-results",
     type=str,
     default=None,
-    help="The previous run's balmorel_load.csv (from `format`), for --heat model. "
+    help="The previous run's balmorel_load.csv (from `format`), for --heat model, instead of --scenario-name. "
     "Defaults to <balmorel-scenario-path>/backcastoutput/balmorel_load.csv.",
+)
+@click.option(
+    "--net-profile/--no-net-profile",
+    default=True,
+    show_default=True,
+    help="With --heat model, also net the demand profile hour by hour and rewrite DE_VAR_T_ENTSOE.inc "
+    "(docs/adr/0019); --no-net-profile writes the annual level only.",
 )
 def demand_level(
     balmorel_scenario_path,
@@ -1819,31 +2530,45 @@ def demand_level(
     eurostat_data_path,
     reload_input,
     heat,
+    scenario_name,
     load_results,
+    net_profile,
 ):
-    """Write DE_ENTSOE.inc: the annual electricity demand level from ENTSO-E load.
+    """Write DE_ENTSOE.inc: the electricity demand level, and with --heat model its profile, from ENTSO-E load.
 
     Per region: ENTSO-E's load in YEAR (from `download --query load`) less
     what the previous backcast run added on top of DE: its transmission
     losses, the electricity it used for heat (ENDOGENOUS_ELECT2HEAT), and
     its distribution losses on anything but exogenous demand (on that
     heating, and on wind and solar output); all net of Balmorel's
-    distribution losses. That heating responds to prices, so solve, `format`, and run this again for
-    as long as the printed residual keeps falling. With --heat eurostat (the
-    first run of a new backcast year), Eurostat's electricity for household
-    space and water heating and for district heating is left out instead.
-    Split over regions and users by the input data's DE. Eurostat responses
-    are fetched once and cached. Writes <balmorel-scenario-path>/data/DE_ENTSOE.inc,
-    which the scenario's DE.inc, INDUSTRY_DE.inc and INDIVUSERS_DE.inc must
-    include, and backcastoutput/demand_level.csv. See CONTEXT.md and
-    docs/adr/0015.
+    distribution losses. With --heat model this is done hour by hour: the
+    netted load, floored at 0, is also the profile of all the region's users
+    (DE_VAR_T_ENTSOE.inc), so Balmorel's load is ENTSO-E's in every hour, and
+    the level is its annual total. That heating responds to prices, so solve,
+    `format`, and run this again for as long as the printed residuals keep
+    falling. With --heat eurostat (the first run of a new backcast year),
+    Eurostat's electricity for household space and water heating and for
+    district heating is left out of the level instead, and the profile stays
+    as `demand-profile` wrote it. The previous run is the one `format`
+    cached last, or --scenario-name (read from its MainResults unless it is
+    the cached one). Split over regions and users by the input
+    data's DE. Eurostat responses are fetched once and cached. Writes
+    <balmorel-scenario-path>/data/DE_ENTSOE.inc, which the scenario's DE.inc,
+    INDUSTRY_DE.inc and INDIVUSERS_DE.inc must include, and
+    backcastoutput/demand_level.csv. See CONTEXT.md and docs/adr/0015 and 0019.
     """
     from .demand import generate_demand_level
 
     if heat == "model" and basis != "entsoe":
         raise click.UsageError("--heat model needs --basis entsoe")
+    if scenario_name is not None and load_results is not None:
+        raise click.UsageError("Give the previous run as --scenario-name or --load-results, not both")
+    if scenario_name is not None and heat != "model":
+        raise click.UsageError("--scenario-name picks the previous run, which only --heat model uses")
 
     balmorel_scenario_path = Path(balmorel_scenario_path)
+    if scenario_name is not None:
+        load_results = load_run_demand(balmorel_scenario_path, scenario_name, year)
     zones = load_observed_load(entsoe_data_path, year)
     if zones.empty:
         warn(
@@ -1863,6 +2588,7 @@ def demand_level(
         reload_input=reload_input,
         heat=heat,
         load_results=load_results,
+        net_profile=net_profile,
     )
 
 
@@ -1922,26 +2648,32 @@ def vre_flh(balmorel_scenario_path, entsoe_data_path, year, bounds, reload_input
     "--query",
     "queries",
     multiple=True,
-    type=click.Choice(entsoe_queries + entsoe_capacity_queries),
+    type=click.Choice(
+        entsoe_queries + entsoe_capacity_queries + entsoe_outage_queries + entsoe_storage_queries
+    ),
     help=(
         "ENTSO-E data to download. Repeatable. Defaults to "
         f"{', '.join(entsoe_queries)}; {' and '.join(entsoe_capacity_queries)} "
-        "(for thermal-availability) only on request."
+        f"(for thermal-availability), {' and '.join(entsoe_outage_queries)} "
+        f"(for transmission-availability) and {' and '.join(entsoe_storage_queries)} "
+        "(for hydro-storage) only on request."
     ),
 )
 def download(entsoe_data_path, year, queries):
     """Download ENTSO-E data for YEAR into ENTSOE_DATA_PATH, for `format` and `transmission-flow-limit`.
 
-    Fetches every zone in pybalmorel.entsoe.bidding_zones, and the flows of
-    every neighbouring pair of them. IE's load is fetched for Ireland's
-    control area instead of the all-island IE_SEM zone. Files already downloaded, and pairs
-    ENTSO-E had no data for on an earlier run, are skipped, so rerun to retry
-    failed requests.
+    Fetches every zone in pybalmorel.entsoe.bidding_zones, and the flows and
+    transmission outage reports of every neighbouring pair of them. Outage
+    reports are fetched for the Backcast Calendar of YEAR. IE's load is
+    fetched for Ireland's control area instead of the all-island IE_SEM zone.
+    Files already downloaded, and pairs ENTSO-E had no data for on an earlier
+    run, are skipped, so rerun to retry failed requests.
     """
     from ..entsoe import (
         bidding_zones,
         fetch_annual_data,
         fetch_annual_transmission_data,
+        fetch_annual_transmission_outages,
         get_api_key,
         neighbour_pairs,
         query_zones,
@@ -1956,6 +2688,16 @@ def download(entsoe_data_path, year, queries):
         if query == "crossborder_flows":
             fetch_annual_transmission_data(
                 query, neighbour_pairs(bidding_zones), year, path, api_key
+            )
+        elif query == TRANSMISSION_OUTAGES:
+            start = first_monday(year)
+            fetch_annual_transmission_outages(
+                neighbour_pairs(bidding_zones),
+                year,
+                path,
+                api_key,
+                start=start,
+                end=start + pd.Timedelta(weeks=N_SEASONS),
             )
         else:
             fetch_annual_data(
@@ -1984,13 +2726,15 @@ def ttf_csv(html_path, historicalprices_path):
 @click.argument("historicalprices-path", type=str)
 @click.argument("year", type=int)
 def fuelprices(balmorel_scenario_path, historicalprices_path, year):
-    """Write FUELPRICE.inc + FUELPRICE_CONSTANT.inc: (S,T)-resolved historical
+    """Write FUELPRICE_SERIES.inc + FUELPRICE_CONSTANT.inc: (S,T)-resolved historical
     NATGAS/COAL prices for backcasting.
 
     Reads HISTORICALPRICES_PATH's CSVs, converts them to the Price Year
     (EUR2016, bundled HICP and EUR/USD tables), maps them onto the UTC Backcast
-    Calendar and writes <balmorel-scenario-path>/data/FUELPRICE.inc and
-    FUELPRICE_CONSTANT.inc. See docs/adr/0001-fuelprice-season-term-resolution.md
+    Calendar and writes <balmorel-scenario-path>/data/FUELPRICE_SERIES.inc and
+    FUELPRICE_CONSTANT.inc. The scenario's FUELPRICE.inc, which provides the
+    annual prices, gets an include of FUELPRICE_SERIES.inc at its end; a
+    scenario without one gets one that includes base's. See docs/adr/0001-fuelprice-season-term-resolution.md
     in the Balmorel repo. Warns if balopt.opt doesn't set
     FUELPRICE_DOL=YYY_AAA_FFF_SSS_TTT (it is never edited).
     """
