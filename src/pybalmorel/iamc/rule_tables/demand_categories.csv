@@ -1,0 +1,117 @@
+# Which demand categories count as final demand. Rows marked 'yes' are reported under the stem
+# for demand of the commodity (stems.csv); rows marked 'no' are left out. A category with no row
+# is left out with a Conversion Note giving the amounts.
+#
+# 'on-site' splits a category: the part of it that units take in as fuels of Fuel Category
+# fuel_category (fuels.csv), in areas where none of what they make is reported (no 'output' stem
+# for the Area Kind), counts as final demand, in category ON_SITE; the rest is left out. ON_SITE
+# is not a Balmorel category, and needs its own row.
+#
+# sector (optional, rows marked 'yes' only): the Final Energy Sector the category's demand also
+# counts under. Besides under the commodity's demand stem (stems.csv), it is reported under that
+# stem with the sector after its first segment, at each level of the sector: with sector
+# 'Carbon Management|Carbon Capture and Storage', electricity demand is also reported under
+# 'Final Energy|Carbon Management|Electricity' and
+# 'Final Energy|Carbon Management|Carbon Capture and Storage|Electricity'. Each also counts
+# towards the sector's total over all carriers at its level, e.g. Final Energy|Carbon Management.
+# As the results give no sector all the energy it uses, a Conversion Note says what such a total
+# counts, and gives the final demand under no sector. With Input Data, the Demand Users
+# (demand_users.csv) put parts of EXOGENOUS demand under sectors too.
+# carrier (optional, rows marked 'yes' only): the final energy carrier the category's demand is
+# reported as, instead of the commodity: its first segment takes the place of all after the
+# stem's first segment, and the rest goes below it. With carrier 'Liquids|Hydrogen', hydrogen
+# demand is reported under 'Final Energy|Liquids|Hydrogen' rather than 'Final Energy|Hydrogen',
+# and with sector Transportation also under 'Final Energy|Transportation|Liquids|Hydrogen'.
+# note (optional): a Conversion Note on the variables the sector or carrier puts the category's
+# demand under, e.g. on what they leave out.
+# area_kind (optional): the Area Kind (areas.csv) where the demand is used; empty for any. A row
+# for that kind beats an empty one. Demand per area is used in its area's kind, and demand per
+# region in none, except NET_EXCHANGE, used in the individual or industry area that gets the
+# heat, and ON_SITE, used in the areas of the units that take it in; rows per kind give those
+# the Final Energy Sector of where they are used. Rows marked 'on-site' take no area_kind.
+#
+# HEAT categories are those of H_DEMAND_YCRA. The storage categories and TRANS_LOSSES are
+# losses, which show as the difference between Secondary Energy|Heat and Final Energy|Heat.
+# NET_EXCHANGE is not a Balmorel category: it is the heat district heating sends net to an
+# individual or industry area (Heat Exchange), which leaves centralized heat as final energy, of
+# the Residential and Commercial or the Industry sector. The heat demand of district heating
+# areas (EXOGENOUS) counts under Residential and Commercial, assuming they serve buildings, as in
+# DTU's data, where industry's heat demand is in industry areas.
+# ENDO_OPTIFLOW is what the OptiFlow add-on takes from district heating, net of the excess heat
+# its processes give back.
+#
+# HYDROGEN categories are those of H2_DEMAND_YCR. ENDO_REGIONAL is flexible exogenous demand,
+# which the model may place in any region. EXOGENOUS and ENDO_REGIONAL count under Industry, as
+# in DTU's data (see their note); pass your own rows for data where they are something else.
+# ENDO_OTHERTRANS is the transport add-on's demand when its synthetic fuel is hydrogen: the
+# hydrogen that the liquid fuels the add-on's transport demand needs are made of, so it is
+# reported as liquid fuels from hydrogen, at the hydrogen's energy content. Where OptiFlow makes
+# those fuels instead, the transport add-on should not ask for them too; that is the study's
+# setup to get right, not something the converter can tell.
+# ENDO_FUELCELL and ENDO_BIOMETHANE feed fuel cells and biomethanation, which turn it into
+# other energy. ENDO_OPTIFLOW is what the OptiFlow add-on takes, which its processes mostly turn
+# into ammonia, methanol, Fischer-Tropsch fuels, hydrotreated biofuels or methane. Some OptiFlow
+# designs also liquefy part of it for fuel-cell ships, which is final use; only the OptiFlow
+# results tell how much, so a study where that part matters can't fix it with a row here.
+# ENDO_INTERSTO is storage loading less discharge, and the LOSSES categories are losses.
+#
+# ELECTRICITY categories are those of EL_DEMAND_YCR. EXO_TRANS is the exogenous demand of the
+# transport add-on's Demand Users (TRANS_TRAINS, TRANS_BUS, TRANS_EV), which some versions of
+# Balmorel's output code report apart from EXOGENOUS; its distribution losses are then in no
+# category. With Input Data, the regions whose Demand Users add up to EXOGENOUS and EXO_TRANS
+# have both split by user, and EXO_TRANS counts under its users' sectors there, e.g.
+# Transportation|Bus. ENDO_EV is the demand of electric vehicles. Both count in the
+# Transportation sector.
+# ENDO_DR is the net effect of demand response, which can be
+# negative and then lowers final demand. ENDOGENOUS_ELECT2HEAT is what heat units take in: those
+# of individual and industry areas make heat that isn't reported as centralized heat, so the
+# electricity they use is final (ON_SITE), of the Residential and Commercial or the Industry
+# sector; that of district heating units is not, as their heat is. ENDO_H2
+# and ENDO_BIOMETHANE feed electrolysers and biomethanation. ENDO_CCS is the electricity CCS
+# units use per tonne of CO2 they capture: final energy of the Carbon Management sector, which
+# IAMC counts in Final Energy as any other sector. ENDO_OPTIFLOW is what the OptiFlow add-on
+# takes, net of what it gives back; electricity OptiFlow passes on to final use, such as
+# battery-electric ships or direct air capture, can be reported with 'report' rules
+# (optiflow.csv). ENDO_INTRASTO is storage loading less discharge, and the LOSSES categories are
+# losses.
+#
+# ENDO_OPTIFLOW of ELECTRICITY and HEAT: Balmorel's balances (QEEQ, QHEQ) count -VFLOWBUFFER as
+# OptiFlow's demand, but the output code of Balmorel versions linked to OptiFlow
+# (OUTPUT_SUMMARY.inc) gives ENDO_OPTIFLOW as VFLOWBUFFER itself, OptiFlow's net supply: the wrong
+# sign. The Reader takes it with the opposite sign (reader.opposite_sign_categories). As the
+# category isn't final, of what is reported only the demand that weighs a country's mean price
+# depends on it.
+commodity,demand_category,area_kind,final,fuel_category,sector,carrier,note
+HEAT,EXOGENOUS,,yes,
+HEAT,EXOGENOUS,district heating,yes,,Residential and Commercial,,"The heat demand of Balmorel's district heating areas (EXOGENOUS), assumed to be buildings' district heat, as DTU's data put industry's heat demand in industry areas. It isn't split into Residential and Commercial, even with Input Data: its only Demand User, RESH, holds whatever no other user does."
+HEAT,NET_EXCHANGE,,yes,
+HEAT,NET_EXCHANGE,individual,yes,,Residential and Commercial,,"Includes the district heat that Balmorel's individual areas get net from district heating (NET_EXCHANGE)."
+HEAT,NET_EXCHANGE,industry,yes,,Industry,,"Only the district heat that Balmorel's industry areas get net from district heating (NET_EXCHANGE). Balmorel's heat demand of district heating areas counts under Residential and Commercial, so any industry use in it is not here."
+HEAT,ENDO_INTRASTO,,no,
+HEAT,ENDO_INTERSTO,,no,
+HEAT,ENDO_OPTIFLOW,,no,
+HEAT,TRANS_LOSSES,,no,
+HYDROGEN,EXOGENOUS,,yes,,Industry,,"Balmorel's exogenous hydrogen demand (EXOGENOUS, HYDROGEN_DH2) and its flexible part (ENDO_REGIONAL), assumed to be industry's, as DTU's preprocessing fills HYDROGEN_DH2 with industry's demand; Balmorel's hydrogen add-on declares it as the transport sector's. Any use as feedstock, which the common definitions count under Final Energy|Non-Energy Use, is in it too."
+HYDROGEN,ENDO_REGIONAL,,yes,,Industry,,"Balmorel's exogenous hydrogen demand (EXOGENOUS, HYDROGEN_DH2) and its flexible part (ENDO_REGIONAL), assumed to be industry's, as DTU's preprocessing fills HYDROGEN_DH2 with industry's demand; Balmorel's hydrogen add-on declares it as the transport sector's. Any use as feedstock, which the common definitions count under Final Energy|Non-Energy Use, is in it too."
+HYDROGEN,ENDO_OTHERTRANS,,yes,,Transportation,Liquids|Hydrogen,"The hydrogen the transport add-on's liquid fuels are made of (ENDO_OTHERTRANS), at the hydrogen's energy content, and not under Final Energy|Hydrogen: Balmorel doesn't model turning it into those fuels, so their losses are not in it."
+HYDROGEN,ENDO_FUELCELL,,no,
+HYDROGEN,ENDO_BIOMETHANE,,no,
+HYDROGEN,ENDO_OPTIFLOW,,no,
+HYDROGEN,ENDO_INTERSTO,,no,
+HYDROGEN,DIST_LOSSES,,no,
+HYDROGEN,TRANS_LOSSES,,no,
+ELECTRICITY,EXOGENOUS,,yes,
+ELECTRICITY,EXO_TRANS,,yes,,Transportation,,"The exogenous electricity demand of the transport add-on's Demand Users, which some versions of Balmorel's output code give apart from EXOGENOUS (EXO_TRANS). It counts under Transportation, or, with Input Data whose users add up to EXOGENOUS and EXO_TRANS, under its users' sectors (demand_users.csv). Those versions leave its distribution losses out of every category, as their DIST_LOSSES counts only EXOGENOUS's. No reported value is wrong, as losses aren't reported, but the results' electricity demand falls short of its supply by those losses, about 5% of EXO_TRANS in DTU's data."
+ELECTRICITY,ENDO_EV,,yes,,Transportation,,"The electricity of the transport add-on's electric vehicles (ENDO_EV). Without Input Data, Balmorel's exogenous electricity demand isn't split by sector, so any transport use within it is not here; with it, that of its Demand Users for transport (demand_users.csv) is."
+ELECTRICITY,ENDO_DR,,yes,
+ELECTRICITY,ENDOGENOUS_ELECT2HEAT,,on-site,Electricity
+ELECTRICITY,ON_SITE,,yes,
+ELECTRICITY,ON_SITE,individual,yes,,Residential and Commercial,,"Only the electricity that the heat units of Balmorel's individual areas use, such as heat pumps and electric boilers (ON_SITE). Without Input Data, Balmorel's exogenous electricity demand isn't split by sector, so other electricity use in buildings is not here; with it, that of its Demand Users for buildings (demand_users.csv) is."
+ELECTRICITY,ON_SITE,industry,yes,,Industry,,"Only the electricity that the heat units of Balmorel's industry areas use, such as heat pumps and electric boilers (ON_SITE). Without Input Data, Balmorel's exogenous electricity demand isn't split by sector, so industry's other electricity use is not here; with it, that of its Demand Users for industry (demand_users.csv) is."
+ELECTRICITY,ENDO_H2,,no,
+ELECTRICITY,ENDO_BIOMETHANE,,no,
+ELECTRICITY,ENDO_CCS,,yes,,Carbon Management|Carbon Capture and Storage,,"Only the electricity Balmorel's CCS units use for the CO2 they capture (ENDO_CCS). Direct air capture and other capture in the OptiFlow add-on use electricity within OptiFlow's demand (ENDO_OPTIFLOW), which is reported here only where the OptiFlow Mapping says so, as the base one does for compressing CO2."
+ELECTRICITY,ENDO_OPTIFLOW,,no,
+ELECTRICITY,ENDO_INTRASTO,,no,
+ELECTRICITY,DIST_LOSSES,,no,
+ELECTRICITY,TRANS_LOSSES,,no,

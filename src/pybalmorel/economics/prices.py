@@ -4,8 +4,8 @@ Conversion rates and Inflation
 Download and get conversion rates and inflation correction
 
 Created on 10.07.2026
-@author: Mathias Berg Rosendal
-         PostDoc at DTU Management (Energy Economics & Modelling)
+@author: Claude, Anthropic
+         Mathias Berg Rosendal, PostDoc at DTU Wind and Energy Systems
 """
 # ------------------------------- #
 #        0. Script Settings       #
@@ -80,9 +80,13 @@ def inflation_correction(
     year_to: int,
     year_from: int,
     inflation_table: pd.DataFrame,
-    region: str = "EU",
+    region: str = "EA20",
 ):
-    """Inflation corrects a value based on an input inflation table"""
+    """Inflation corrects a value based on an input inflation table
+
+    The default region is the euro area (EA20), the index behind Balmorel's
+    EUR2016 input data and pybalmorel.backcasting.pricelevel (docs/adr/0009).
+    """
 
     inflation_table = inflation_table.query(f'geo == "{region}"')
 

@@ -27,8 +27,8 @@ region's users, so that Balmorel's load is ENTSO-E's in every hour, not only
 over the year.
 
 Created on 26.10.2026
-@author: Mathias Berg Rosendal
-         PostDoc at DTU Management (Energy Economics & Modelling)
+@author: Claude, Anthropic
+         Mathias Berg Rosendal, PostDoc at DTU Wind and Energy Systems
 """
 # ------------------------------- #
 #        0. Script Settings       #

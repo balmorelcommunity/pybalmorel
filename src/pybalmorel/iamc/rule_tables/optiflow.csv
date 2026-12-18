@@ -1,0 +1,71 @@
+# OptiFlow Mapping: how results of a Balmorel run linked to OptiFlow are reported. OptiFlow
+# designs differ between studies. pybalmorel ships the Mapping of the newest design in
+# optiflow_base.csv, the base OptiFlow Mapping; a study of another design passes its own with
+# rules={'optiflow': ...}, which replaces the base one. The rows here apply either way: they are
+# for flows the add-on itself names, the same in every study:
+#   HeatBuffer  The heat OptiFlow's processes give to district heating ('HEATFLOW' into the
+#               add-on's 'HeatBuffer'; Balmorel's heat balance, QHEQ, takes it in). It is in
+#               TWh, as Balmorel's heat is in MWh and the add-on's output file divides every flow
+#               by 1e6. Balmorel's results don't give it as output of any unit, so it is reported
+#               as Secondary Energy|Heat|Other, which counts towards Secondary Energy|Heat.
+#   ElecBuffer  Likewise the electricity OptiFlow's processes give to the grid ('ELECFLOW' into
+#               'ElecBuffer'; Balmorel's electricity balance takes it in), in TWh, reported as
+#               Secondary Energy|Electricity|Other.
+# What OptiFlow takes from district heating and the grid (out of the buffers) is not reported
+# here: it is final energy only for some processes, e.g. direct air capture, whose names differ
+# between designs, so the design's Mapping reports it, e.g. under 'Final Energy|Heat' with sector
+# 'Carbon Management|Direct Air Capture' (from 'HeatBuffer_GJ' to its processes, in PJ). Fuel
+# and biogas production that takes it is energy transformation.
+# A study's rows must not report these flows again, as every row applies to every flow it matches.
+#
+# Each row matches OptiFlow flows (VFLOW_Opti_C) by from_process, to_process and flow: regular
+# expressions the whole name must match; empty matches anything. Every row applies to every flow
+# it matches. factor (optional) multiplies the flows, e.g. the CO2 per PJ of a fuel; empty is 1.
+# unit is the unit of the flows times factor, e.g. 'Mt CO2' or 'PJ'. note (optional) becomes a
+# Conversion Note on each IAMC Variable the row reports values under, e.g. to say what it leaves out.
+#
+# role:
+#   balmorel  The flow by which the CO2 that Balmorel's units capture from biomass enters the CO2
+#             pool named under pool. The pool's Stored Share applies to that CO2: only the stored
+#             part counts as Carbon Removal and as negative emissions of the units.
+#   capture   CO2 that OptiFlow captures itself, entering the pool. Reported under variable (the
+#             captured amount), removal (the stored part) and emissions (the stored part,
+#             negative); each may be empty. A capture row with all three empty only counts the
+#             CO2 towards the pool, e.g. fossil CO2 that shares a pool with biogenic CO2.
+#   store     A flow from the pool to geological storage. Report it under 'Carbon
+#             Capture|Geological Storage|...' with a 'report' row of its own.
+#   fuel      A fossil fuel OptiFlow burns whose CO2 Balmorel's results carry (on the units
+#             Mapping Rule 'optiflow' marks): factor is its CO2 per unit of flow. Reported under
+#             emissions, which may be empty, and checked against what the results carry.
+#   report    A flow reported under variable as it is, e.g. the hydrogen ships take in under
+#             'Final Energy|Bunkers|Hydrogen', or the electricity battery-electric ships take in
+#             under 'Final Energy|Bunkers|Electricity' (which Balmorel's ENDO_OPTIFLOW electricity
+#             demand includes, so it stays out of Final Energy|Electricity).
+#             sector (optional) is a Final Energy Sector the flow is also reported under, as
+#             final demand in demand_categories.csv: 'Final Energy|Heat' with sector 'Carbon
+#             Management|Direct Air Capture' is also reported under 'Final Energy|Carbon
+#             Management|Heat' and 'Final Energy|Carbon Management|Direct Air Capture|Heat',
+#             which count towards nothing else, so Final Energy counts the heat once. Other
+#             roles take no sector.
+# A variable the rows report takes nothing from what they report below it: with rows for both
+# 'Final Energy|Bunkers' and 'Final Energy|Bunkers|Liquids', the second counts towards the
+# variables below 'Final Energy|Bunkers' only, so neither it nor Final Energy counts the fuel
+# twice. What the rows report under Primary Energy also counts towards the Source's aggregates
+# (aggregates.csv), as Balmorel's primary energy does, e.g. 'Primary Energy|Biomass|Liquids'
+# towards 'Primary Energy|Biomass|Modern'.
+# A pool's Stored Share is its stored CO2 over the CO2 entering it, summed over all countries,
+# per year, and at most 1. Fossil CO2 that Balmorel's units capture needs no pool: their
+# emissions are already net of it.
+#
+# Example, for a design with one CO2 pool, hydrogen ships and fossil jet fuel. Report a ship
+# fuel where it enters the ship's engine or fuel cell: flows into Shipping_Fuel_* processes are
+# often what comes out of the engine, after its losses.
+#   CO2_Source_Biogen,CO2,,balmorel,CO2,Mt CO2,,,,,
+#   CO2_DAC_.*,CO2,,capture,CO2,Mt CO2,,Carbon Capture|Direct Air Capture,Carbon Removal|Geological Storage|Direct Air Capture,Emissions|CO2|Other Capture and Removal,
+#   CO2,CO2_SEQUESTRATION,,store,CO2,Mt CO2,,,,,
+#   Liquid_Hydrogen,Hydrogen_(FC_)?Eff,HYDROGEN_FLOW,report,,PJ,,Final Energy|Bunkers|Hydrogen,,,
+#   Jet_Source,Aviation_Fuel,,fuel,,Mt CO2,0.0732,,,Emissions|CO2|Energy|Demand|Bunkers|International Aviation,All aviation counted as international.
+#   HeatBuffer_GJ,CO2_DAC_.*,HEATFLOW_GJ,report,,PJ,,Final Energy|Heat,,,,Carbon Management|Direct Air Capture
+from_process,to_process,flow,role,pool,unit,factor,variable,removal,emissions,note,sector
+.*,HeatBuffer,HEATFLOW,report,,TWh,,Secondary Energy|Heat|Other,,,"The heat OptiFlow's processes give to district heating, e.g. excess heat from fuel synthesis or direct air capture. Not net of the heat OptiFlow takes from district heating, which counts as final energy only where the study's OptiFlow Mapping reports it, e.g. that of direct air capture.",
+.*,ElecBuffer,ELECFLOW,report,,TWh,,Secondary Energy|Electricity|Other,,,"The electricity OptiFlow's processes give to the grid. Not net of the electricity OptiFlow takes from the grid, which counts as final energy only where the study's OptiFlow Mapping reports it, e.g. that of direct air capture or battery-electric ships.",

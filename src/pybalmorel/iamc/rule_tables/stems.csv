@@ -1,0 +1,158 @@
+# The IAMC Variable each Balmorel quantity and commodity is reported under, before the
+# Mapping Rules (mapping.csv) add segments below it. Sums never go above the stem.
+#
+# Quantities: capacity (net of G_CAP_YCRAF categories), additions (capacity additions: the rise
+# in a unit's endogenous G_CAP_YCRAF capacity since the previous model year, per year between
+# them, 0 where it falls; empty in a Balmorel scenario's first model year), output (PRO_YCRAGF), demand
+# (H_DEMAND_YCRA per area, EL_DEMAND_YCR and H2_DEMAND_YCR per region, in the categories
+# demand_categories.csv counts as final), and trade (net exports: transmission to other countries
+# less transmission from them, less what import units bring in from outside the model). Demand
+# and trade have no unit, so they are reported under the stem itself.
+# Emissions (EMI_YCRAG) and captured CO2 (CC_YCRAG) are per unit and split over the commodities
+# it makes in proportion to its output (Output-Share Split). Emissions are net: less the stored
+# part of the CO2 captured from biomass, which is also reported as removal (Carbon Removal).
+# Without OptiFlow, all captured CO2 is stored; the OptiFlow Mapping reports storage for runs
+# linked to OptiFlow, which may use some of it.
+# Emissions of heat made in individual and industry areas are demand-side emissions; they stay
+# there even when Heat Exchange sends the heat into district heating.
+# area_kind: the Area Kind (areas.csv) the row applies to; empty for any. A row for the area's
+# kind beats an empty one. Demand and trade per region have no area, so only an empty row
+# matches them. Heat counts as centralized heat in district heating areas only. Electricity and
+# hydrogen count in every kind of area, since where units can be invested in is a modelling
+# choice.
+# A quantity and commodity with no row here is not reported, and the Conversion Notes say so,
+# with the amounts. A row with stem '-' leaves it out on purpose: it takes a note saying why and
+# no total or sector, and the Conversion Notes give that note once per IAMC Scenario, with the
+# amounts of everything it leaves out. Heat made in individual and industry areas is left out this
+# way, as its fuel is reported as on-site fuel use instead (quantity 'final').
+# total (optional): an IAMC Variable above the stem that its rows also count towards, with every
+# variable between them, e.g. Primary Energy, Final Energy, Emissions|CO2 or Carbon Capture. What
+# the OptiFlow Mapping reports under a total counts towards it too, except below a stem without
+# one: stored CO2 (Carbon Capture|Geological Storage) counts where it is captured. A Conversion
+# Note says what the total counts, as it holds only what Balmorel models. Demand that the sector
+# rules (demand_categories.csv, demand_users.csv) also report by sector counts towards the total
+# once; its sector copies count towards the sector's total over all carriers instead, e.g.
+# Final Energy|Industry, whose Conversion Note also gives the final demand under no sector.
+# note (optional): a Conversion Note for every IAMC Scenario with values under the stem, e.g. on
+# what Balmorel's results leave out of it.
+#
+# Primary energy (quantity 'primary') is per unit too: its fuel input, or what it makes for fuels
+# and Mapping Rules whose primary says 'output' (direct equivalent), split over the commodities
+# it makes (Output-Share Split). Its stems hold {source}, filled with the first segment the
+# Mapping Rules give (the Source): 'Primary Energy|{source}|Electricity' becomes
+# 'Primary Energy|Gas|Electricity', or 'Primary Energy|Wind' for a Source the common
+# definitions don't split by purpose. Rows also count towards the Source's own variable (e.g.
+# Primary Energy|Gas|w/ CCS) and its aggregates (aggregates.csv), and towards the total; where
+# the stem has no variable for the Source, towards those only. Without a total they would not
+# be reported, as Primary Energy|Gas would count use Balmorel doesn't cover. Net imports
+# (quantity 'imports', trade with the opposite sign) count as Primary Energy|Secondary Energy
+# Trade.
+#
+# On-site fuel use (quantity 'final') is the fuel input of units with a carrier (fuels.csv,
+# mapping.csv), split over the commodities they make (Output-Share Split). It counts as final
+# energy only where a 'final' row here gives a stem, e.g. for the gas boilers of individual
+# areas, whose heat isn't reported; elsewhere the fuel is turned into energy reported as output,
+# and is left out without a note. So a 'final' row can't cover what an 'output' row covers. Less
+# the share of their heat that Heat Exchange sends to district heating, which is then
+# centralized heat. Its stems may end in {carrier}, filled with the carrier's first segment,
+# the rest going below the stem: carrier 'Gases|Gas' under 'Final Energy|{carrier}' is
+# reported under 'Final Energy|Gases|Gas', and counts towards the aggregates (aggregates.csv)
+# under 'Final Energy|Gases', e.g. Final Energy|Gases|Fossil.
+# sector (optional, for 'final' rows only; demand gets its sectors from demand_categories.csv):
+# the Final Energy Sector the stem's rows also count under: with sector Industry,
+# 'Final Energy|Gases|Gas' is also reported under 'Final Energy|Industry|Gases|Gas'. Where the
+# sector has no such IAMC Variable, the rows go to the sector's Other, e.g. solar heating to
+# 'Final Energy|Residential and Commercial|Other'. Like demand's, the sector copies don't count
+# towards the total again, but towards the sector's total over all carriers, e.g.
+# Final Energy|Industry.
+#
+# Prices (quantity 'price') are per region or area: a country's is their mean weighted by the
+# commodity's annual demand there, and a country without demand has none. They are reported
+# under the stem only, in the IAMC unit's currency: what to_iamc's 'currency' values Balmorel's
+# money (EUR_2016) at, else pybalmorel's price-level tables (backcasting/pricelevel.py) for
+# EUR or USD of a year they cover. The carbon price (commodity CO2) is the CO2 tax per tonne that emitting units pay. Prices
+# with no row here are left out without a Conversion Note.
+#
+# New-plant parameters (docs/adr/0026) need Input Data: capital_cost (the investment cost per
+# capacity: GINVCOST where it gives one for the area, else GDATA's GDINVCOST0; for hydrogen units,
+# per capacity of hydrogen, so divided by their efficiency), efficiency (GDATA's GDFE, times
+# GEFFRATE where it gives one; of back-pressure combined heat and power plants, their electrical
+# efficiency) and lifetime (GDLIFETIME). Each is the mean over the units Balmorel built, weighted
+# by the capacity they added since the previous model year, or in a Balmorel scenario's first
+# model year by all capacity Balmorel invested in by then; their stems' parents are means with
+# the same weights. A unit that makes several commodities counts under the first it has invested
+# capacity of, of ELECTRICITY, HYDROGEN and HEAT, so combined heat and power plants count under
+# electricity only. Investment per year is an amount, summed like the others and empty in a
+# Balmorel scenario's first model year: of units (investment), their capacity additions times
+# that cost; of storage units (storage_investment), their capacity additions times GDSTOHUNLD
+# hours times the cost per energy; of transmission lines (transmission_investment), the rise in
+# their invested capacity times XINVCOST, with each direction carrying half of it to the country
+# of its sending region.
+quantity,commodity,area_kind,stem,total,sector,note
+capacity,ELECTRICITY,,Capacity|Electricity
+additions,ELECTRICITY,,Capacity Additions|Electricity,,,"New installations per year: the rise in the capacity Balmorel has invested in since the previous model year, divided by the years between them, so an investment counts once, spread over those years. A unit whose invested capacity falls, as a vintage reaches the end of its lifetime, adds 0; retirements are not subtracted, as Capacity|… holds the capacity in place. Exogenous capacity is input data, so it adds nothing."
+output,ELECTRICITY,,Secondary Energy|Electricity
+demand,ELECTRICITY,,Final Energy|Electricity,Final Energy,,"Balmorel's exogenous electricity demand is split by sector only with Input Data, by its Demand Users (demand_users.csv); without, only the parts of carbon capture, transport and the heat units of individual and industry areas are also reported by sector. Includes the electricity that heat units in individual and industry areas use, and that of carbon capture, electric vehicles and the transport add-on where the results give it; leaves out what the OptiFlow add-on uses, unless the OptiFlow Mapping reports it, e.g. that of direct air capture."
+trade,ELECTRICITY,,Trade|Secondary Energy|Electricity [Volume]
+capacity,HEAT,district heating,Capacity|Heat
+additions,HEAT,district heating,Capacity Additions|Heat,,,"New installations per year: the rise in the capacity Balmorel has invested in since the previous model year, divided by the years between them, so an investment counts once, spread over those years. A unit whose invested capacity falls, as a vintage reaches the end of its lifetime, adds 0; retirements are not subtracted, as Capacity|… holds the capacity in place. Exogenous capacity is input data, so it adds nothing."
+output,HEAT,district heating,Secondary Energy|Heat
+demand,HEAT,district heating,Final Energy|Heat,Final Energy
+capacity,HEAT,,-,,,"Heat that the heat units of Balmorel's individual and industry areas make where it is used is not reported as heat, as the common definitions count only centralized (district) heat under Capacity|Heat, Secondary Energy|Heat and Final Energy|Heat. What these units take in is reported instead: their fuel under Final Energy|<carrier> and the electricity they use under Final Energy|Electricity, both also under the sectors Residential and Commercial and Industry, and their emissions as demand-side emissions. District heat these areas get from district heating is reported under Final Energy|Heat and those sectors."
+additions,HEAT,,-,,,"Heat that the heat units of Balmorel's individual and industry areas make where it is used is not reported as heat, as the common definitions count only centralized (district) heat under Capacity|Heat, Secondary Energy|Heat and Final Energy|Heat. What these units take in is reported instead: their fuel under Final Energy|<carrier> and the electricity they use under Final Energy|Electricity, both also under the sectors Residential and Commercial and Industry, and their emissions as demand-side emissions. District heat these areas get from district heating is reported under Final Energy|Heat and those sectors."
+output,HEAT,,-,,,"Heat that the heat units of Balmorel's individual and industry areas make where it is used is not reported as heat, as the common definitions count only centralized (district) heat under Capacity|Heat, Secondary Energy|Heat and Final Energy|Heat. What these units take in is reported instead: their fuel under Final Energy|<carrier> and the electricity they use under Final Energy|Electricity, both also under the sectors Residential and Commercial and Industry, and their emissions as demand-side emissions. District heat these areas get from district heating is reported under Final Energy|Heat and those sectors."
+demand,HEAT,,-,,,"Heat that the heat units of Balmorel's individual and industry areas make where it is used is not reported as heat, as the common definitions count only centralized (district) heat under Capacity|Heat, Secondary Energy|Heat and Final Energy|Heat. What these units take in is reported instead: their fuel under Final Energy|<carrier> and the electricity they use under Final Energy|Electricity, both also under the sectors Residential and Commercial and Industry, and their emissions as demand-side emissions. District heat these areas get from district heating is reported under Final Energy|Heat and those sectors."
+capacity,HYDROGEN,,Capacity|Hydrogen
+additions,HYDROGEN,,Capacity Additions|Hydrogen,,,"New installations per year: the rise in the capacity Balmorel has invested in since the previous model year, divided by the years between them, so an investment counts once, spread over those years. A unit whose invested capacity falls, as a vintage reaches the end of its lifetime, adds 0; retirements are not subtracted, as Capacity|… holds the capacity in place. Exogenous capacity is input data, so it adds nothing."
+output,HYDROGEN,,Secondary Energy|Hydrogen
+demand,HYDROGEN,,Final Energy|Hydrogen,Final Energy
+final,HEAT,individual,Final Energy|{carrier},Final Energy,Residential and Commercial,"Only the fuel that the heat units of Balmorel's individual and industry areas take in for the heat they keep there, not for heat they send to district heating. The electricity they use is under Final Energy|Electricity and the sector's Electricity. Other fuel use in buildings and industry is not in Balmorel."
+final,HEAT,industry,Final Energy|{carrier},Final Energy,Industry,"Only the fuel that the heat units of Balmorel's individual and industry areas take in for the heat they keep there, not for heat they send to district heating. The electricity they use is under Final Energy|Electricity and the sector's Electricity. Other fuel use in buildings and industry is not in Balmorel."
+trade,HYDROGEN,,Trade|Secondary Energy|Hydrogen [Volume]
+emissions,ELECTRICITY,,Emissions|CO2|Energy|Supply|Electricity,Emissions|CO2
+emissions,HEAT,district heating,Emissions|CO2|Energy|Supply|Heat,Emissions|CO2
+emissions,HYDROGEN,,Emissions|CO2|Energy|Supply|Hydrogen,Emissions|CO2
+emissions,HEAT,industry,Emissions|CO2|Energy|Demand|Industry,Emissions|CO2,,"Covers only the heat units of Balmorel's industry areas, for the heat they make. Industry's other fuel use is not in Balmorel."
+emissions,HEAT,individual,Emissions|CO2|Energy|Demand|Residential and Commercial,Emissions|CO2,,"Covers only the heat units of Balmorel's individual areas, for the heat they make. Other fuel use in buildings is not in Balmorel."
+captured,ELECTRICITY,,Carbon Capture|Energy|Supply|Electricity,Carbon Capture
+captured,HEAT,district heating,Carbon Capture|Energy|Supply|Heat,Carbon Capture
+captured,HYDROGEN,,Carbon Capture|Energy|Supply|Hydrogen,Carbon Capture
+captured,HEAT,industry,Carbon Capture|Energy|Demand|Industry,Carbon Capture,,Covers only the heat units of Balmorel's industry areas.
+removal,ELECTRICITY,,Carbon Removal|Geological Storage
+removal,HEAT,,Carbon Removal|Geological Storage
+removal,HYDROGEN,,Carbon Removal|Geological Storage
+stored,ELECTRICITY,,Carbon Capture|Geological Storage
+stored,HEAT,,Carbon Capture|Geological Storage
+stored,HYDROGEN,,Carbon Capture|Geological Storage
+primary,ELECTRICITY,,Primary Energy|{source}|Electricity,Primary Energy
+primary,HEAT,district heating,Primary Energy|{source}|Heat,Primary Energy
+primary,HYDROGEN,,Primary Energy|{source}|Hydrogen,Primary Energy
+primary,BIOMETHANE,,Primary Energy|{source}|Gases,Primary Energy,,"Counts the biogas that upgrading turns into biomethane. Units that burn biomethane count none, so it counts once."
+primary,HEAT,individual,Primary Energy|{source},Primary Energy,,"The fuel that the heat units of Balmorel's individual areas use counts only towards Primary Energy and its totals per Source, as the common definitions have Primary Energy|<Source>|Heat for centralized heat only. Other fuel use in buildings is not in Balmorel."
+primary,HEAT,industry,Primary Energy|{source},Primary Energy,,"The fuel that the heat units of Balmorel's industry areas use counts only towards Primary Energy and its totals per Source, as the common definitions have Primary Energy|<Source>|Heat for centralized heat only. Industry's other fuel use is not in Balmorel."
+imports,ELECTRICITY,,Primary Energy|Secondary Energy Trade,Primary Energy,,"Net imports of electricity and hydrogen, from other countries and from outside the model (import units); negative for net exporters. Balmorel trades no other secondary energy carriers."
+imports,HYDROGEN,,Primary Energy|Secondary Energy Trade,Primary Energy,,"Net imports of electricity and hydrogen, from other countries and from outside the model (import units); negative for net exporters. Balmorel trades no other secondary energy carriers."
+price,ELECTRICITY,,Price|Secondary Energy|Electricity,,,"Balmorel's average price: the mean of the hourly marginal prices over the year, not weighted by consumption. A country's is the mean over its regions weighted by their annual electricity demand."
+price,HYDROGEN,,Price|Secondary Energy|Hydrogen,,,"Balmorel's average price: the mean of the hourly marginal prices over the year, not weighted by consumption. A country's is the mean over its regions weighted by their annual hydrogen demand."
+price,HEAT,district heating,Price|Secondary Energy|Heat,,,"Balmorel's average price: the mean of the hourly marginal prices over the year, not weighted by consumption. A country's is the mean over its district heating areas weighted by their annual heat demand."
+price,CO2,,Price|Carbon,,,"The CO2 tax per tonne that emitting units pay. A scenario that caps emissions instead has no carbon price, as MainResults doesn't hold the cap's shadow price."
+capital_cost,ELECTRICITY,,Capital Cost|Electricity,,,"The mean investment cost per kW of the units Balmorel built, from the Input Data (GINVCOST where it gives one for the area, else GDATA's GDINVCOST0), weighted by the capacity each added since the previous model year, or, in a Balmorel scenario's first model year, by all capacity Balmorel invested in by then. Combined heat and power plants count here only, per kW of electric capacity, not under Capital Cost|Heat. It is empty in a region and year where Balmorel built none."
+capital_cost,HEAT,district heating,Capital Cost|Heat,,,"The mean investment cost per kW of the heat-only units Balmorel built in district heating areas, from the Input Data (GINVCOST where it gives one for the area, else GDATA's GDINVCOST0), weighted by the capacity each added since the previous model year, or, in a Balmorel scenario's first model year, by all capacity Balmorel invested in by then. Combined heat and power plants are under Capital Cost|Electricity, and electrolysers that also make heat under Capital Cost|Hydrogen. It is empty in a region and year where Balmorel built none."
+capital_cost,HEAT,,-,,,"The heat units of Balmorel's individual and industry areas make heat where it is used, which the common definitions don't count as centralized heat, so their capital cost, efficiency, lifetime and investment are not reported under ...|Heat. Combined heat and power plants and electrolysers there count under Electricity and Hydrogen."
+capital_cost,HYDROGEN,,Capital Cost|Hydrogen,,,"The mean investment cost per kW of hydrogen output of the hydrogen units Balmorel built: the Input Data's cost per kW of their input (GINVCOST where it gives one for the area, else GDATA's GDINVCOST0) divided by their efficiency (GDFE), weighted by the capacity each added since the previous model year, or, in a Balmorel scenario's first model year, by all capacity Balmorel invested in by then. Electrolysers that also make heat count here only. It is empty in a region and year where Balmorel built none."
+efficiency,ELECTRICITY,,Efficiency|Electricity,,,"The mean efficiency of the units Balmorel built, from the Input Data (GDATA's GDFE, times GEFFRATE where it gives one for the area), weighted as Capital Cost|Electricity. Of combined heat and power plants, their electrical efficiency: GDFE x Cb/(1 + Cb) of back-pressure units, GDFE (without heat output) of extraction units. Wind, solar, hydro and waste heat turn no fuel into electricity, so they have none (the 'efficiency' column of the 'fuels' rules). It is empty in a region and year where Balmorel built none."
+efficiency,HEAT,district heating,Efficiency|Heat,,,"The mean efficiency of the heat-only units Balmorel built in district heating areas, from the Input Data (GDATA's GDFE, times GEFFRATE where it gives one for the area), weighted as Capital Cost|Heat. That of heat pumps is their coefficient of performance, so above 100%. Solar heating and waste heat have none. It is empty in a region and year where Balmorel built none."
+efficiency,HEAT,,-,,,"The heat units of Balmorel's individual and industry areas make heat where it is used, which the common definitions don't count as centralized heat, so their capital cost, efficiency, lifetime and investment are not reported under ...|Heat. Combined heat and power plants and electrolysers there count under Electricity and Hydrogen."
+efficiency,HYDROGEN,,Efficiency|Hydrogen,,,"The mean efficiency of the hydrogen units Balmorel built, from the Input Data (GDATA's GDFE, times GEFFRATE where it gives one for the area): hydrogen out over what they take in, without the heat some also make, weighted as Capital Cost|Hydrogen. It is empty in a region and year where Balmorel built none."
+lifetime,ELECTRICITY,,Lifetime|Electricity,,,"The mean technical lifetime of the units Balmorel built, from the Input Data (GDATA's GDLIFETIME), weighted by the capacity each added since the previous model year, or, in a Balmorel scenario's first model year, by all capacity Balmorel invested in by then. Units count under the commodity their capital cost does. It is empty in a region and year where Balmorel built none."
+lifetime,HEAT,district heating,Lifetime|Heat,,,"The mean technical lifetime of the units Balmorel built, from the Input Data (GDATA's GDLIFETIME), weighted by the capacity each added since the previous model year, or, in a Balmorel scenario's first model year, by all capacity Balmorel invested in by then. Units count under the commodity their capital cost does. It is empty in a region and year where Balmorel built none."
+lifetime,HEAT,,-,,,"The heat units of Balmorel's individual and industry areas make heat where it is used, which the common definitions don't count as centralized heat, so their capital cost, efficiency, lifetime and investment are not reported under ...|Heat. Combined heat and power plants and electrolysers there count under Electricity and Hydrogen."
+lifetime,HYDROGEN,,Lifetime|Hydrogen,,,"The mean technical lifetime of the units Balmorel built, from the Input Data (GDATA's GDLIFETIME), weighted by the capacity each added since the previous model year, or, in a Balmorel scenario's first model year, by all capacity Balmorel invested in by then. Units count under the commodity their capital cost does. It is empty in a region and year where Balmorel built none."
+investment,ELECTRICITY,,Investment|Energy Supply|Electricity,Investment|Energy Supply,,"What Balmorel invested per year in units that make electricity, including combined heat and power plants: their capacity additions (Capacity Additions|Electricity) times their investment cost from the Input Data (Capital Cost|Electricity); empty in a Balmorel scenario's first model year, as its additions are."
+investment,HEAT,district heating,Investment|Energy Supply|Heat,Investment|Energy Supply,,"What Balmorel invested per year in heat-only units in district heating areas: their capacity additions times their investment cost from the Input Data; empty in a Balmorel scenario's first model year. Combined heat and power plants are under Investment|Energy Supply|Electricity, so this isn't Capacity Additions|Heat, which counts their heat capacity, times Capital Cost|Heat."
+investment,HEAT,,-,,,"The heat units of Balmorel's individual and industry areas make heat where it is used, which the common definitions don't count as centralized heat, so their capital cost, efficiency, lifetime and investment are not reported under ...|Heat. Combined heat and power plants and electrolysers there count under Electricity and Hydrogen."
+investment,HYDROGEN,,Investment|Energy Supply|Hydrogen,Investment|Energy Supply,,"What Balmorel invested per year in hydrogen units, including electrolysers that also make heat: their capacity additions (Capacity Additions|Hydrogen) times their investment cost per kW of hydrogen from the Input Data (Capital Cost|Hydrogen); empty in a Balmorel scenario's first model year."
+storage_investment,ELECTRICITY,,Investment|Energy Supply|Electricity|Storage,Investment|Energy Supply,,"What Balmorel invested per year in electricity storage: the storage capacity added, times its hours of storage (GDSTOHUNLD) and the investment cost per kWh from the Input Data (GINVCOST where it gives one for the area, else GDATA's GDINVCOST0); empty in a Balmorel scenario's first model year."
+storage_investment,HEAT,,-,,,"Investment in heat and hydrogen storage is not reported, as the common definitions have Investment|Energy Supply|...|Storage for electricity only."
+storage_investment,HYDROGEN,,-,,,"Investment in heat and hydrogen storage is not reported, as the common definitions have Investment|Energy Supply|...|Storage for electricity only."
+transmission_investment,ELECTRICITY,,Investment|Energy Supply|Electricity|Transmission and Distribution,Investment|Energy Supply,,"What Balmorel invested per year in electricity transmission between its regions: the rise in invested line capacity (X_CAP_YCR) since the previous model year, per year between them, times its investment cost in the Input Data (XINVCOST); empty in a Balmorel scenario's first model year. Each direction of a line carries half its cost, to the country of its sending region, so a line between two countries counts half to each. The distribution grid is not in Balmorel, and investment in hydrogen pipelines is not reported."

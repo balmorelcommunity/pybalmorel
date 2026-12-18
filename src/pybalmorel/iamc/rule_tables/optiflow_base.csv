@@ -1,0 +1,86 @@
+# Base OptiFlow Mapping: how the results of the newest OptiFlow design are reported, that of
+# Fristed (2027). It is used where no study passes its own Mapping with
+# rules={'optiflow': ...}, which replaces it as a whole. The rows in optiflow.csv, for flows the
+# add-on itself names, apply either way. Its header explains the roles and columns; to change a
+# row of this design, pass a copy of this file with the change.
+# CO2 flows are in Mt CO2, fuel flows in PJ. CO2_Source_Biogen equals the CO2 Balmorel's units
+# capture from biomass (CC_YCRAG).
+#
+# CO2 is compressed per origin and keeps its flow name on the CO2 grid: biogenic CO2 from Balmorel
+# (CO2_FLOW_BIO, pool 'bio'), CO2 from biogas upgrading and DAC (CO2_FLOW, pool 'gen'), and fossil
+# CO2 from Balmorel (CO2_FLOW_FOSSIL, needs no pool for emissions). As 'gen' mixes biogas and DAC
+# CO2, Geological Storage|Biomass covers only CO2_FLOW_BIO, and |Direct Air Capture isn't given.
+#
+# Balmorel's results carry the CO2 of fossil jet fuel on the units marked OPTIFLOW, at 73.2 kt
+# CO2/PJ: the 'fuel' row. OptiFlow gives ships' CO2 itself (CO2DIR_FLOW from MDO_Eff and LNG_Eff to
+# CO2_Sink); their CO2PROC_FLOW is left out.
+#
+# Ship fuels are reported where they enter the ships' engines and fuel cells (*_Eff, *_All): what
+# leaves them is after their losses. All of it goes to cargo ships (Cargo_*); Transport_Ship_* and
+# Transport_Truck_* move fuel between countries and aren't fuel use. Aircraft fuel is reported
+# where it enters Aviation_Fuel. Ammonia, e-methanol and e-fuels (EFT_*) are made from hydrogen.
+#
+# Direct air capture (CO2_DAC_<vintage>) takes heat and electricity from OptiFlow's buffers
+# (HeatBuffer_GJ, ElecBuffer_GJ, in PJ): its final energy, reported under Final Energy|Heat and
+# |Electricity and, by sector, under Carbon Management|Direct Air Capture. Compressing CO2 for the
+# CO2 grid (CO2_Comp_*) takes 0.324 GJ of electricity per tonne (90 kWh/t), reported under Final
+# Energy|Electricity and, by sector, under Carbon Management|Carbon Capture and Storage, beside
+# the electricity Balmorel's CCS units use (ENDO_CCS). It covers all the CO2 OptiFlow collects,
+# DAC's too, and also what is made into fuel, as IAMC has no sector for that. What OptiFlow's
+# other processes take from the buffers isn't reported.
+#
+# Primary Energy counts the biomass OptiFlow's plants take in by what they make: liquid fuels
+# (BioFT_*, BioFT_H2_*, TG_*, Pyrolysis_Straw_*, from Biomass_Solid and STRAW) or biogas
+# (Digestion_Tank_*, from STRAW and Biomass_Wet). Balmorel's results carry the straw and wood on
+# its OPTIFLOW units, not the manure. Fossil ship and aircraft fuel counts where it is used, as
+# OptiFlow buys it refined.
+#
+# Secondary Energy counts what the fuel plants make, where it leaves them, before fuel moves
+# between countries (Transport_Ship_*, Transport_Truck_*): liquid biofuels (BioFT_*, BioFT_H2_*,
+# Pyrolysis_Straw_*, Methanol_synthesis_*), liquid fuels from hydrogen (Ammonia_Synthesis_*,
+# EMethanol_synthesis_*, EFT_*) and biomethane (Biogas_Upgrading_*, Methanation_*, into
+# SNG_Total). EFT_* plants make a raw product that EFT_Sum turns into diesel and jet fuel, losing
+# part of it; their fuel is counted where it leaves EFT_Sum, so the loss counts as part of making
+# it. A plant that adds hydrogen to biomass or biogas (BioFT_H2_*, Methanol_synthesis_TG_*,
+# Methanation_*) counts as making its whole output from biomass.
+from_process,to_process,flow,role,pool,unit,factor,variable,removal,emissions,note,sector
+CO2_Source_Biogen,CO2_Comp_Bio,CO2_FLOW_BIO,balmorel,bio,Mt CO2,,,,,
+CO2_Grid,CO2_Seq,CO2_FLOW_BIO,store,bio,Mt CO2,,,,,
+CO2_DAC_.*,CO2_Comp_Gen,CO2_FLOW,capture,gen,Mt CO2,,Carbon Capture|Direct Air Capture,Carbon Removal|Geological Storage|Direct Air Capture,Emissions|CO2|Other Capture and Removal,
+Biogas_Upgrading_.*,CO2_Comp_Gen,CO2_FLOW,capture,gen,Mt CO2,,Carbon Capture|Energy|Supply|Gases|Biomass,Carbon Removal|Geological Storage|Biomass,Emissions|CO2|Energy|Supply|Gases|Biomass,
+CO2_Grid,CO2_Seq,CO2_FLOW,store,gen,Mt CO2,,,,,
+CO2_Grid,CO2_Seq,CO2_FLOW(_BIO|_FOSSIL)?,report,,Mt CO2,,Carbon Capture|Geological Storage,,,
+CO2_Grid,CO2_Seq,CO2_FLOW_BIO,report,,Mt CO2,,Carbon Capture|Geological Storage|Biomass,,,"Covers the CO2 Balmorel's units capture from biomass, not that of biogas upgrading, which the CO2 grid mixes with that of direct air capture."
+CO2_Grid,CO2_Seq,CO2_FLOW_FOSSIL,report,,Mt CO2,,Carbon Capture|Geological Storage|Fossil,,,
+Jet_Source,Aviation_Fuel,JET_FLOW,fuel,,Mt CO2,0.0732,,,Emissions|CO2|Energy|Demand|Bunkers|International Aviation,All aviation is counted as international.
+MDO_Eff|LNG_Eff,CO2_Sink,CO2DIR_FLOW,report,,Mt CO2,,Emissions|CO2|Energy|Demand|Bunkers|International Shipping,,,All shipping is counted as international. Covers the ships' CO2 from combustion (CO2DIR_FLOW); their CO2PROC_FLOW is left out.
+MDO_Source|LNG_Source|LBG_Buffer|Biooil_Buffer|Ammonia_Buffer|BioMethanol_Buffer|EMethanol_Buffer|EFT_Diesel_Buffer|ElecBuffer_GJ|Liquid_Hydrogen,(MDO|LNG|LBG|Biooil|EFT_Diesel|Elec|Hydrogen(_FC)?)_Eff|(Ammonia|Methanol)(_FC)?_All,,report,,PJ,,Final Energy|Bunkers,,,All shipping and aviation is counted as international.
+.*,Aviation_Fuel,,report,,PJ,,Final Energy|Bunkers,,,
+MDO_Source|LNG_Source|LBG_Buffer|Biooil_Buffer|Ammonia_Buffer|BioMethanol_Buffer|EMethanol_Buffer|EFT_Diesel_Buffer|ElecBuffer_GJ|Liquid_Hydrogen,(MDO|LNG|LBG|Biooil|EFT_Diesel|Elec|Hydrogen(_FC)?)_Eff|(Ammonia|Methanol)(_FC)?_All,,report,,PJ,,Final Energy|Bunkers|International Shipping,,,All shipping is counted as international.
+.*,Aviation_Fuel,,report,,PJ,,Final Energy|Bunkers|International Aviation,,,All aviation is counted as international.
+MDO_Source|Biooil_Buffer|Ammonia_Buffer|BioMethanol_Buffer|EMethanol_Buffer|EFT_Diesel_Buffer,(MDO|Biooil|EFT_Diesel)_Eff|(Ammonia|Methanol)(_FC)?_All,,report,,PJ,,Final Energy|Bunkers|Liquids,,,
+.*,Aviation_Fuel,,report,,PJ,,Final Energy|Bunkers|Liquids,,,
+Biooil_Buffer|BioMethanol_Buffer,Biooil_Eff|Methanol(_FC)?_All,,report,,PJ,,Final Energy|Bunkers|Liquids|Biomass,,,
+BioJet_Buffer,Aviation_Fuel,,report,,PJ,,Final Energy|Bunkers|Liquids|Biomass,,,
+Ammonia_Buffer|EMethanol_Buffer|EFT_Diesel_Buffer,EFT_Diesel_Eff|(Ammonia|Methanol)(_FC)?_All,,report,,PJ,,Final Energy|Bunkers|Liquids|Hydrogen,,,
+EFT_Jet_Buffer,Aviation_Fuel,,report,,PJ,,Final Energy|Bunkers|Liquids|Hydrogen,,,
+MDO_Source,MDO_Eff,,report,,PJ,,Final Energy|Bunkers|Liquids|Oil,,,
+Jet_Source,Aviation_Fuel,,report,,PJ,,Final Energy|Bunkers|Liquids|Oil,,,
+LNG_Source|LBG_Buffer,LNG_Eff|LBG_Eff,,report,,PJ,,Final Energy|Bunkers|Gases,,,
+LBG_Buffer,LBG_Eff,,report,,PJ,,Final Energy|Bunkers|Gases|Biomass,,,
+LNG_Source,LNG_Eff,,report,,PJ,,Final Energy|Bunkers|Gases|Gas,,,
+ElecBuffer_GJ,Elec_Eff,,report,,PJ,,Final Energy|Bunkers|Electricity,,,
+Liquid_Hydrogen,Hydrogen_(FC_)?Eff,HYDROGEN_FLOW,report,,PJ,,Final Energy|Bunkers|Hydrogen,,,
+Biomass_Solid|STRAW,(BioFT(_H2)?|TG|Pyrolysis_Straw)(_\d+)?,BIOMASS_FLOW(_STRAW)?,report,,PJ,,Primary Energy|Biomass|Liquids|w/o CCS,,,"The straw and wood that OptiFlow's biofuel plants take in, which Balmorel's results carry on its OPTIFLOW units. What pyrolysis takes in counts in full, though it makes biochar too. The plants capture no CO2."
+STRAW|Biomass_Wet,Digestion_Tank_(Straw|Manure)(_\d+)?,BIOMASS_FLOW_(STRAW|MANURE),report,,PJ,,Primary Energy|Biomass|Gases|w/o CCS,,,"The straw and manure that OptiFlow's digesters take in. Biogas upgrading captures CO2 (under Carbon Capture|Energy|Supply|Gases|Biomass), but the biomass counts as w/o CCS, as the CO2 grid mixes that CO2 with that of direct air capture before part of it is stored."
+MDO_Source,MDO_Eff,,report,,PJ,,Primary Energy|Oil|Liquids|w/o CCS,,,"Fuel that OptiFlow buys refined, counted where ships and aircraft use it: what refining loses isn't counted."
+Jet_Source,Aviation_Fuel,,report,,PJ,,Primary Energy|Oil|Liquids|w/o CCS,,,"Fuel that OptiFlow buys refined, counted where ships and aircraft use it: what refining loses isn't counted."
+LNG_Source,LNG_Eff,,report,,PJ,,Primary Energy|Gas|Gases|w/o CCS,,,"Fuel that OptiFlow buys as LNG, counted where ships use it: what liquefying it loses isn't counted."
+(BioFT(_H2)?|Pyrolysis_Straw|Methanol_synthesis_(TG|biogas)|Ammonia_Synthesis|EMethanol_synthesis)(_\d+)?|EFT_Sum,BioDiesel_Sum|BioJet_Sum|Biooil_Buffer|BioMethanol_Total|Ammonia_Buffer|EMethanol|EFT_(Diesel|Jet)_Buffer,,report,,PJ,,Secondary Energy|Liquids,,,"The liquid fuels OptiFlow's plants make, where they leave the plants. Oil products are not made in the model: OptiFlow buys them refined."
+(BioFT(_H2)?|Pyrolysis_Straw|Methanol_synthesis_(TG|biogas))(_\d+)?,BioDiesel_Sum|BioJet_Sum|Biooil_Buffer|BioMethanol_Total,,report,,PJ,,Secondary Energy|Liquids|Biomass,,,"Fischer-Tropsch diesel and jet fuel, pyrolysis oil and methanol from OptiFlow's biofuel plants. Plants that add hydrogen to the biomass (BioFT_H2_*, Methanol_synthesis_TG_*) count as making all of it from biomass."
+(Ammonia_Synthesis|EMethanol_synthesis)(_\d+)?|EFT_Sum,Ammonia_Buffer|EMethanol|EFT_(Diesel|Jet)_Buffer,,report,,PJ,,Secondary Energy|Liquids|Hydrogen,,,"Ammonia, methanol and Fischer-Tropsch fuels that OptiFlow makes from hydrogen."
+(Biogas_Upgrading|Methanation)(_\d+)?,SNG_Total,SNG_FLOW,report,,PJ,,Secondary Energy|Gases,,,"Biomethane that OptiFlow makes from biogas, by upgrading it or by methanation."
+(Biogas_Upgrading|Methanation)(_\d+)?,SNG_Total,SNG_FLOW,report,,PJ,,Secondary Energy|Gases|Biomass,,,"Biomethane that OptiFlow makes from biogas, by upgrading it or by methanation. Methanation adds hydrogen to the biogas, and its output counts as made from biomass in full."
+HeatBuffer_GJ,CO2_DAC_.*,HEATFLOW_GJ,report,,PJ,,Final Energy|Heat,,,,Carbon Management|Direct Air Capture
+ElecBuffer_GJ,CO2_DAC_.*,ELECFLOW_GJ,report,,PJ,,Final Energy|Electricity,,,,Carbon Management|Direct Air Capture
+ElecBuffer_GJ,CO2_Comp_.*,ELECFLOW_GJ,report,,PJ,,Final Energy|Electricity,,,"Electricity OptiFlow uses to compress the CO2 it collects for its CO2 grid: from Balmorel's units with CCS, biogas upgrading and direct air capture, whether it is stored or made into fuel. IAMC has no sector for CO2 made into fuel, so all of it counts under Carbon Capture and Storage.",Carbon Management|Carbon Capture and Storage

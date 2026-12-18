@@ -7,13 +7,20 @@ with the Eurostat annual-average exchange rate.
 
 The tables are bundled rather than fetched, so backcast inputs are
 reproducible offline. Extend them once a year from:
-- HICP: Eurostat prc_hicp_aind, geo=EA (changing composition), coicop=CP00,
-  unit=INX_A_AVG (annual average index, 2015=100)
+- HICP: Eurostat prc_hicp_aind, geo=EA20, coicop=CP00, unit=INX_A_AVG (annual
+  average index, 2015=100). The same index as Balmorel's base data. Eurostat
+  discontinued the dataset with 2025 as its last year, so later years must be
+  chained on from its successor.
 - EUR/USD: Eurostat ert_bil_eur_a, currency=USD, statinfo=AVG (USD per EUR)
+Eurostat's own site no longer gives years before 2016 for prc_hicp_aind. The
+DBnomics mirror of both datasets still does (api.db.nomics.world, series
+Eurostat/prc_hicp_aind/A.INX_A_AVG.CP00.EA20 and
+Eurostat/ert_bil_eur_a/A.AVG.NAC.USD); its values for 2012-2025 equal the
+ones below, so it is the same series and base year.
 
 Created on 15.10.2026
-@author: Mathias Berg Rosendal
-         PostDoc at DTU Management (Energy Economics & Modelling)
+@author: Claude, Anthropic
+         Mathias Berg Rosendal, PostDoc at DTU Wind and Energy Systems
 """
 # ------------------------------- #
 #        0. Script Settings       #
@@ -23,26 +30,33 @@ import pandas as pd
 
 PRICE_YEAR = 2016
 
-# Retrieved from Eurostat on 15.10.2026 (prc_hicp_aind updated 06.02.2026)
+# Retrieved from Eurostat on 15.12.2026 (prc_hicp_aind updated 06.02.2026);
+# 2010-2011 from DBnomics' mirror on 18.12.2026 (indexed 22.01.2026), for USD_2010
+# in IAMC reporting (docs/adr/0022)
 hicp_euro_area = {
-    2012: 98.05,
-    2013: 99.38,
+    2010: 93.13,
+    2011: 95.66,
+    2012: 98.06,
+    2013: 99.39,
     2014: 99.81,
     2015: 100.00,
     2016: 100.23,
-    2017: 101.78,
-    2018: 103.56,
-    2019: 104.80,
-    2020: 105.06,
-    2021: 107.78,
-    2022: 116.82,
-    2023: 123.15,
-    2024: 126.07,
-    2025: 128.75,
+    2017: 101.77,
+    2018: 103.55,
+    2019: 104.79,
+    2020: 105.05,
+    2021: 107.77,
+    2022: 116.83,
+    2023: 123.17,
+    2024: 126.08,
+    2025: 128.76,
 }
 
-# Retrieved from Eurostat on 15.10.2026 (ert_bil_eur_a updated 08.07.2026)
+# Retrieved from Eurostat on 15.10.2026 (ert_bil_eur_a updated 08.07.2026);
+# 2010-2011 from DBnomics' mirror on 25.11.2026 (updated 14.01.2026)
 usd_per_eur = {
+    2010: 1.3257,
+    2011: 1.3920,
     2012: 1.2848,
     2013: 1.3281,
     2014: 1.3285,

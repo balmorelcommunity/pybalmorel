@@ -35,13 +35,13 @@ Loads HICP for consumer price inflation (all-items default).
 - index_choice: str — HICP code, default 'CP00'
 - Returns: DataFrame (annual indices)
 
-### `inflation_correction(value, year_to, year_from, inflation_table, region="EU")`
+### `inflation_correction(value, year_to, year_from, inflation_table, region="EA20")`
 Inflation-correct value from `year_from` → `year_to` using regional index.
 - value: float — Initial value
 - year_to: int
 - year_from: int
 - inflation_table: pd.DataFrame — HICP (from above)
-- region: str — HICP region, default 'EU'
+- region: str — HICP region, default 'EA20' (euro area), the index used for Balmorel's €2016 base data and for [backcasting](preparing_backcast.md#price-year). It was 'EU' until December 2026.
 - Returns: float — Corrected value
 
 ### `euro_conversion_rate(year, currency, currency_table)`
