@@ -5,7 +5,7 @@ Balmorel's money is EUR_2016. The common definitions report prices in USD_2010. 
 1. Bring EUR_2016 to the target year with the euro-area HICP.
 2. For USD, exchange at that year's mean EUR/USD rate.
 
-One EUR_2016 is then worth 93.14 / 100.23 × 1.3257 = **1.2319 USD_2010**. We extended the tables back to 2010 for this.
+One EUR_2016 is then worth 93.13 / 100.23 × 1.3257 = **1.2318 USD_2010**. We extended the tables back to 2010 for this.
 
 We chose this method for three reasons:
 
@@ -27,4 +27,4 @@ The choice of exchange-rate year moves every reported price and cost by up to ab
 
 A Conversion Note in each scenario gives the worth used and how it was found. A study that must match another convention passes `currency={"USD_2010": <worth>}`, which beats the tables, with no code change.
 
-Eurostat's own site no longer gives HICP years before 2016. The 2010 and 2011 values come from the DBnomics mirror of the same Eurostat series; its 2015 and 2016 values equal those already in the tables.
+Eurostat's own site no longer gives HICP years before 2016. The 2010 and 2011 values come from the DBnomics mirror of the same Eurostat series (geo EA20, the index ADR 0009 settled on); its values for 2012-2025 equal those already in the tables.

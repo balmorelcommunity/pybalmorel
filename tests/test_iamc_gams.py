@@ -461,7 +461,7 @@ def test_prices_equal_raw_results(results: MainResults, raw: pd.DataFrame) -> No
     years = [column for column in data.columns if isinstance(column, int)]
     worth = (by_tables.loc[data.index[prices], years] / data.loc[prices, years]).stack().dropna()
     assert len(worth) > 0
-    assert worth.to_numpy() == pytest.approx(1.2319, abs=1e-4)
+    assert worth.to_numpy() == pytest.approx(1.2318, abs=1e-4)
 
 
 def test_read_only_some_scenarios(results: MainResults, raw: pd.DataFrame) -> None:

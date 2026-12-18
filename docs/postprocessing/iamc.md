@@ -424,7 +424,7 @@ explains every role and column.
 
 Balmorel's money is EUR_2016, and the common definitions use USD_2010.
 pybalmorel converts with its own price-level tables, which give
-1 EUR_2016 = 1.2319 USD_2010 ([ADR 0022](../adr/0022-iamc-currency-deflate-in-euros-then-exchange-at-the-target-years-rate.md)).
+1 EUR_2016 = 1.2318 USD_2010 ([ADR 0022](../adr/0022-iamc-currency-deflate-in-euros-then-exchange-at-the-target-years-rate.md)).
 To use another worth, pass it:
 
 ```python
