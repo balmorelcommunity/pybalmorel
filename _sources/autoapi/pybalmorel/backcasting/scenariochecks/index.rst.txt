@@ -1,0 +1,95 @@
+pybalmorel.backcasting.scenariochecks
+=====================================
+
+.. py:module:: pybalmorel.backcasting.scenariochecks
+
+.. autoapi-nested-parse::
+
+   Scenario Checks
+
+   Read-only checks that a Balmorel backcast scenario will actually use the
+   inputs pybalmorel generates for it. Nothing here edits the scenario - it
+   only warns (see docs/adr/0006: pybalmorel writes data files, never options).
+
+   Created on 15.10.2026
+   @author: Claude, Anthropic
+            Mathias Berg Rosendal, PostDoc at DTU Wind and Energy Systems
+
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   pybalmorel.backcasting.scenariochecks.resolve_scenario_file
+   pybalmorel.backcasting.scenariochecks.read_setglobal
+   pybalmorel.backcasting.scenariochecks.check_balopt_option
+   pybalmorel.backcasting.scenariochecks.check_hardcoded_fuelprices
+
+
+Module Contents
+---------------
+
+.. py:function:: resolve_scenario_file(balmorel_scenario_path: str | pathlib.Path, folder: str, file_name: str) -> pathlib.Path | None
+
+   The file Balmorel reads for a scenario: its own copy, else the base one.
+
+   :param balmorel_scenario_path: The scenario folder (e.g. .../backcast).
+   :type balmorel_scenario_path: str | Path
+   :param folder: 'model' or 'data'.
+   :type folder: str
+   :param file_name: e.g. 'balopt.opt'.
+   :type file_name: str
+
+   :returns: The resolved file, or None if neither exists.
+   :rtype: Path | None
+
+
+.. py:function:: read_setglobal(balopt_path: str | pathlib.Path, option: str) -> str | None
+
+   The value the last `$setglobal <option>` line in a balopt file sets.
+
+   :param balopt_path: Path to balopt.opt.
+   :type balopt_path: str | Path
+   :param option: The global name, e.g. 'FUELPRICE_DOL'.
+   :type option: str
+
+   :returns: The value, or None if the option is never set.
+   :rtype: str | None
+
+
+.. py:function:: check_balopt_option(balmorel_scenario_path: str | pathlib.Path, option: str, expected: str) -> bool
+
+   Warn if the scenario's balopt.opt doesn't set `option` to `expected`.
+
+   :param balmorel_scenario_path: The scenario folder.
+   :type balmorel_scenario_path: str | Path
+   :param option: The global name, e.g. 'TAX_CO2_DOL'.
+   :type option: str
+   :param expected: The required value, e.g. 'YYY_CCC_SSS_TTT'.
+   :type expected: str
+
+   :returns: True if the option is set as expected.
+   :rtype: bool
+
+
+.. py:function:: check_hardcoded_fuelprices(balmorel_scenario_path: str | pathlib.Path, fuels: list[str], file_name: str = 'HYDROGEN_FUELPRICE.inc') -> list[str]
+
+   Warn about uncommented lines in an include file that name any of `fuels`.
+
+   HYDROGEN_FUELPRICE.inc assigns FUELPRICE_HYDROGEN, which overrides
+   IFUELPRICE wherever it is nonzero - a hardcoded COAL or NATGAS price there
+   silently replaces the generated FUELPRICE_SERIES.inc.
+
+   :param balmorel_scenario_path: The scenario folder.
+   :type balmorel_scenario_path: str | Path
+   :param fuels: FFF fuel names to look for, e.g. ['NATGAS', 'COAL'].
+   :type fuels: list[str]
+   :param file_name: The include to check. Defaults to 'HYDROGEN_FUELPRICE.inc'.
+   :type file_name: str, optional
+
+   :returns: The offending lines (stripped).
+   :rtype: list[str]
+
+

@@ -1,0 +1,408 @@
+pybalmorel.iamc.reader
+======================
+
+.. py:module:: pybalmorel.iamc.reader
+
+.. autoapi-nested-parse::
+
+   IAMC Reader
+
+   The only part of the IAMC conversion that knows Balmorel symbol and column
+   names. It reads MainResults into one long table of what each unit does, which
+   the GAMS-free conversion in convert.py turns into IAMC Variables.
+
+   Created on 23.11.2026
+   @author: Claude, Anthropic
+            Mathias Berg Rosendal, PostDoc at DTU Wind and Energy Systems
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   pybalmorel.iamc.reader.long_columns
+   pybalmorel.iamc.reader.extra_columns
+   pybalmorel.iamc.reader.quantity_symbols
+   pybalmorel.iamc.reader.price_symbols
+   pybalmorel.iamc.reader.price_category
+   pybalmorel.iamc.reader.opposite_sign_categories
+   pybalmorel.iamc.reader.invested_category
+   pybalmorel.iamc.reader.price_unit
+   pybalmorel.iamc.reader.price_unit_aliases
+   pybalmorel.iamc.reader.optiflow_symbol
+   pybalmorel.iamc.reader.optiflow_columns
+   pybalmorel.iamc.reader.optiflow_prefix
+   pybalmorel.iamc.reader.input_data_symbols
+   pybalmorel.iamc.reader.input_data_columns
+   pybalmorel.iamc.reader.input_data_factor
+   pybalmorel.iamc.reader.technology_symbol
+   pybalmorel.iamc.reader.technology_columns
+   pybalmorel.iamc.reader.area_symbols
+   pybalmorel.iamc.reader.line_symbol
+   pybalmorel.iamc.reader.line_results_symbol
+   pybalmorel.iamc.reader.line_cost_factor
+   pybalmorel.iamc.reader.technology_unit
+   pybalmorel.iamc.reader.exogenous_category
+   pybalmorel.iamc.reader.exogenous_apart
+   pybalmorel.iamc.reader.place_columns
+   pybalmorel.iamc.reader.region_columns
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   pybalmorel.iamc.reader.read_mainresults
+   pybalmorel.iamc.reader.correct_sign
+   pybalmorel.iamc.reader.select_scenarios
+   pybalmorel.iamc.reader.read_prices
+   pybalmorel.iamc.reader.read_optiflow
+   pybalmorel.iamc.reader.read_input_data
+   pybalmorel.iamc.reader.read_technology_data
+   pybalmorel.iamc.reader.input_data_sources
+   pybalmorel.iamc.reader.read_input_file
+   pybalmorel.iamc.reader.has_symbol
+   pybalmorel.iamc.reader.stack
+
+
+Module Contents
+---------------
+
+.. py:data:: long_columns
+
+.. py:data:: extra_columns
+   :value: ['to_country', 'stated_unit', 'from_process', 'to_process', 'flow']
+
+
+.. py:data:: quantity_symbols
+
+.. py:data:: price_symbols
+
+.. py:data:: price_category
+   :value: 'AVERAGE'
+
+
+.. py:data:: opposite_sign_categories
+
+.. py:data:: invested_category
+   :value: 'ENDOGENOUS'
+
+
+.. py:data:: price_unit
+   :value: 'money/MWh'
+
+
+.. py:data:: price_unit_aliases
+
+.. py:data:: optiflow_symbol
+   :value: 'VFLOW_Opti_C'
+
+
+.. py:data:: optiflow_columns
+
+.. py:data:: optiflow_prefix
+   :value: 'Optiflow_'
+
+
+.. py:data:: input_data_symbols
+
+.. py:data:: input_data_columns
+   :value: ['year', 'place', 'demand_user', 'value']
+
+
+.. py:data:: input_data_factor
+   :value: 1e-06
+
+
+.. py:data:: technology_symbol
+   :value: 'GDATA'
+
+
+.. py:data:: technology_columns
+
+.. py:data:: area_symbols
+
+.. py:data:: line_symbol
+   :value: 'XINVCOST'
+
+
+.. py:data:: line_results_symbol
+   :value: 'X_CAP_YCR'
+
+
+.. py:data:: line_cost_factor
+   :value: 1e-06
+
+
+.. py:data:: technology_unit
+   :value: 'Mmoney/MW'
+
+
+.. py:data:: exogenous_category
+   :value: 'EXOGENOUS'
+
+
+.. py:data:: exogenous_apart
+   :value: ['EXO_TRANS']
+
+
+.. py:data:: place_columns
+   :value: ['Region', 'Area', 'From']
+
+
+.. py:data:: region_columns
+
+.. py:function:: read_mainresults(results: pybalmorel.classes.MainResults, optiflow: dict[str, str | pathlib.Path | None] | None = None, by_region: bool = False, scenarios: str | list[str] | None = None) -> pandas.DataFrame
+
+   Read the long table of what each unit and area does from MainResults.
+
+   Capacity rows keep G_CAP_YCRAF's category ('demand_category'): exogenous, endogenous
+   (invested_category) and (negative) decommissioning, which sum to the net capacity. Demand (EL_DEMAND_YCR and H2_DEMAND_YCR per region, H_DEMAND_YCRA
+   per area) and exchange (X_FLOW_YCR and XH2_FLOW_YCR, electricity and hydrogen transmission
+   between regions; XH_FLOW_YCA, heat transmission from 'area' to 'to_area') are read where the
+   results have them; demand categories of opposite_sign_categories are taken with the opposite
+   sign of the results. Exchange rows say which country they go to. Emissions (EMI_YCRAG),
+   captured CO2 (CC_YCRAG), fuel input (F_CONS_YCRA) and CO2 tax (ECO_G_YCRAG) are per unit, with
+   no commodity. Prices (EL_PRICE_YCR, H2_PRICE_YCR, H_PRICE_YCRA) are per region or area, with
+   the commodity's annual demand there as weight. Where a scenario was linked to OptiFlow,
+   OptiFlow's flows between processes (VFLOW_Opti_C) are read too.
+
+   :param results: The loaded result files.
+   :type results: MainResults
+   :param optiflow: OptiFlow result file per
+                    scenario; None for a scenario without OptiFlow. Scenarios not listed use
+                    'Optiflow_<MainResults file>' next to their MainResults file, if it exists.
+                    Defaults to None.
+   :type optiflow: dict[str, str | Path | None] | None, optional
+   :param by_region: Keep the Balmorel region of each row ('balmorel_region'),
+                     and of where electricity and hydrogen exchange goes ('to_balmorel_region'), instead
+                     of summing over the regions of a country. Prices and OptiFlow's flows have none.
+                     Defaults to False.
+   :type by_region: bool, optional
+   :param scenarios: Read only these scenarios, e.g. the one a
+                     plot shows. OptiFlow results given for the others are left unread. Defaults to None,
+                     all scenarios.
+   :type scenarios: str | list[str] | None, optional
+
+   :returns:
+
+             One row per scenario, year, country, area, unit, fuel, commodity, demand
+                 category, receiving area and country, and quantity, with the columns of long_columns,
+                 extra_columns and 'quantity' ('capacity', 'output', 'demand', 'exchange',
+                 'emissions', 'captured', 'input', 'tax', 'price' or 'flow'). Columns a quantity
+                 doesn't have are ''. 'stated_unit' is the unit the results state where it isn't one
+                 the Reader expects. Price rows are one per region or area, so a country can have
+                 several with the same columns; their 'weight' is the demand they hold for, NaN for
+                 the other quantities.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: correct_sign(demand: pandas.DataFrame, commodity: str, category: str = 'Category', value: str = 'Value') -> pandas.DataFrame
+
+   Give the demand categories the results have with the wrong sign the sign of Balmorel's balances.
+
+   :param demand: Demand of one commodity, such as MainResults.get_result gives it.
+   :type demand: pd.DataFrame
+   :param commodity: The commodity it is demand of, in capitals.
+   :type commodity: str
+   :param category: The column of demand categories. Defaults to 'Category'.
+   :type category: str, optional
+   :param value: The column of values. Defaults to 'Value'.
+   :type value: str, optional
+
+   :returns:
+
+             The demand, with the values of the categories that opposite_sign_categories
+                 lists for the commodity negated.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: select_scenarios(results: pybalmorel.classes.MainResults, scenarios: list[str]) -> pybalmorel.classes.MainResults
+
+   Narrow the loaded results to some of their scenarios.
+
+   :param results: The loaded result files.
+   :type results: MainResults
+   :param scenarios: The scenarios to keep, by name.
+   :type scenarios: list[str]
+
+   :returns:
+
+             A shallow copy that has only these scenarios, in the order of results.sc,
+                 and shares their loaded files.
+   :rtype: MainResults
+
+
+.. py:function:: read_prices(results: pybalmorel.classes.MainResults) -> pandas.DataFrame
+
+   Read Balmorel's average prices per region or area, with the demand they hold for.
+
+   :param results: The loaded result files.
+   :type results: MainResults
+
+   :returns:
+
+             Rows of quantity 'price' with scenario, year, country, area ('' for prices
+                 per region), commodity, value_unit, stated_unit, value and weight (the commodity's
+                 annual demand at the same place, summed over demand categories with the signs of
+                 correct_sign, 0 if negative or none); no rows if no scenario has prices.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: read_optiflow(results: pybalmorel.classes.MainResults, optiflow: dict[str, str | pathlib.Path | None]) -> pandas.DataFrame
+
+   Read OptiFlow's flows between processes for the scenarios linked to it.
+
+   :param results: The loaded result files.
+   :type results: MainResults
+   :param optiflow: OptiFlow result file per scenario, as in
+                    read_mainresults, for scenarios the results have.
+   :type optiflow: dict[str, str | Path | None]
+
+   :returns:
+
+             Rows of quantity 'flow' with scenario, year, country, from_process,
+                 to_process, flow and value, without zero flows; no rows if no scenario has OptiFlow
+                 results.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: read_input_data(results: pybalmorel.classes.MainResults, input_data: str | pathlib.Path | dict[str, str | pathlib.Path | None], scenarios: str | list[str] | None = None) -> pandas.DataFrame
+
+   Read the exogenous demand of each Demand User from Input Data, next to the results'
+   exogenous demand at the same place.
+
+   Electricity demand (DE) is per region and Demand User, heat demand (DH) per area and
+   Demand User. Only places and years the scenario's results have demand for are kept.
+
+   :param results: The loaded result files.
+   :type results: MainResults
+   :param input_data: The Input Data GDX of every
+                      scenario, or one per scenario; None, or a scenario not listed, for none.
+   :type input_data: str | Path | dict[str, str | Path | None]
+   :param scenarios: Read only these scenarios. Defaults to
+                     None, all scenarios.
+   :type scenarios: str | list[str] | None, optional
+
+   :returns:
+
+             One row per scenario, year, place and Demand User, with scenario, year,
+                 country, balmorel_region, area ('' for electricity), commodity, demand_category
+                 (exogenous_category), demand_user, value (the user's demand), results (the results'
+                 exogenous demand at the place and year, on every row of it: their demand in
+                 exogenous_category and in exogenous_apart), results_apart (the part of results in
+                 exogenous_apart) and value_unit ('TWh').
+                 A place the results have demand for and the Input Data has no users at gets one
+                 row with demand_user '' and value 0; users at a place without exogenous demand in
+                 the results have results 0. No rows if no scenario has Input Data.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: read_technology_data(results: pybalmorel.classes.MainResults, input_data: str | pathlib.Path | dict[str, str | pathlib.Path | None], scenarios: str | list[str] | None = None) -> dict[str, pandas.DataFrame]
+
+   Read the technology data of units and transmission lines from Input Data.
+
+   Investment costs are in Mmoney/MW (technology_unit): per MW of the unit's capacity in
+   GDATA, which for hydrogen units is their fuel input, and per MW of transmission capacity.
+
+   :param results: The loaded result files.
+   :type results: MainResults
+   :param input_data: The Input Data GDX of every
+                      scenario, or one per scenario; None, or a scenario not listed, for none.
+   :type input_data: str | Path | dict[str, str | Path | None]
+   :param scenarios: Read only these scenarios. Defaults to
+                     None, all scenarios.
+   :type scenarios: str | list[str] | None, optional
+
+   :returns:
+
+             Tables of the scenarios with Input Data, without rows if none
+                 has any:
+                 'units', one row per scenario and unit of GDATA, with scenario, unit_name and the
+                 columns of technology_columns' values, NaN where GDATA has no value (which GAMS
+                 reads as 0).
+                 'areas', one row per scenario, area and unit that GINVCOST or GEFFRATE gives a
+                 value for, with scenario, area, unit_name, investment_cost and efficiency_rate (NaN
+                 where the symbol has none or the file lacks it).
+                 'lines', the results' transmission capacity (X_CAP_YCR) per sending and receiving
+                 region, with scenario, year, country (of the sending region), balmorel_region,
+                 to_balmorel_region, demand_category, value_unit, value and cost (XINVCOST in the
+                 year, NaN where it has none).
+                 'files', one row per scenario with scenario and file, the Input Data read for it.
+   :rtype: dict[str, pd.DataFrame]
+
+
+.. py:function:: input_data_sources(results: pybalmorel.classes.MainResults, input_data: str | pathlib.Path | dict[str, str | pathlib.Path | None], scenarios: str | list[str] | None = None) -> tuple[pybalmorel.classes.MainResults, dict[str, pathlib.Path]]
+
+   Find the Input Data file of each scenario and check that it exists.
+
+   :param results: The loaded result files.
+   :type results: MainResults
+   :param input_data: The Input Data GDX of every
+                      scenario, or one per scenario; None, or a scenario not listed, for none.
+   :type input_data: str | Path | dict[str, str | Path | None]
+   :param scenarios: Only these scenarios. Defaults to None,
+                     all scenarios.
+   :type scenarios: str | list[str] | None, optional
+
+   :returns:
+
+             The results, narrowed to scenarios if given, and
+                 the Input Data file of each of their scenarios that has one.
+   :rtype: tuple[MainResults, dict[str, Path]]
+
+
+.. py:function:: read_input_file(results: pybalmorel.classes.MainResults, source: pathlib.Path, symbols: list[str], optional: list[str] | None = None) -> gams.transfer.Container
+
+   Read symbols from one Input Data file.
+
+   :param results: The loaded result files, whose GAMS system directory is used.
+   :type results: MainResults
+   :param source: The Input Data GDX.
+   :type source: Path
+   :param symbols: The symbols to read, which the file must have.
+   :type symbols: list[str]
+   :param optional: Symbols to read too where the file has them.
+                    Defaults to None.
+   :type optional: list[str] | None, optional
+
+   :returns: The symbols read.
+   :rtype: gt.Container
+
+
+.. py:function:: has_symbol(results: pybalmorel.classes.MainResults, scenario: str, symbol: str) -> bool
+
+   Whether one scenario's result file has a symbol.
+
+   :param results: The loaded result files.
+   :type results: MainResults
+   :param scenario: The scenario.
+   :type scenario: str
+   :param symbol: The GAMS symbol, e.g. 'XH_FLOW_YCA'.
+   :type symbol: str
+
+   :returns: True if the file has the symbol, even if it is empty.
+   :rtype: bool
+
+
+.. py:function:: stack(tables: list[pandas.DataFrame], labels: list[str], numbers: list[str]) -> pandas.DataFrame
+
+   Stack tables into one with these columns, numbers as floats.
+
+   :param tables: The tables, which may lack some columns or rows.
+   :type tables: list[pd.DataFrame]
+   :param labels: The columns of labels, first.
+   :type labels: list[str]
+   :param numbers: The columns of numbers.
+   :type numbers: list[str]
+
+   :returns:
+
+             The rows of all tables with only these columns; no rows if no table has
+                 any.
+   :rtype: pd.DataFrame
+
+

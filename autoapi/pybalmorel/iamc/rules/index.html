@@ -1,0 +1,927 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pybalmorel.iamc.rules &mdash; pybalmorel 1.6.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css_options.css?v=313b1874" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=72d88caf"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../../../../about.html" />
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="pybalmorel.interactive" href="../../interactive/index.html" />
+    <link rel="prev" title="pybalmorel.iamc.reader" href="../reader/index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            pybalmorel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">pybalmorel</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../get_started.html">Get Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../preprocessing.html">Pre-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../execution.html">Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../postprocessing.html">Post-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../developing.html">Developing pybalmorel</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../about.html">About this code</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">pybalmorel</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../../index.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../../backcasting/index.html">pybalmorel.backcasting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../classes/index.html">pybalmorel.classes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../economics/index.html">pybalmorel.economics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../entsoe/index.html">pybalmorel.entsoe</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../formatting/index.html">pybalmorel.formatting</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="../index.html">pybalmorel.iamc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../interactive/index.html">pybalmorel.interactive</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../plotting/index.html">pybalmorel.plotting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../timeagg/index.html">pybalmorel.timeagg</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../utils/index.html">pybalmorel.utils</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../weatheryear/index.html">pybalmorel.weatheryear</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#classes">Classes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#package-contents">Package Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../eel_dashboard/index.html">eel_dashboard</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">pybalmorel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">pybalmorel</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">pybalmorel.iamc</a></li>
+      <li class="breadcrumb-item active">pybalmorel.iamc.rules</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../_sources/autoapi/pybalmorel/iamc/rules/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pybalmorel.iamc.rules">
+<span id="pybalmorel-iamc-rules"></span><h1>pybalmorel.iamc.rules<a class="headerlink" href="#module-pybalmorel.iamc.rules" title="Link to this heading"></a></h1>
+<p>IAMC Mapping Rules and Definitions Snapshot</p>
+<p>Loads the rule tables in <cite>rule_tables/</cite> (with rows passed by whoever converts taking
+precedence, or, for the OptiFlow Mapping, replacing the base one), the Definitions Snapshot in
+<cite>definitions/</cite> (or one passed in),
+and the IAMC Variables a Template accepts. Also applies the Mapping Rules to units and
+checks that every rule targets names the snapshot still has.</p>
+<p>Created on 23.11.2026
+&#64;author: Claude, Anthropic</p>
+<blockquote>
+<div><p>Mathias Berg Rosendal, PostDoc at DTU Wind and Energy Systems</p>
+</div></blockquote>
+<section id="attributes">
+<h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.rules_dir" title="pybalmorel.iamc.rules.rules_dir"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rules_dir</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.definitions_dir" title="pybalmorel.iamc.rules.definitions_dir"><code class="xref py py-obj docutils literal notranslate"><span class="pre">definitions_dir</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.rule_tables" title="pybalmorel.iamc.rules.rule_tables"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rule_tables</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.mapping_keys" title="pybalmorel.iamc.rules.mapping_keys"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mapping_keys</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.not_reported" title="pybalmorel.iamc.rules.not_reported"><code class="xref py py-obj docutils literal notranslate"><span class="pre">not_reported</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.import_unit" title="pybalmorel.iamc.rules.import_unit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">import_unit</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.optiflow_unit" title="pybalmorel.iamc.rules.optiflow_unit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">optiflow_unit</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.optiflow_roles" title="pybalmorel.iamc.rules.optiflow_roles"><code class="xref py py-obj docutils literal notranslate"><span class="pre">optiflow_roles</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.pool_roles" title="pybalmorel.iamc.rules.pool_roles"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pool_roles</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.optiflow_patterns" title="pybalmorel.iamc.rules.optiflow_patterns"><code class="xref py py-obj docutils literal notranslate"><span class="pre">optiflow_patterns</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.optiflow_targets" title="pybalmorel.iamc.rules.optiflow_targets"><code class="xref py py-obj docutils literal notranslate"><span class="pre">optiflow_targets</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.passed_origin" title="pybalmorel.iamc.rules.passed_origin"><code class="xref py py-obj docutils literal notranslate"><span class="pre">passed_origin</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.base_origin" title="pybalmorel.iamc.rules.base_origin"><code class="xref py py-obj docutils literal notranslate"><span class="pre">base_origin</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.addon_origin" title="pybalmorel.iamc.rules.addon_origin"><code class="xref py py-obj docutils literal notranslate"><span class="pre">addon_origin</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.default_area_kind" title="pybalmorel.iamc.rules.default_area_kind"><code class="xref py py-obj docutils literal notranslate"><span class="pre">default_area_kind</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.on_site_final" title="pybalmorel.iamc.rules.on_site_final"><code class="xref py py-obj docutils literal notranslate"><span class="pre">on_site_final</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.final_choices" title="pybalmorel.iamc.rules.final_choices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">final_choices</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.primary_choices" title="pybalmorel.iamc.rules.primary_choices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">primary_choices</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.efficiency_choices" title="pybalmorel.iamc.rules.efficiency_choices"><code class="xref py py-obj docutils literal notranslate"><span class="pre">efficiency_choices</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.source_placeholder" title="pybalmorel.iamc.rules.source_placeholder"><code class="xref py py-obj docutils literal notranslate"><span class="pre">source_placeholder</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.carrier_placeholder" title="pybalmorel.iamc.rules.carrier_placeholder"><code class="xref py py-obj docutils literal notranslate"><span class="pre">carrier_placeholder</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.final_quantity" title="pybalmorel.iamc.rules.final_quantity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">final_quantity</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.per_year" title="pybalmorel.iamc.rules.per_year"><code class="xref py py-obj docutils literal notranslate"><span class="pre">per_year</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.sector_separator" title="pybalmorel.iamc.rules.sector_separator"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sector_separator</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.sector_sums" title="pybalmorel.iamc.rules.sector_sums"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sector_sums</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.read_table" title="pybalmorel.iamc.rules.read_table"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_table</span></code></a>(source, columns, name[, optional]) → pandas.DataFrame</p></td>
+<td><p>Read a rule or definitions table as strings, with empty cells as ''.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.load_rules" title="pybalmorel.iamc.rules.load_rules"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_rules</span></code></a>([overrides]) → dict[str, pandas.DataFrame]</p></td>
+<td><p>Load the shipped rule tables, with the caller's rows taking precedence.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.has_children" title="pybalmorel.iamc.rules.has_children"><code class="xref py py-obj docutils literal notranslate"><span class="pre">has_children</span></code></a>(stem, names) → bool</p></td>
+<td><p>Whether the Definitions Snapshot has IAMC Variables below a stem.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.reported_stems" title="pybalmorel.iamc.rules.reported_stems"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reported_stems</span></code></a>(stems) → pandas.DataFrame</p></td>
+<td><p>The rows of the 'stems' table that report something, without those that leave a quantity</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.sector_variables" title="pybalmorel.iamc.rules.sector_variables"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sector_variables</span></code></a>(stem, sector) → list[str]</p></td>
+<td><p>Name the IAMC Variables that demand under a stem is also reported under, by its Final Energy Sector.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.sector_total" title="pybalmorel.iamc.rules.sector_total"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sector_total</span></code></a>(variable, sector) → str</p></td>
+<td><p>Name the sector's total over all carriers that a sector variable (sector_variables) counts towards.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.sector_other" title="pybalmorel.iamc.rules.sector_other"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sector_other</span></code></a>(variable, sector) → str</p></td>
+<td><p>Name the sector's Other that a sector variable (sector_variables) falls back to.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.user_sectors" title="pybalmorel.iamc.rules.user_sectors"><code class="xref py py-obj docutils literal notranslate"><span class="pre">user_sectors</span></code></a>(sectors) → list[str]</p></td>
+<td><p>Split the 'sector' cell of a 'demand_users' row into its Final Energy Sectors.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.fill_carrier" title="pybalmorel.iamc.rules.fill_carrier"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fill_carrier</span></code></a>(stem, carrier) → tuple[str, str]</p></td>
+<td><p>Fill a carrier into a stem of on-site fuel use.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.fill_demand_carrier" title="pybalmorel.iamc.rules.fill_demand_carrier"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fill_demand_carrier</span></code></a>(stem, carrier) → tuple[str, str]</p></td>
+<td><p>Put demand under the carrier its demand category is reported as ('carrier' column of the 'demand_categories' table).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.ratio_unit" title="pybalmorel.iamc.rules.ratio_unit"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ratio_unit</span></code></a>(numerator, denominator) → str</p></td>
+<td><p>Give the unit of one IAMC Variable divided by another.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.check_optiflow_rules" title="pybalmorel.iamc.rules.check_optiflow_rules"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_optiflow_rules</span></code></a>(optiflow) → None</p></td>
+<td><p>Refuse 'optiflow' rules with an unknown role, a pattern that is no regular expression, a</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.is_number" title="pybalmorel.iamc.rules.is_number"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_number</span></code></a>(text) → bool</p></td>
+<td><p>Tell whether a factor cell is empty or a number.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.match_optiflow_rules" title="pybalmorel.iamc.rules.match_optiflow_rules"><code class="xref py py-obj docutils literal notranslate"><span class="pre">match_optiflow_rules</span></code></a>(flows, optiflow) → pandas.DataFrame</p></td>
+<td><p>Pair OptiFlow flows with every 'optiflow' rule they match.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.match_area_kinds" title="pybalmorel.iamc.rules.match_area_kinds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">match_area_kinds</span></code></a>(areas, area_rules) → pandas.Series</p></td>
+<td><p>Find the Area Kind of each area: that of the first 'areas' rule whose pattern it contains.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.match_demand_categories" title="pybalmorel.iamc.rules.match_demand_categories"><code class="xref py py-obj docutils literal notranslate"><span class="pre">match_demand_categories</span></code></a>(rows, demand_categories, kinds) → pandas.DataFrame</p></td>
+<td><p>Find the 'demand_categories' rule of each demand row: that for the Area Kind where it is used, else that for any.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.match_mapping_rules" title="pybalmorel.iamc.rules.match_mapping_rules"><code class="xref py py-obj docutils literal notranslate"><span class="pre">match_mapping_rules</span></code></a>(units, mapping[, column]) → pandas.Series</p></td>
+<td><p>Find the segments template, or another column, of the Mapping Rule that wins for each unit.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.stem_top" title="pybalmorel.iamc.rules.stem_top"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stem_top</span></code></a>(stem) → str</p></td>
+<td><p>The part of a stem before the Source placeholder, or the whole stem if it has none.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.fill_source" title="pybalmorel.iamc.rules.fill_source"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fill_source</span></code></a>(stem, source, names) → str</p></td>
+<td><p>Fill the Source into a stem that has the '{source}' placeholder.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.load_definitions" title="pybalmorel.iamc.rules.load_definitions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_definitions</span></code></a>([path]) → tuple[pandas.DataFrame, pandas.DataFrame]</p></td>
+<td><p>Load a Definitions Snapshot: IAMC Variables with their units, and IAMC Regions.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.load_template" title="pybalmorel.iamc.rules.load_template"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_template</span></code></a>(path) → tuple[set[str], set[str]]</p></td>
+<td><p>Read the names a Template accepts.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.rules.check_rules" title="pybalmorel.iamc.rules.check_rules"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_rules</span></code></a>([definitions, rules]) → pandas.DataFrame</p></td>
+<td><p>List rule rows that target names the Definitions Snapshot doesn't have.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.rules_dir">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">rules_dir</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.rules_dir" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.definitions_dir">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">definitions_dir</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.definitions_dir" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.rule_tables">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">rule_tables</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.rule_tables" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.mapping_keys">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">mapping_keys</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['tech_type',</span> <span class="pre">'fuel',</span> <span class="pre">'commodity',</span> <span class="pre">'unit_pattern']</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.mapping_keys" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.not_reported">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">not_reported</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'-'</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.not_reported" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.import_unit">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">import_unit</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'import'</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.import_unit" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.optiflow_unit">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">optiflow_unit</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'optiflow'</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.optiflow_unit" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.optiflow_roles">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">optiflow_roles</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('balmorel',</span> <span class="pre">'capture',</span> <span class="pre">'store',</span> <span class="pre">'report',</span> <span class="pre">'fuel')</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.optiflow_roles" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.pool_roles">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">pool_roles</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('balmorel',</span> <span class="pre">'capture',</span> <span class="pre">'store')</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.pool_roles" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.optiflow_patterns">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">optiflow_patterns</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['from_process',</span> <span class="pre">'to_process',</span> <span class="pre">'flow']</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.optiflow_patterns" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.optiflow_targets">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">optiflow_targets</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['variable',</span> <span class="pre">'removal',</span> <span class="pre">'emissions']</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.optiflow_targets" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.passed_origin">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">passed_origin</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'passed'</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.passed_origin" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.base_origin">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">base_origin</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'base'</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.base_origin" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.addon_origin">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">addon_origin</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'add-on'</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.addon_origin" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.default_area_kind">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">default_area_kind</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'district</span> <span class="pre">heating'</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.default_area_kind" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.on_site_final">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">on_site_final</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'on-site'</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.on_site_final" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.final_choices">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">final_choices</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.final_choices" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.primary_choices">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">primary_choices</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('input',</span> <span class="pre">'output',</span> <span class="pre">'no')</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.primary_choices" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.efficiency_choices">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">efficiency_choices</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('no',)</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.efficiency_choices" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.source_placeholder">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">source_placeholder</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'{source}'</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.source_placeholder" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.carrier_placeholder">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">carrier_placeholder</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'{carrier}'</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.carrier_placeholder" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.final_quantity">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">final_quantity</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'final'</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.final_quantity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.per_year">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">per_year</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'/yr'</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.per_year" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.sector_separator">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">sector_separator</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">';'</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.sector_separator" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.sector_sums">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">sector_sums</span></span><a class="headerlink" href="#pybalmorel.iamc.rules.sector_sums" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.read_table">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">read_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optional</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.read_table" title="Link to this definition"></a></dt>
+<dd><p>Read a rule or definitions table as strings, with empty cells as ‘’.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>source</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>pd.DataFrame</em>) – A CSV file (‘#’ starts a comment line) or a DataFrame.</p></li>
+<li><p><strong>columns</strong> (<em>list</em><em>[</em><em>str</em><em>]</em>) – Columns the table must have; others are dropped.</p></li>
+<li><p><strong>name</strong> (<em>str</em>) – Name of the table, for error messages.</p></li>
+<li><p><strong>optional</strong> (<em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Columns of <cite>columns</cite> the table may leave out;
+they are then empty. Defaults to None.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The table with exactly <cite>columns</cite>, all strings, stripped.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.load_rules">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">load_rules</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">overrides</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.load_rules" title="Link to this definition"></a></dt>
+<dd><p>Load the shipped rule tables, with the caller’s rows taking precedence.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>overrides</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em> | </em><em>Path</em><em> | </em><em>pd.DataFrame</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Rows to add per table,
+keyed by table name (‘fuels’, ‘mapping’, ‘stems’, ‘aggregates’, ‘countries’, ‘areas’,
+‘demand_categories’, ‘optiflow’, ‘ratios’, ‘demand_users’), as a CSV path or DataFrame with that table’s
+columns. ‘optiflow’ rows replace the base OptiFlow Mapping. Defaults to None.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>The tables by name. The ‘mapping’ table has a ‘priority’</dt><dd><p>column: 1 for the caller’s rows, 0 for the shipped ones. The caller’s ‘optiflow’ rows
+replace the base OptiFlow Mapping (optiflow_base.csv) as a whole; the shipped rows
+for the add-on’s own flows (optiflow.csv) come after either. Its ‘origin’ column says
+which each row is (passed_origin, base_origin, addon_origin); every row applies to
+every flow it matches.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, pd.DataFrame]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.has_children">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">has_children</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stem</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.has_children" title="Link to this definition"></a></dt>
+<dd><p>Whether the Definitions Snapshot has IAMC Variables below a stem.</p>
+<p>A stem the snapshot lacks can still report what the Mapping Rules put below it, e.g.
+‘Capital Cost|Electricity’, which the common definitions have only per technology.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>stem</strong> (<em>str</em>) – The stem, e.g. ‘Capital Cost|Electricity’.</p></li>
+<li><p><strong>names</strong> (<em>set</em><em>[</em><em>str</em><em>]</em>) – IAMC Variables in the Definitions Snapshot.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if a variable starts with ‘&lt;stem&gt;|’.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.reported_stems">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">reported_stems</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stems</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.reported_stems" title="Link to this definition"></a></dt>
+<dd><p>The rows of the ‘stems’ table that report something, without those that leave a quantity
+and commodity out on purpose (stem not_reported).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>stems</strong> (<em>pd.DataFrame</em>) – The ‘stems’ rule table.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Its rows whose stem is an IAMC Variable or a template of one.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.sector_variables">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">sector_variables</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stem</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sector</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.sector_variables" title="Link to this definition"></a></dt>
+<dd><p>Name the IAMC Variables that demand under a stem is also reported under, by its Final Energy Sector.</p>
+<p>The sector goes after the stem’s first segment, at each of its levels: demand under
+‘Final Energy|Electricity’ in sector ‘Carbon Management|Carbon Capture and Storage’ is
+also reported under ‘Final Energy|Carbon Management|Electricity’ and
+‘Final Energy|Carbon Management|Carbon Capture and Storage|Electricity’.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>stem</strong> (<em>str</em>) – The demand stem, e.g. ‘Final Energy|Electricity’.</p></li>
+<li><p><strong>sector</strong> (<em>str</em>) – The Final Energy Sector, e.g. ‘Carbon Management|Carbon Capture and Storage’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One IAMC Variable per level of the sector, the broadest first.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[str]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.sector_total">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">sector_total</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">variable</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sector</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.sector_total" title="Link to this definition"></a></dt>
+<dd><p>Name the sector’s total over all carriers that a sector variable (sector_variables) counts towards.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>variable</strong> (<em>str</em>) – A sector variable, e.g.
+‘Final Energy|Carbon Management|Carbon Capture and Storage|Electricity’.</p></li>
+<li><p><strong>sector</strong> (<em>str</em>) – The Final Energy Sector it was made with, e.g.
+‘Carbon Management|Carbon Capture and Storage’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>The variable cut back to the deepest level of the sector it holds, e.g.</dt><dd><p>’Final Energy|Carbon Management|Carbon Capture and Storage’.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.sector_other">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">sector_other</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">variable</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sector</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.sector_other" title="Link to this definition"></a></dt>
+<dd><p>Name the sector’s Other that a sector variable (sector_variables) falls back to.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>variable</strong> (<em>str</em>) – A sector variable, e.g. ‘Final Energy|Residential and Commercial|Solar’.</p></li>
+<li><p><strong>sector</strong> (<em>str</em>) – The Final Energy Sector it was made with, e.g. ‘Residential and Commercial’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>The variable cut back to the sector, with ‘Other’ below it, e.g.</dt><dd><p>’Final Energy|Residential and Commercial|Other’.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.user_sectors">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">user_sectors</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sectors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.user_sectors" title="Link to this definition"></a></dt>
+<dd><p>Split the ‘sector’ cell of a ‘demand_users’ row into its Final Energy Sectors.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>sectors</strong> (<em>str</em>) – E.g. ‘Residential;Residential and Commercial’.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>E.g. [‘Residential’, ‘Residential and Commercial’]; empty for none.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[str]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.fill_carrier">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">fill_carrier</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stem</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">carrier</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.fill_carrier" title="Link to this definition"></a></dt>
+<dd><p>Fill a carrier into a stem of on-site fuel use.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>stem</strong> (<em>str</em>) – The stem, e.g. ‘Final Energy|{carrier}’.</p></li>
+<li><p><strong>carrier</strong> (<em>str</em>) – The carrier, e.g. ‘Gases|Gas’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>The stem with the carrier’s first segment for the placeholder, and the</dt><dd><p>carrier’s other segments, to go below it: (‘Final Energy|Gases’, ‘Gas’). A stem
+without the placeholder is given back with the whole carrier.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[str, str]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.fill_demand_carrier">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">fill_demand_carrier</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stem</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">carrier</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.fill_demand_carrier" title="Link to this definition"></a></dt>
+<dd><p>Put demand under the carrier its demand category is reported as (‘carrier’ column of the ‘demand_categories’ table).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>stem</strong> (<em>str</em>) – The demand stem of the commodity, e.g. ‘Final Energy|Hydrogen’.</p></li>
+<li><p><strong>carrier</strong> (<em>str</em>) – The category’s carrier, e.g. ‘Liquids|Hydrogen’, or ‘’ for none.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>The stem with the carrier’s first segment in place of all after its</dt><dd><p>own first segment, and the carrier’s other segments, to go below it:
+(‘Final Energy|Liquids’, ‘Hydrogen’). Without a carrier, the stem and ‘’.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[str, str]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.ratio_unit">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">ratio_unit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">numerator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">denominator</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.ratio_unit" title="Link to this definition"></a></dt>
+<dd><p>Give the unit of one IAMC Variable divided by another.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>numerator</strong> (<em>str</em>) – The numerator’s unit, e.g. ‘Mt CO2/yr’.</p></li>
+<li><p><strong>denominator</strong> (<em>str</em>) – The denominator’s unit, e.g. ‘EJ/yr’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>E.g. ‘Mt CO2/EJ’, as the years cancel when both are per year.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.check_optiflow_rules">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">check_optiflow_rules</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">optiflow</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.check_optiflow_rules" title="Link to this definition"></a></dt>
+<dd><p>Refuse ‘optiflow’ rules with an unknown role, a pattern that is no regular expression, a
+factor that is no number, a missing pool, unit or variable, or targets or a sector their role
+doesn’t take.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>optiflow</strong> (<em>pd.DataFrame</em>) – The ‘optiflow’ rule table.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.is_number">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">is_number</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.is_number" title="Link to this definition"></a></dt>
+<dd><p>Tell whether a factor cell is empty or a number.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>text</strong> (<em>str</em>) – The cell.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True if it is empty or reads as a float.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.match_optiflow_rules">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">match_optiflow_rules</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optiflow</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.match_optiflow_rules" title="Link to this definition"></a></dt>
+<dd><p>Pair OptiFlow flows with every ‘optiflow’ rule they match.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>flows</strong> (<em>pd.DataFrame</em>) – Rows with the columns ‘from_process’, ‘to_process’ and ‘flow’.</p></li>
+<li><p><strong>optiflow</strong> (<em>pd.DataFrame</em>) – The ‘optiflow’ table from load_rules.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>One row per flow and rule it matches: the flow’s columns, its value times</dt><dd><p>the rule’s factor (empty is 1), and the rule’s columns under their own names, with
+‘unit’ as ‘value_unit’. A flow matching no rule is left out.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.match_area_kinds">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">match_area_kinds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">areas</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">area_rules</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.Series</span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.match_area_kinds" title="Link to this definition"></a></dt>
+<dd><p>Find the Area Kind of each area: that of the first ‘areas’ rule whose pattern it contains.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>areas</strong> (<em>pd.Series</em>) – Balmorel area names.</p></li>
+<li><p><strong>area_rules</strong> (<em>pd.DataFrame</em>) – The ‘areas’ table from load_rules.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The Area Kind per area, default_area_kind where no pattern matches.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.Series</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.match_demand_categories">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">match_demand_categories</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">demand_categories</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kinds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.match_demand_categories" title="Link to this definition"></a></dt>
+<dd><p>Find the ‘demand_categories’ rule of each demand row: that for the Area Kind where it is used, else that for any.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rows</strong> (<em>pd.DataFrame</em>) – Demand rows, with ‘commodity’ and ‘demand_category’.</p></li>
+<li><p><strong>demand_categories</strong> (<em>pd.DataFrame</em>) – The ‘demand_categories’ table from load_rules.</p></li>
+<li><p><strong>kinds</strong> (<em>pd.Series</em>) – The Area Kind where each row’s demand is used (’’ for none), on the
+index of <cite>rows</cite>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>The rule’s other columns (‘final’, ‘fuel_category’, ‘sector’, ‘carrier’,</dt><dd><p>’note’) on the index of <cite>rows</cite>; NaN for rows no rule covers.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.match_mapping_rules">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">match_mapping_rules</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">units</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mapping</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">column</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'segments'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.Series</span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.match_mapping_rules" title="Link to this definition"></a></dt>
+<dd><p>Find the segments template, or another column, of the Mapping Rule that wins for each unit.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>units</strong> (<em>pd.DataFrame</em>) – Rows with the columns ‘unit_name’, ‘tech_type’, ‘fuel’ and ‘commodity’.</p></li>
+<li><p><strong>mapping</strong> (<em>pd.DataFrame</em>) – The ‘mapping’ table from load_rules.</p></li>
+<li><p><strong>column</strong> (<em>str</em><em>, </em><em>optional</em>) – The rule column to give, e.g. ‘primary’. Rules that leave it
+empty are passed over, so the next matching rule that fills it wins (segments are
+never empty). Defaults to ‘segments’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The winning rule’s value per row of <cite>units</cite>; ‘’ where no rule matches.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.Series</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.stem_top">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">stem_top</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stem</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.stem_top" title="Link to this definition"></a></dt>
+<dd><p>The part of a stem before the Source placeholder, or the whole stem if it has none.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>stem</strong> (<em>str</em>) – The stem, e.g. ‘Primary Energy|{source}|Electricity’.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>E.g. ‘Primary Energy’.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.fill_source">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">fill_source</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">stem</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.fill_source" title="Link to this definition"></a></dt>
+<dd><p>Fill the Source into a stem that has the ‘{source}’ placeholder.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>stem</strong> (<em>str</em>) – The stem, e.g. ‘Primary Energy|{source}|Electricity’.</p></li>
+<li><p><strong>source</strong> (<em>str</em>) – The Source, the first segment the Mapping Rules give, e.g. ‘Gas’.</p></li>
+<li><p><strong>names</strong> (<em>set</em><em>[</em><em>str</em><em>]</em>) – IAMC Variables in the Definitions Snapshot.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>The filled stem if the snapshot has it, e.g. ‘Primary Energy|Gas|Electricity’.</dt><dd><p>Else the stem cut back to the Source, e.g. ‘Primary Energy|Wind’, if the snapshot has
+it without children, as for sources whose use the common definitions don’t split.
+Else ‘’.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.load_definitions">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">load_definitions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.load_definitions" title="Link to this definition"></a></dt>
+<dd><p>Load a Definitions Snapshot: IAMC Variables with their units, and IAMC Regions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Folder with ‘variables.csv’ (variable, unit, …) and
+‘regions.csv’ (region, iso3). Defaults to the snapshot shipped with pybalmorel.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The variables and regions tables.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[pd.DataFrame, pd.DataFrame]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.load_template">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">load_template</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.load_template" title="Link to this definition"></a></dt>
+<dd><p>Read the names a Template accepts.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>) – The Template, an .xlsx with a ‘Data’ sheet (column ‘Variable’), or else an
+‘Extended List’ sheet (column ‘variable’), and optionally a ‘Region’ sheet (column
+‘region’), e.g. NMSF Study 2’s variable list.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>The accepted IAMC Variables, and IAMC Regions (empty if the</dt><dd><p>Template has no Region sheet).</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[set[str], set[str]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.rules.check_rules">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.rules.</span></span><span class="sig-name descname"><span class="pre">check_rules</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">definitions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rules</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.iamc.rules.check_rules" title="Link to this definition"></a></dt>
+<dd><p>List rule rows that target names the Definitions Snapshot doesn’t have.</p>
+<p>Run after updating the snapshot: every row listed needs fixing, or its output silently
+moves to a parent or to Other.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>definitions</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Snapshot folder. Defaults to the shipped one.</p></li>
+<li><p><strong>rules</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em> | </em><em>Path</em><em> | </em><em>pd.DataFrame</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Rule rows passed as in
+load_rules. Defaults to None.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One row per problem, with the columns ‘table’, ‘value’ and ‘problem’.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../reader/index.html" class="btn btn-neutral float-left" title="pybalmorel.iamc.reader" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../../interactive/index.html" class="btn btn-neutral float-right" title="pybalmorel.interactive" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Mathias Berg Rosendal, Théodore Le Nalinec, Polyneikis Kanellas.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

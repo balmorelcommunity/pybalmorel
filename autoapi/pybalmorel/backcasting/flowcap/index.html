@@ -1,0 +1,329 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pybalmorel.backcasting.flowcap &mdash; pybalmorel 1.6.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css_options.css?v=313b1874" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=72d88caf"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../../../../about.html" />
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="pybalmorel.backcasting.flows" href="../flows/index.html" />
+    <link rel="prev" title="pybalmorel.backcasting.eurostat" href="../eurostat/index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            pybalmorel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">pybalmorel</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../get_started.html">Get Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../preprocessing.html">Pre-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../execution.html">Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../postprocessing.html">Post-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../developing.html">Developing pybalmorel</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../about.html">About this code</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">pybalmorel</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../../index.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l4 current"><a class="reference internal" href="../index.html">pybalmorel.backcasting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../classes/index.html">pybalmorel.classes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../economics/index.html">pybalmorel.economics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../entsoe/index.html">pybalmorel.entsoe</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../formatting/index.html">pybalmorel.formatting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../iamc/index.html">pybalmorel.iamc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../interactive/index.html">pybalmorel.interactive</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../plotting/index.html">pybalmorel.plotting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../timeagg/index.html">pybalmorel.timeagg</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../utils/index.html">pybalmorel.utils</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../weatheryear/index.html">pybalmorel.weatheryear</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#classes">Classes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#package-contents">Package Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../eel_dashboard/index.html">eel_dashboard</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">pybalmorel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">pybalmorel</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">pybalmorel.backcasting</a></li>
+      <li class="breadcrumb-item active">pybalmorel.backcasting.flowcap</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../_sources/autoapi/pybalmorel/backcasting/flowcap/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pybalmorel.backcasting.flowcap">
+<span id="pybalmorel-backcasting-flowcap"></span><h1>pybalmorel.backcasting.flowcap<a class="headerlink" href="#module-pybalmorel.backcasting.flowcap" title="Link to this heading"></a></h1>
+<p>Weekly Flow Cap</p>
+<p>Turn ENTSO-E’s observed cross-border flows into a weekly energy cap per
+Balmorel line (XFLOWCAP_S.inc, read by Balmorel’s xflowcap addon): per
+direction of a canonical border and Backcast Calendar week, the mean observed
+flow as a share of the Observed Flow Limit. Balmorel may then move at most the
+week’s observed energy across the border, in whichever hours it likes, within
+the hourly capacity (XKFX times Transmission Availability).</p>
+<p>This calibrates on a Validation Metric: a week’s cross-border energy is
+observed, not knowable for a prospective year, so weekly flow energy stops
+being evidence of the model’s trade (see CONTEXT.md and docs/adr/0017).</p>
+<p>Created on 01.12.2026
+&#64;author: Mathias Berg Rosendal</p>
+<blockquote>
+<div><p>PostDoc at DTU Management (Energy Economics &amp; Modelling)</p>
+</div></blockquote>
+<section id="attributes">
+<h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.flowcap.MIN_HOURS_SHARE" title="pybalmorel.backcasting.flowcap.MIN_HOURS_SHARE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MIN_HOURS_SHARE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.flowcap.XFLOWCAP_SWITCH" title="pybalmorel.backcasting.flowcap.XFLOWCAP_SWITCH"><code class="xref py py-obj docutils literal notranslate"><span class="pre">XFLOWCAP_SWITCH</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.flowcap.CAP_COLUMNS" title="pybalmorel.backcasting.flowcap.CAP_COLUMNS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CAP_COLUMNS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.flowcap.weekly_mean_flows" title="pybalmorel.backcasting.flowcap.weekly_mean_flows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">weekly_mean_flows</span></code></a>(flows, year[, min_hours_share]) → pandas.DataFrame</p></td>
+<td><p>The mean observed flow per direction and Backcast Calendar week.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.flowcap.weekly_flow_caps" title="pybalmorel.backcasting.flowcap.weekly_flow_caps"><code class="xref py py-obj docutils literal notranslate"><span class="pre">weekly_flow_caps</span></code></a>(weekly, limits) → pandas.DataFrame</p></td>
+<td><p>The weekly flow cap of every direction with an Observed Flow Limit and observed flows.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.flowcap.write_xflowcap" title="pybalmorel.backcasting.flowcap.write_xflowcap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_xflowcap</span></code></a>(caps, lines, scenario_data_path) → pybalmorel.classes.IncFile</p></td>
+<td><p>Write XFLOWCAP_S.inc with the weekly flow caps.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.flowcap.check_xflowcap_switch" title="pybalmorel.backcasting.flowcap.check_xflowcap_switch"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_xflowcap_switch</span></code></a>(balopt_path) → None</p></td>
+<td><p>Warn if the scenario's balopt.opt never switches the xflowcap addon on.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.flowcap.generate_weekly_flow_cap" title="pybalmorel.backcasting.flowcap.generate_weekly_flow_cap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_weekly_flow_cap</span></code></a>(balmorel_model_folder, ...[, ...]) → pybalmorel.classes.IncFile | None</p></td>
+<td><p>Write XFLOWCAP_S.inc and backcastoutput/weekly_flow_cap.csv for a scenario.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.flowcap.MIN_HOURS_SHARE">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.flowcap.</span></span><span class="sig-name descname"><span class="pre">MIN_HOURS_SHARE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.5</span></span><a class="headerlink" href="#pybalmorel.backcasting.flowcap.MIN_HOURS_SHARE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.flowcap.XFLOWCAP_SWITCH">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.flowcap.</span></span><span class="sig-name descname"><span class="pre">XFLOWCAP_SWITCH</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">&quot;$if</span> <span class="pre">EXIST</span> <span class="pre">'../data/XFLOWCAP_S.inc'</span> <span class="pre">$Setglobal</span> <span class="pre">XFLOWCAP</span> <span class="pre">yes&quot;</span></span><a class="headerlink" href="#pybalmorel.backcasting.flowcap.XFLOWCAP_SWITCH" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.flowcap.CAP_COLUMNS">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.flowcap.</span></span><span class="sig-name descname"><span class="pre">CAP_COLUMNS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['From',</span> <span class="pre">'To',</span> <span class="pre">'Season',</span> <span class="pre">'Hours',</span> <span class="pre">'MeanFlow',</span> <span class="pre">'Limit',</span> <span class="pre">'Share']</span></span><a class="headerlink" href="#pybalmorel.backcasting.flowcap.CAP_COLUMNS" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.flowcap.weekly_mean_flows">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.flowcap.</span></span><span class="sig-name descname"><span class="pre">weekly_mean_flows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_hours_share</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">MIN_HOURS_SHARE</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.flowcap.weekly_mean_flows" title="Link to this definition"></a></dt>
+<dd><p>The mean observed flow per direction and Backcast Calendar week.</p>
+<p>Negative values are read as 0, since a direction’s flow is its own
+gross flow. The mean is over the hours with data.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>flows</strong> (<em>pd.DataFrame</em>) – Output of flows.load_entsoe_flows.</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The Backcast Year.</p></li>
+<li><p><strong>min_hours_share</strong> (<em>float</em><em>, </em><em>optional</em>) – Weeks with data in fewer than
+this share of their hours are left out. Defaults to MIN_HOURS_SHARE.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>Columns ‘From’, ‘To’, ‘Season’, ‘Hours’ (with data) and</dt><dd><p>’MeanFlow’ (MW).</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.flowcap.weekly_flow_caps">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.flowcap.</span></span><span class="sig-name descname"><span class="pre">weekly_flow_caps</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">weekly</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.flowcap.weekly_flow_caps" title="Link to this definition"></a></dt>
+<dd><p>The weekly flow cap of every direction with an Observed Flow Limit and observed flows.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>weekly</strong> (<em>pd.DataFrame</em>) – Output of weekly_mean_flows.</p></li>
+<li><p><strong>limits</strong> (<em>pd.Series</em>) – Observed Flow Limit (MW) per canonical (From, To),
+the XKFX summed over a border’s lines.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>CAP_COLUMNS; ‘Share’ is the mean flow as a share of the limit.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.flowcap.write_xflowcap">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.flowcap.</span></span><span class="sig-name descname"><span class="pre">write_xflowcap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">caps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lines</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scenario_data_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../../classes/index.html#pybalmorel.classes.IncFile" title="pybalmorel.classes.IncFile"><span class="pre">pybalmorel.classes.IncFile</span></a></span></span><a class="headerlink" href="#pybalmorel.backcasting.flowcap.write_xflowcap" title="Link to this definition"></a></dt>
+<dd><p>Write XFLOWCAP_S.inc with the weekly flow caps.</p>
+<p>Every Balmorel line of a capped border direction gets the direction’s
+share, so the lines’ caps add up to the observed weekly energy.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>caps</strong> (<em>pd.DataFrame</em>) – Output of weekly_flow_caps.</p></li>
+<li><p><strong>lines</strong> (<em>pd.DataFrame</em>) – Output of transmission.border_lines.</p></li>
+<li><p><strong>scenario_data_path</strong> (<em>str</em><em> | </em><em>Path</em>) – The scenario’s ‘data’ folder.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The saved IncFile instance.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="../../classes/index.html#pybalmorel.classes.IncFile" title="pybalmorel.classes.IncFile">IncFile</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.flowcap.check_xflowcap_switch">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.flowcap.</span></span><span class="sig-name descname"><span class="pre">check_xflowcap_switch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">balopt_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.flowcap.check_xflowcap_switch" title="Link to this definition"></a></dt>
+<dd><p>Warn if the scenario’s balopt.opt never switches the xflowcap addon on.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>balopt_path</strong> (<em>str</em><em> | </em><em>Path</em>) – Path to the scenario’s balopt.opt.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.flowcap.generate_weekly_flow_cap">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.flowcap.</span></span><span class="sig-name descname"><span class="pre">generate_weekly_flow_cap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">balmorel_model_folder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scenario</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entsoe_data_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gams_system_directory</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reload_input</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_hours_share</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">MIN_HOURS_SHARE</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../../classes/index.html#pybalmorel.classes.IncFile" title="pybalmorel.classes.IncFile"><span class="pre">pybalmorel.classes.IncFile</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.flowcap.generate_weekly_flow_cap" title="Link to this definition"></a></dt>
+<dd><p>Write XFLOWCAP_S.inc and backcastoutput/weekly_flow_cap.csv for a scenario.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>balmorel_model_folder</strong> (<em>str</em><em> | </em><em>Path</em>) – Top-level Balmorel folder (contains ‘base’).</p></li>
+<li><p><strong>scenario</strong> (<em>str</em>) – The scenario to write the caps for.</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The Backcast Year.</p></li>
+<li><p><strong>entsoe_data_path</strong> (<em>str</em><em> | </em><em>Path</em>) – Folder with the cross-border flows (from <cite>download</cite>).</p></li>
+<li><p><strong>gams_system_directory</strong> (<em>str</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – GAMS system directory.</p></li>
+<li><p><strong>reload_input</strong> (<em>bool</em><em>, </em><em>optional</em>) – Run ReadData again instead of reusing
+the cached input GDX. Defaults to False.</p></li>
+<li><p><strong>min_hours_share</strong> (<em>float</em><em>, </em><em>optional</em>) – See weekly_mean_flows.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The saved IncFile instance, or None without observed flows.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="../../classes/index.html#pybalmorel.classes.IncFile" title="pybalmorel.classes.IncFile">IncFile</a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../eurostat/index.html" class="btn btn-neutral float-left" title="pybalmorel.backcasting.eurostat" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../flows/index.html" class="btn btn-neutral float-right" title="pybalmorel.backcasting.flows" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Mathias Berg Rosendal, Théodore Le Nalinec, Polyneikis Kanellas.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

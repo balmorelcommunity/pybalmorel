@@ -1,0 +1,500 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pybalmorel.backcasting.hydrostorage &mdash; pybalmorel 1.6.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css_options.css?v=313b1874" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=72d88caf"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../../../../about.html" />
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="pybalmorel.backcasting.mustrun" href="../mustrun/index.html" />
+    <link rel="prev" title="pybalmorel.backcasting.fuelprices" href="../fuelprices/index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            pybalmorel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">pybalmorel</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../get_started.html">Get Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../preprocessing.html">Pre-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../execution.html">Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../postprocessing.html">Post-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../developing.html">Developing pybalmorel</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../about.html">About this code</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">pybalmorel</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../../index.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l4 current"><a class="reference internal" href="../index.html">pybalmorel.backcasting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../classes/index.html">pybalmorel.classes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../economics/index.html">pybalmorel.economics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../entsoe/index.html">pybalmorel.entsoe</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../formatting/index.html">pybalmorel.formatting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../iamc/index.html">pybalmorel.iamc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../interactive/index.html">pybalmorel.interactive</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../plotting/index.html">pybalmorel.plotting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../timeagg/index.html">pybalmorel.timeagg</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../utils/index.html">pybalmorel.utils</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../weatheryear/index.html">pybalmorel.weatheryear</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#classes">Classes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#package-contents">Package Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../eel_dashboard/index.html">eel_dashboard</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">pybalmorel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">pybalmorel</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">pybalmorel.backcasting</a></li>
+      <li class="breadcrumb-item active">pybalmorel.backcasting.hydrostorage</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../_sources/autoapi/pybalmorel/backcasting/hydrostorage/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pybalmorel.backcasting.hydrostorage">
+<span id="pybalmorel-backcasting-hydrostorage"></span><h1>pybalmorel.backcasting.hydrostorage<a class="headerlink" href="#module-pybalmorel.backcasting.hydrostorage" title="Link to this heading"></a></h1>
+<p>Hydro Storage</p>
+<p>Compare the seasonal storage of Balmorel’s hydro reservoirs with ENTSO-E’s
+weekly reservoir filling (16.1.D, ‘aggregate_water_reservoirs_and_hydro_storage’),
+and Balmorel’s monthly generation per category with ENTSO-E’s.</p>
+<p>MainResults has no reservoir level, so the Reservoir Trajectory is rebuilt
+from what a run reports. A week’s inflow is WTRRSFLH x WTRRSVAR_S share x
+reservoir capacity, as Balmorel’s IHYINF_S. The week’s release is the run’s
+HYDRO-RESERVOIRS generation. Their difference moves the level from one week
+start to the next, as in QHYRSSEQ:</p>
+<blockquote>
+<div><p>level(s+1) = level(s) + inflow(s) - release(s) - spill(s)</p>
+</div></blockquote>
+<p>The start level is not reported either. QHYRSSEQ is cyclic, so a full year
+spills sum(inflow - release):
+- Without spill, every start level that keeps the trajectory inside the</p>
+<blockquote>
+<div><p>HYRSDATA band (HYRSMINVOL to HYRSMAXVOL times the reservoir volume) at each
+week start fits the run. The trajectory is drawn at the middle of that
+range, and the range is kept as Low and High. Where the trajectory spans the
+whole band, as on the continent, the range is a single level.</p>
+</div></blockquote>
+<ul class="simple">
+<li><p>With spill, the reservoir spills only when full: the trajectory is clipped
+at the band’s top, and the start level is the one that closes the cycle.</p></li>
+</ul>
+<p>A rolling run fixes each week’s start level to its full-year run’s
+(HYRSBB123=cont), so its trajectory is the full-year run’s too.</p>
+<p>Created on 03.12.2026
+&#64;author: Mathias Berg Rosendal</p>
+<blockquote>
+<div><p>PostDoc at DTU Management (Energy Economics &amp; Modelling)</p>
+</div></blockquote>
+<section id="attributes">
+<h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.hydrostorage.RESERVOIR_QUERY" title="pybalmorel.backcasting.hydrostorage.RESERVOIR_QUERY"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RESERVOIR_QUERY</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.hydrostorage.RESERVOIR_TECH_TYPE" title="pybalmorel.backcasting.hydrostorage.RESERVOIR_TECH_TYPE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RESERVOIR_TECH_TYPE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.hydrostorage.RESERVOIR_GDTYPE" title="pybalmorel.backcasting.hydrostorage.RESERVOIR_GDTYPE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RESERVOIR_GDTYPE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.hydrostorage.SPILL_TOLERANCE" title="pybalmorel.backcasting.hydrostorage.SPILL_TOLERANCE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SPILL_TOLERANCE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.hydrostorage.LEVEL_COLUMNS" title="pybalmorel.backcasting.hydrostorage.LEVEL_COLUMNS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LEVEL_COLUMNS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.hydrostorage.season_labels" title="pybalmorel.backcasting.hydrostorage.season_labels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">season_labels</span></code></a>([n]) → list[str]</p></td>
+<td><p>S01 .. S&lt;n&gt;.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.hydrostorage.load_observed_filling" title="pybalmorel.backcasting.hydrostorage.load_observed_filling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_observed_filling</span></code></a>(entsoe_data_path, year) → pandas.DataFrame</p></td>
+<td><p>ENTSO-E's stored energy at the start of each Backcast Calendar week, per canonical region.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.hydrostorage.reservoir_inputs" title="pybalmorel.backcasting.hydrostorage.reservoir_inputs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reservoir_inputs</span></code></a>(gkfx, gdata, names, wtrrsflh, ...) → pandas.DataFrame</p></td>
+<td><p>Weekly inflow and level band of every Balmorel reservoir area.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.hydrostorage.weekly_release" title="pybalmorel.backcasting.hydrostorage.weekly_release"><code class="xref py py-obj docutils literal notranslate"><span class="pre">weekly_release</span></code></a>(generation) → pandas.DataFrame</p></td>
+<td><p>Reservoir generation per area and week (MWh), from PRO_YCRAGFST.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.hydrostorage.reservoir_trajectory" title="pybalmorel.backcasting.hydrostorage.reservoir_trajectory"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reservoir_trajectory</span></code></a>(inflow, release, lower, upper) → pandas.DataFrame</p></td>
+<td><p>The Reservoir Trajectory of one reservoir over a cyclic year (see the module docstring).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.hydrostorage.reservoir_levels" title="pybalmorel.backcasting.hydrostorage.reservoir_levels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reservoir_levels</span></code></a>(inputs, release[, observed]) → pandas.DataFrame</p></td>
+<td><p>Reservoir Trajectories per canonical region, next to ENTSO-E's filling.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.hydrostorage.level_summary" title="pybalmorel.backcasting.hydrostorage.level_summary"><code class="xref py py-obj docutils literal notranslate"><span class="pre">level_summary</span></code></a>(levels) → pandas.DataFrame</p></td>
+<td><p>Annual figures per region in TWh: inflow, release, spill, volume (top of band), and the</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.hydrostorage.monthly_generation" title="pybalmorel.backcasting.hydrostorage.monthly_generation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">monthly_generation</span></code></a>(generation) → pandas.DataFrame</p></td>
+<td><p>Monthly generation per region and category (TWh), from generation.csv.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.hydrostorage._grid" title="pybalmorel.backcasting.hydrostorage._grid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_grid</span></code></a>(n[, columns, height]) → tuple[matplotlib.figure.Figure, numpy.ndarray]</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.hydrostorage.plot_reservoir_levels" title="pybalmorel.backcasting.hydrostorage.plot_reservoir_levels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_reservoir_levels</span></code></a>(levels, year[, title, style]) → tuple[matplotlib.figure.Figure, numpy.ndarray]</p></td>
+<td><p>Small multiples of the Reservoir Trajectory against ENTSO-E's filling, per region with filling data.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.hydrostorage.plot_monthly_generation" title="pybalmorel.backcasting.hydrostorage.plot_monthly_generation"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_monthly_generation</span></code></a>(monthly[, by, category, style]) → tuple[matplotlib.figure.Figure, numpy.ndarray]</p></td>
+<td><p>Small multiples of monthly generation, Balmorel against ENTSO-E.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.hydrostorage.RESERVOIR_QUERY">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.hydrostorage.</span></span><span class="sig-name descname"><span class="pre">RESERVOIR_QUERY</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'aggregate_water_reservoirs_and_hydro_storage'</span></span><a class="headerlink" href="#pybalmorel.backcasting.hydrostorage.RESERVOIR_QUERY" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.hydrostorage.RESERVOIR_TECH_TYPE">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.hydrostorage.</span></span><span class="sig-name descname"><span class="pre">RESERVOIR_TECH_TYPE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'HYDRO-RESERVOIRS'</span></span><a class="headerlink" href="#pybalmorel.backcasting.hydrostorage.RESERVOIR_TECH_TYPE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.hydrostorage.RESERVOIR_GDTYPE">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.hydrostorage.</span></span><span class="sig-name descname"><span class="pre">RESERVOIR_GDTYPE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'GHYRS'</span></span><a class="headerlink" href="#pybalmorel.backcasting.hydrostorage.RESERVOIR_GDTYPE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.hydrostorage.SPILL_TOLERANCE">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.hydrostorage.</span></span><span class="sig-name descname"><span class="pre">SPILL_TOLERANCE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.001</span></span><a class="headerlink" href="#pybalmorel.backcasting.hydrostorage.SPILL_TOLERANCE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.hydrostorage.LEVEL_COLUMNS">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.hydrostorage.</span></span><span class="sig-name descname"><span class="pre">LEVEL_COLUMNS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['Region',</span> <span class="pre">'Season',</span> <span class="pre">'Inflow',</span> <span class="pre">'Release',</span> <span class="pre">'Spill',</span> <span class="pre">'Level',</span> <span class="pre">'Low',</span> <span class="pre">'High',</span> <span class="pre">'Lower',</span> <span class="pre">'Upper',</span> <span class="pre">'Observed']</span></span><a class="headerlink" href="#pybalmorel.backcasting.hydrostorage.LEVEL_COLUMNS" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.hydrostorage.season_labels">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.hydrostorage.</span></span><span class="sig-name descname"><span class="pre">season_labels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">N_SEASONS</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.backcasting.hydrostorage.season_labels" title="Link to this definition"></a></dt>
+<dd><p>S01 .. S&lt;n&gt;.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.hydrostorage.load_observed_filling">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.hydrostorage.</span></span><span class="sig-name descname"><span class="pre">load_observed_filling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entsoe_data_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.hydrostorage.load_observed_filling" title="Link to this definition"></a></dt>
+<dd><p>ENTSO-E’s stored energy at the start of each Backcast Calendar week, per canonical region.</p>
+<p>ENTSO-E stamps a week’s filling at Monday 00:00 Brussels time, an hour or
+two before the Backcast Calendar’s UTC week start, so a stamp belongs to
+the nearest week start. Zero values are read as missing. Zones of one
+canonical region are summed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>entsoe_data_path</strong> (<em>str</em><em> | </em><em>Path</em>) – Folder with the
+&lt;year&gt;_&lt;zone&gt;_aggregate_water_reservoirs_and_hydro_storage.csv’s.</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The Backcast Year.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>Index ‘Region’, columns S01..S53 (S53 is the start of</dt><dd><p>the week after S52), stored energy in MWh.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.hydrostorage.reservoir_inputs">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.hydrostorage.</span></span><span class="sig-name descname"><span class="pre">reservoir_inputs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gkfx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gdata</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wtrrsflh</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">wtrrsvar_s</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hyrsmaxvol_g</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hyrsdata</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rrraaa</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.hydrostorage.reservoir_inputs" title="Link to this definition"></a></dt>
+<dd><p>Weekly inflow and level band of every Balmorel reservoir area.</p>
+<p>Reservoir technologies are those of GDTYPE GHYRS. Columns of the inputs
+are taken by position, as get_input may name them after the raw GAMS domains.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>gkfx</strong> (<em>pd.DataFrame</em>) – GKFX from get_input, ending in (Y, AAA, G, Value).</p></li>
+<li><p><strong>gdata</strong> (<em>pd.DataFrame</em>) – GDATA from get_input, ending in (G, GDATASET, Value).</p></li>
+<li><p><strong>names</strong> (<em>dict</em><em>[</em><em>float</em><em>, </em><em>str</em><em>]</em>) – Output of thermal.acronym_names.</p></li>
+<li><p><strong>wtrrsflh</strong> (<em>pd.DataFrame</em>) – WTRRSFLH, ending in (AAA, Value).</p></li>
+<li><p><strong>wtrrsvar_s</strong> (<em>pd.DataFrame</em>) – WTRRSVAR_S, ending in (AAA, SSS, Value).</p></li>
+<li><p><strong>hyrsmaxvol_g</strong> (<em>pd.DataFrame</em>) – HYRSMAXVOL_G, ending in (AAA, G, Value).</p></li>
+<li><p><strong>hyrsdata</strong> (<em>pd.DataFrame</em>) – HYRSDATA, ending in (AAA, HYRSDATASET, SSS, Value).</p></li>
+<li><p><strong>rrraaa</strong> (<em>pd.DataFrame</em>) – RRRAAA, ending in (RRR, AAA).</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The Backcast Year, the Y of GKFX.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>Columns ‘Area’, ‘BalmorelRegion’, ‘Season’, ‘Inflow’</dt><dd><p>(MWh in the week), ‘Lower’ and ‘Upper’ (MWh, the level band at the
+week’s start; 0 to the volume where HYRSDATA has no value) and
+‘Volume’ (MWh), for every area with reservoir capacity.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.hydrostorage.weekly_release">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.hydrostorage.</span></span><span class="sig-name descname"><span class="pre">weekly_release</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">generation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.hydrostorage.weekly_release" title="Link to this definition"></a></dt>
+<dd><p>Reservoir generation per area and week (MWh), from PRO_YCRAGFST.</p>
+<p>A run that represents a week by fewer than 168 time steps (a full-year
+run) is scaled up by 168 over its number of time steps.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>generation</strong> (<em>pd.DataFrame</em>) – PRO_YCRAGFST of electricity with columns
+‘Area’, ‘Season’, ‘Time’, ‘Technology’ (the technology type) and
+‘Value’ (MWh per time step), as in balmorel_generation.csv.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Columns ‘Area’, ‘Season’ and ‘Release’.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.hydrostorage.reservoir_trajectory">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.hydrostorage.</span></span><span class="sig-name descname"><span class="pre">reservoir_trajectory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inflow</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">release</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lower</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">upper</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.hydrostorage.reservoir_trajectory" title="Link to this definition"></a></dt>
+<dd><p>The Reservoir Trajectory of one reservoir over a cyclic year (see the module docstring).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inflow</strong> (<em>np.ndarray</em>) – Inflow per week (MWh), n weeks.</p></li>
+<li><p><strong>release</strong> (<em>np.ndarray</em>) – Release per week (MWh), n weeks.</p></li>
+<li><p><strong>lower</strong> (<em>np.ndarray</em>) – Lowest level at each week start (MWh), n weeks.</p></li>
+<li><p><strong>upper</strong> (<em>np.ndarray</em>) – Highest level at each week start (MWh), n weeks.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>n + 1 rows, the level at each week start and at the end</dt><dd><p>of the year: ‘Level’ (MWh), ‘Low’ and ‘High’ (the range of
+levels that fit the run), and ‘Spill’ (MWh in the week, NaN in the
+last row).</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.hydrostorage.reservoir_levels">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.hydrostorage.</span></span><span class="sig-name descname"><span class="pre">reservoir_levels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inputs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">release</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">observed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.hydrostorage.reservoir_levels" title="Link to this definition"></a></dt>
+<dd><p>Reservoir Trajectories per canonical region, next to ENTSO-E’s filling.</p>
+<p>Areas are summed per canonical region before the trajectory is rebuilt,
+so a region spills only when its reservoirs are full together.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>inputs</strong> (<em>pd.DataFrame</em>) – Output of reservoir_inputs.</p></li>
+<li><p><strong>release</strong> (<em>pd.DataFrame</em>) – Output of weekly_release.</p></li>
+<li><p><strong>observed</strong> (<em>pd.DataFrame</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Output of
+load_observed_filling. Defaults to None.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>Columns LEVEL_COLUMNS, one row per region and week start</dt><dd><p>S01..S53, in MWh. Inflow, Release and Spill are those of the week
+starting there.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.hydrostorage.level_summary">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.hydrostorage.</span></span><span class="sig-name descname"><span class="pre">level_summary</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">levels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.hydrostorage.level_summary" title="Link to this definition"></a></dt>
+<dd><p>Annual figures per region in TWh: inflow, release, spill, volume (top of band), and the
+seasonal swing (highest minus lowest level) of Balmorel and ENTSO-E.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.hydrostorage.monthly_generation">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.hydrostorage.</span></span><span class="sig-name descname"><span class="pre">monthly_generation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">generation</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.hydrostorage.monthly_generation" title="Link to this definition"></a></dt>
+<dd><p>Monthly generation per region and category (TWh), from generation.csv.</p>
+<p>Months are UTC calendar months of the Backcast Calendar’s hours, so the
+first and last months may be short.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>generation</strong> (<em>pd.DataFrame</em>) – Columns ‘Region’, ‘Technology’, ‘Time’,
+‘ENTSOE’ and ‘BALMOREL’ (MWh per hour), as written by <cite>format</cite>.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>Columns ‘Region’, ‘Technology’, ‘Month’ (1-12),</dt><dd><p>’ENTSOE’ and ‘BALMOREL’.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.hydrostorage._grid">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.hydrostorage.</span></span><span class="sig-name descname"><span class="pre">_grid</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">n</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">2.6</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">matplotlib.figure.Figure</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.backcasting.hydrostorage._grid" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.hydrostorage.plot_reservoir_levels">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.hydrostorage.</span></span><span class="sig-name descname"><span class="pre">plot_reservoir_levels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">levels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">style</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'light'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">matplotlib.figure.Figure</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.backcasting.hydrostorage.plot_reservoir_levels" title="Link to this definition"></a></dt>
+<dd><p>Small multiples of the Reservoir Trajectory against ENTSO-E’s filling, per region with filling data.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>levels</strong> (<em>pd.DataFrame</em>) – Output of reservoir_levels.</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The Backcast Year, for the week start dates.</p></li>
+<li><p><strong>title</strong> (<em>str</em><em>, </em><em>optional</em>) – Figure title. Defaults to ‘’.</p></li>
+<li><p><strong>style</strong> (<em>str</em><em>, </em><em>optional</em>) – ‘light’ or ‘dark’, see plot_style. Defaults to ‘light’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The figure and its axes.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[Figure, np.ndarray]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.hydrostorage.plot_monthly_generation">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.hydrostorage.</span></span><span class="sig-name descname"><span class="pre">plot_monthly_generation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">monthly</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">by</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'Technology'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">category</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">style</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'light'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">matplotlib.figure.Figure</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.backcasting.hydrostorage.plot_monthly_generation" title="Link to this definition"></a></dt>
+<dd><p>Small multiples of monthly generation, Balmorel against ENTSO-E.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>monthly</strong> (<em>pd.DataFrame</em>) – Output of monthly_generation.</p></li>
+<li><p><strong>by</strong> (<em>str</em><em>, </em><em>optional</em>) – ‘Technology’ for one panel per category summed over
+regions, ‘Region’ for one panel per region of <cite>category</cite>. Defaults to ‘Technology’.</p></li>
+<li><p><strong>category</strong> (<em>str</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – The category of the per-region panels. Defaults to None.</p></li>
+<li><p><strong>style</strong> (<em>str</em><em>, </em><em>optional</em>) – ‘light’ or ‘dark’, see plot_style. Defaults to ‘light’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The figure and its axes.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[Figure, np.ndarray]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../fuelprices/index.html" class="btn btn-neutral float-left" title="pybalmorel.backcasting.fuelprices" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../mustrun/index.html" class="btn btn-neutral float-right" title="pybalmorel.backcasting.mustrun" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Mathias Berg Rosendal, Théodore Le Nalinec, Polyneikis Kanellas.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

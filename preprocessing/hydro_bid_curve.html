@@ -1,0 +1,363 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hydro Step Costs Explained &mdash; pybalmorel 1.6.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/css_options.css?v=313b1874" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=72d88caf"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Economic Adjustments: Currency &amp; Inflation Tools" href="economics.html" />
+    <link rel="prev" title="Multi-Weather-Year Input Generation" href="multi_weather_year_input.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pybalmorel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">pybalmorel</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../get_started.html">Get Started</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../preprocessing.html">Pre-Processing</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html">Pre-Processing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="timeseriesagg.html">Time Series Aggregation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="multi_weather_year_input.html">Multi-Weather-Year Input Generation</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">Hydro Step Costs Explained</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#the-idea">The idea</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#what-a-step-cost-is">What a step cost is</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#how-it-is-calculated">How it is calculated</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#common-questions">Common questions</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#is-the-step-cost-the-lowest-price-seen-in-that-band">Is the step cost the lowest price seen in that band?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#is-the-step-cost-an-average-or-a-regression-result">Is the step cost an average or a regression result?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#why-subtract-the-week-s-price-level">Why subtract the week’s price level?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#how-can-a-week-s-level-be-negative">How can a week’s level be negative?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#why-sort-prices-and-outputs-separately">Why sort prices and outputs separately?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#why-does-sorting-work-and-when-doesn-t-it">Why does sorting work, and when doesn’t it?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#when-is-the-median-curve-used-instead">When is the median curve used instead?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#does-balmorel-use-the-hourly-prices-as-a-cost">Does Balmorel use the hourly prices as a cost?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#so-where-does-the-water-value-come-from">So where does the water value come from?</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#can-water-be-left-unused">Can water be left unused?</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#limitations">Limitations</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#see-it-for-a-region">See it for a region</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="economics.html">Economic Adjustments: Currency &amp; Inflation Tools</a></li>
+<li class="toctree-l2"><a class="reference internal" href="entsoe.html">ENTSO-E Data Fetching</a></li>
+<li class="toctree-l2"><a class="reference internal" href="preparing_backcast.html">Preparing a Backcast</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../execution.html">Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../postprocessing.html">Post-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../developing.html">Developing pybalmorel</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../about.html">About this code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../autoapi/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pybalmorel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../preprocessing.html">Pre-Processing</a></li>
+      <li class="breadcrumb-item active">Hydro Step Costs Explained</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/preprocessing/hydro_bid_curve.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="hydro-step-costs-explained">
+<h1>Hydro Step Costs Explained<a class="headerlink" href="#hydro-step-costs-explained" title="Link to this heading"></a></h1>
+<p>A simple explanation of how <code class="docutils literal notranslate"><span class="pre">get_reservoir_hydro()</span></code> sets the cost (VOM) of reservoir hydro, using NO2 in 2023 as the example. For settings and output files, see <a class="reference internal" href="multi_weather_year_input.html#reservoir-hydro"><span class="std std-ref">Reservoir Hydro</span></a>.</p>
+<section id="the-idea">
+<h2>The idea<a class="headerlink" href="#the-idea" title="Link to this heading"></a></h2>
+<p>A reservoir producer can save water for later. It runs a little when prices are low, and runs hard only when prices are high. With a single cost, all of an area’s reservoir hydro would start at the same price.</p>
+<p>Each area’s reservoir hydro is therefore split into 10 equal <strong>Reservoir Steps</strong>, and each step costs more than the one before:</p>
+<blockquote>
+<div><p><strong>price a step asks for = water value + step cost</strong></p>
+</div></blockquote>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Part</p></th>
+<th class="head"><p>What it says</p></th>
+<th class="head"><p>Where it comes from</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Water value</p></td>
+<td><p>How valuable water is right now</p></td>
+<td><p>Balmorel calculates it</p></td>
+</tr>
+<tr class="row-odd"><td><p>Step cost</p></td>
+<td><p>How much <em>more</em> hydro asks for when it runs harder</p></td>
+<td><p>ENTSO-E data, written to <code class="docutils literal notranslate"><span class="pre">GOMVCOSTO</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<p>The ten step costs together are the <strong>Hydro Bid Curve</strong>.</p>
+</section>
+<section id="what-a-step-cost-is">
+<h2>What a step cost is<a class="headerlink" href="#what-a-step-cost-is" title="Link to this heading"></a></h2>
+<blockquote>
+<div><p>The cost of step 6 is how much higher the price typically is when hydro runs at 50–60% of capacity than when it runs at 0–10%, <strong>in the same week</strong>.</p>
+</div></blockquote>
+<p>Two weeks in NO2 (nominal €/MWh):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Week starting</p></th>
+<th class="head"><p>Average price at 50–60%</p></th>
+<th class="head"><p>Week’s level (price at 0–10%)</p></th>
+<th class="head"><p>Difference</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>9 January</p></td>
+<td><p>123</p></td>
+<td><p>36</p></td>
+<td><p><strong>87</strong></p></td>
+</tr>
+<tr class="row-odd"><td><p>25 September</p></td>
+<td><p>40</p></td>
+<td><p>−43</p></td>
+<td><p><strong>83</strong></p></td>
+</tr>
+</tbody>
+</table>
+<p>The prices are far apart, but the differences are almost the same. Over the whole year, a regression gives a typical difference of €79.4. Converted to €2016 (× 0.814), plus the €1 that step 1 is set to, step 6 costs <strong>€65.6</strong>.</p>
+<p>All ten steps for NO2 (€2016/MWh):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Step</p></th>
+<th class="head"><p>1</p></th>
+<th class="head"><p>2</p></th>
+<th class="head"><p>3</p></th>
+<th class="head"><p>4</p></th>
+<th class="head"><p>5</p></th>
+<th class="head"><p>6</p></th>
+<th class="head"><p>7</p></th>
+<th class="head"><p>8</p></th>
+<th class="head"><p>9</p></th>
+<th class="head"><p>10</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Cost</p></td>
+<td><p>1</p></td>
+<td><p>25</p></td>
+<td><p>42</p></td>
+<td><p>52</p></td>
+<td><p>59</p></td>
+<td><p>66</p></td>
+<td><p>71</p></td>
+<td><p>77</p></td>
+<td><p>93</p></td>
+<td><p>111</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="how-it-is-calculated">
+<h2>How it is calculated<a class="headerlink" href="#how-it-is-calculated" title="Link to this heading"></a></h2>
+<p>For each ENTSO-E zone, from one year of hourly hydro output and day-ahead prices:</p>
+<ol class="arabic simple">
+<li><p><strong>Scale the output.</strong> Divide it by the zone’s highest output (the 99.9th percentile), so it runs from 0 to 1.</p></li>
+<li><p><strong>Sort each week.</strong> Sort the week’s prices from low to high, sort its outputs from low to high <em>separately</em>, and put the two lists side by side. This ignores which price and output really occurred in the same hour (<a class="reference internal" href="#why-sort-prices-and-outputs-separately">why?</a>).</p></li>
+<li><p><strong>Sort into bands.</strong> Put every hour in one of 10 bands: 0–10%, 10–20%, and so on.</p></li>
+<li><p><strong>Run a regression.</strong> Explain every hour’s price as <em>its week’s level + its band’s premium</em>. The premium is how much higher the price is in that band than in the lowest band (<a class="reference internal" href="#is-the-step-cost-an-average-or-a-regression-result">why a regression?</a>).</p></li>
+<li><p><strong>Never let the cost fall.</strong> If a band comes out cheaper than the one below it, the two are averaged.</p></li>
+<li><p><strong>Convert.</strong> Change to €2016 and add <code class="docutils literal notranslate"><span class="pre">lowest_vom</span></code> (€1 by default), which is the cost of step 1.</p></li>
+</ol>
+</section>
+<section id="common-questions">
+<h2>Common questions<a class="headerlink" href="#common-questions" title="Link to this heading"></a></h2>
+<section id="is-the-step-cost-the-lowest-price-seen-in-that-band">
+<h3>Is the step cost the lowest price seen in that band?<a class="headerlink" href="#is-the-step-cost-the-lowest-price-seen-in-that-band" title="Link to this heading"></a></h3>
+<p>No, it is a typical price, and it is measured relative to the week. The lowest price would depend on a few unusual hours: in NO2’s 0–10% band it was −€62.</p>
+</section>
+<section id="is-the-step-cost-an-average-or-a-regression-result">
+<h3>Is the step cost an average or a regression result?<a class="headerlink" href="#is-the-step-cost-an-average-or-a-regression-result" title="Link to this heading"></a></h3>
+<p>A regression result. It fits this to all hours of the year at once:</p>
+<blockquote>
+<div><p>price in an hour = level of its week + premium of its band</p>
+</div></blockquote>
+<p>It is not a straight line through price and output. Each band gets its own premium, so the curve can have any shape.</p>
+<p>Once the week levels are known, a band’s premium is simply the average of <em>price − week level</em> over its hours. The regression is needed to find the week levels, because most weeks don’t reach every band. In NO2 in 2023, only 19 of 53 weeks had hours at 0–10%, and only 2 had hours in all ten bands. Averaging the prices in each band directly would mix expensive and cheap weeks: step 10 would come out at €145 above step 1 instead of €135, because its hours come mostly from expensive winter weeks.</p>
+</section>
+<section id="why-subtract-the-week-s-price-level">
+<span id="why-subtract-the-weeks-price-level"></span><h3>Why subtract the week’s price level?<a class="headerlink" href="#why-subtract-the-week-s-price-level" title="Link to this heading"></a></h3>
+<p>It mostly reflects how scarce water and power were that week. That is the water value’s job, so including it in the step cost would count it twice.</p>
+</section>
+<section id="how-can-a-week-s-level-be-negative">
+<span id="how-can-a-weeks-level-be-negative"></span><h3>How can a week’s level be negative?<a class="headerlink" href="#how-can-a-week-s-level-be-negative" title="Link to this heading"></a></h3>
+<p>Many weeks never drop to 0–10% output. The regression then estimates what the price would have been there, from the bands the week did reach. The result can be negative.</p>
+</section>
+<section id="why-sort-prices-and-outputs-separately">
+<h3>Why sort prices and outputs separately?<a class="headerlink" href="#why-sort-prices-and-outputs-separately" title="Link to this heading"></a></h3>
+<p>It does throw away real information: which price and output occurred together. The reason is how Balmorel works. Within a week, Balmorel’s hydro follows one rising curve, so a higher price always means the same or more output. In reality this is only roughly true, because other things also affect hydro.</p>
+<p>So the question is: <em>which curve makes Balmorel’s hydro vary as much as real hydro did, given the real prices?</em> Sorting answers that. It matches the week’s spread of prices to its spread of outputs. Using the real hours instead gives a flatter curve, and then hydro swings too much.</p>
+</section>
+<section id="why-does-sorting-work-and-when-doesn-t-it">
+<span id="why-does-sorting-work-and-when-doesnt-it"></span><h3>Why does sorting work, and when doesn’t it?<a class="headerlink" href="#why-does-sorting-work-and-when-doesn-t-it" title="Link to this heading"></a></h3>
+<p>It works when the order is already real. A reservoir has limited water, so the producer saves it for the hours with the highest prices. The hours with the highest price are then mostly also the hours with the highest output, and sorting only tidies up the exceptions. Where that isn’t true, sorting invents a relation: it <em>always</em> gives a rising curve, even from random data.</p>
+<p>The real, unsorted hours show which case a zone is in. This was tested by predicting each zone’s real hourly output from the real prices, the curve and each week’s total output (2023, error in % of capacity, median of the 24 zones that pass):</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Test</p></th>
+<th class="head"><p>Error with the curve</p></th>
+<th class="head"><p>Error if output were constant all week</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>Real data</p></td>
+<td><p>12</p></td>
+<td><p>16</p></td>
+</tr>
+<tr class="row-odd"><td><p>2023 curves used on 2024</p></td>
+<td><p>13</p></td>
+<td><p>17</p></td>
+</tr>
+<tr class="row-even"><td><p>Outputs shuffled at random within each week</p></td>
+<td><p>23</p></td>
+<td><p>16</p></td>
+</tr>
+</tbody>
+</table>
+<p>The curve beats a constant output in 23 of 24 zones (not NO1). With shuffled data, it loses in all of them. In theory, the curve only beats a constant output when the correlation is above about 0.5, which is the limit each zone has to pass.</p>
+<p>Wind power gives an independent estimate of the slope, since it moves the price but has no direct reason to change reservoir output:</p>
+<ul class="simple">
+<li><p><strong>Nordics: supported.</strong> The sorted curve agrees with the wind estimate in 7 of 9 zones (the real hours in 3). In NO2 and NO5 it is about 15% and 30% too steep.</p></li>
+<li><p><strong>Continent: less certain.</strong> The sorted curve agrees in CH, but looks too flat in DE, FR and AT. Elsewhere, wind says too little to tell. Part of the match there may just be that price and hydro share the same daily rhythm.</p></li>
+</ul>
+</section>
+<section id="when-is-the-median-curve-used-instead">
+<h3>When is the median curve used instead?<a class="headerlink" href="#when-is-the-median-curve-used-instead" title="Link to this heading"></a></h3>
+<p>When a zone’s own data can’t be trusted:</p>
+<ul class="simple">
+<li><p>price and hydro don’t rise and fall together: the rank correlation (ρ) in a typical week is below 0.5,</p></li>
+<li><p>it has less than 200 MW of hydro,</p></li>
+<li><p>fewer than 3 bands have at least 50 hours, or</p></li>
+<li><p>there is no usable ENTSO-E data.</p></li>
+</ul>
+<p>The median is taken across <strong>zones</strong>, not weeks: each step gets the middle value of all zones that passed. How much the differences vary from week to week is <em>not</em> checked.</p>
+</section>
+<section id="does-balmorel-use-the-hourly-prices-as-a-cost">
+<h3>Does Balmorel use the hourly prices as a cost?<a class="headerlink" href="#does-balmorel-use-the-hourly-prices-as-a-cost" title="Link to this heading"></a></h3>
+<p>No. The prices are only used to estimate the ten step costs. Each step then has one fixed cost, the same in every hour of the year.</p>
+</section>
+<section id="so-where-does-the-water-value-come-from">
+<h3>So where does the water value come from?<a class="headerlink" href="#so-where-does-the-water-value-come-from" title="Link to this heading"></a></h3>
+<p>It is a result, not an input. Balmorel gets the weekly inflow and the reservoir limits, and decides when to use the water. The water value is what one more MWh of water would be worth (the shadow price of <code class="docutils literal notranslate"><span class="pre">QHYRSSEQ</span></code>).</p>
+<ul class="simple">
+<li><p><strong>Full-year run:</strong> water can be moved between weeks, so the water value only changes when a reservoir reaches a limit.</p></li>
+<li><p><strong>Rolling run with reservoir levels from a full-year run:</strong> each week has a fixed amount of water, and so its own water value.</p></li>
+</ul>
+</section>
+<section id="can-water-be-left-unused">
+<h3>Can water be left unused?<a class="headerlink" href="#can-water-be-left-unused" title="Link to this heading"></a></h3>
+<p>Yes. The water value can’t go below zero. If the price doesn’t cover the cost of the steps needed to use all the water, Balmorel spills the rest. This isn’t necessarily an error, as the inflow input may be too high. In a Backcast, compare hydro generation with ENTSO-E to judge it.</p>
+</section>
+</section>
+<section id="limitations">
+<h2>Limitations<a class="headerlink" href="#limitations" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>The top steps are probably too high.</strong> When hydro is already at full capacity, the price can rise above what hydro asked for.</p></li>
+<li><p><strong>The costs belong to one year.</strong> They follow that year’s water and prices (<code class="docutils literal notranslate"><span class="pre">curve_year</span></code>).</p></li>
+</ul>
+</section>
+<section id="see-it-for-a-region">
+<h2>See it for a region<a class="headerlink" href="#see-it-for-a-region" title="Link to this heading"></a></h2>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python<span class="w"> </span>-m<span class="w"> </span>pybalmorel.weatheryear.reservoir_hydro_plot<span class="w"> </span><span class="m">2023</span><span class="w"> </span>--entsoe-path<span class="w"> </span>../entsoedata<span class="w"> </span>-r<span class="w"> </span>NO2
+</pre></div>
+</div>
+<p>Run it from the weatheryear folder, after the <code class="docutils literal notranslate"><span class="pre">reservoir_hydro</span></code> step. The figure <code class="docutils literal notranslate"><span class="pre">hydro_bid_curve_hours_NO2_2023</span></code> has three panels:</p>
+<ul class="simple">
+<li><p><strong>Top:</strong> how hard hydro ran in every hour of the year. Each row is a week, and each column is an hour of the week.</p></li>
+<li><p><strong>Bottom left:</strong> the sorting of one week. Open circles are the real hours, and filled dots are the same prices with the sorted outputs.</p></li>
+<li><p><strong>Bottom right:</strong> all weeks together, with each week’s level removed. The large outlined dots are the band premiums from the regression, and the orange staircase is the step costs Balmorel gets.</p></li>
+</ul>
+<p>The method in full is in the docstring of <code class="docutils literal notranslate"><span class="pre">pybalmorel.entsoe.hydro_bid_curve</span></code>, and the design choices are in <a class="reference internal" href="../adr/0020-reservoir-hydro-as-a-weather-year-step.html"><span class="std std-doc">ADR 0020</span></a>.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="multi_weather_year_input.html" class="btn btn-neutral float-left" title="Multi-Weather-Year Input Generation" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="economics.html" class="btn btn-neutral float-right" title="Economic Adjustments: Currency &amp; Inflation Tools" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Mathias Berg Rosendal, Théodore Le Nalinec, Polyneikis Kanellas.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

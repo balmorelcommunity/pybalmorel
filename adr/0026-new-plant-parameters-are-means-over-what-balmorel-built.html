@@ -1,0 +1,235 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>New-Plant Parameters are means over what Balmorel built, from the Input Data &mdash; pybalmorel 1.6.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/css_options.css?v=313b1874" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=72d88caf"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="About this code" href="../about.html" />
+    <link rel="prev" title="Optional Input Data splits exogenous demand by Demand User, matched strictly to the results" href="0025-optional-input-data-splits-exogenous-demand-by-demand-user.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pybalmorel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">pybalmorel</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../get_started.html">Get Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../preprocessing.html">Pre-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../execution.html">Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../postprocessing.html">Post-Processing</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../developing.html">Developing pybalmorel</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../developing.html#installing-pixi">Installing pixi</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../developing.html#architecture-decisions">Architecture Decisions</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="0001-ground-source-heat-pump-cop-excluded-from-weatheryear.html">Ground-source heat pump COP is excluded from the weatheryear pipeline</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0002-vectorize-symbol-to-df-with-gams-transfer.html">Vectorize symbol_to_df via gams.transfer instead of per-record iteration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0003-canonical-technology-identity-for-weatheryear-name-building.html">Derive GGG_renewable/INVDATASET_renewable/AAA_renewable names from one shared technology identity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0004-strict-validation-for-unrecognized-weatheryear-technologies.html">Fail loudly on unrecognized technologies; keep silently dropping known-excluded ones</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0005-observed-max-flow-not-ntc-for-backcasting.html">Use observed max flow, not NTC, as the transmission constraint for backcasting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0006-xkfx-override-file-not-regeneration.html">Generate XKFX overrides as a separate, non-destructive include file rather than regenerating XKFX.inc</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0007-split-entsoe-and-backcasting-packages.html">Split entsoe (generic ENTSO-E client) and backcasting (Balmorel validation) into separate packages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0008-backcast-calendar-utc.html">Backcast calendar uses UTC, not local time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0009-price-year-bundled-deflator-table.html">Bundle the Price Year deflator and exchange-rate tables instead of fetching or passing them</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0010-observed-flow-limit-percentile.html">Cap backcast transmission at a percentile of observed flow, not its maximum</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0011-absolute-hydro-flh-with-observed-fallback.html">Take the hydro inflow level from CorRES, with an observed long-term fallback</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0012-vre-level-from-observed-output.html">Scale weather-year VRE full-load hours to the backcast year’s observed output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0013-nuclear-availability-from-weekly-maximum-output.html">Rate nuclear per week from its highest observed output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0014-thermal-availability-from-capacity-and-outages.html">Rate thermal capacity from installed capacity and outages, not observed output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0015-demand-level-net-of-the-models-own-heating.html">Take the Demand Level net of the model’s own electric heating, iterated over runs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0016-transmission-availability-from-outage-reports.html">Rate transmission weekly from outage reports, not observed flows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0017-weekly-flow-cap-from-observed-flows.html">Cap each direction’s weekly flow at the observed weekly flow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0018-reservoir-volume-and-level-band-from-observed-filling.html">Fit five regions’ reservoir volume and level band to the year’s observed filling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0019-demand-profile-iterated-net-of-the-models-own-heating.html">Iterate the demand profile net of the model’s own electric heating, hour by hour</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0020-reservoir-hydro-as-a-weather-year-step.html">Reservoir hydro as one weather-year step, written as absolute overrides</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0021-iamc-conversion-through-a-reader-mapping-rules-and-a-definitions-snapshot.html">Convert to IAMC through a reader, Mapping Rules as data, and a bundled Definitions Snapshot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0022-iamc-currency-deflate-in-euros-then-exchange-at-the-target-years-rate.html">IAMC currency: deflate in euros, then exchange at the target year’s rate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0023-sankey-classifies-mainresults-with-the-iamc-mapping-rules.html">The Sankey classifies MainResults with the IAMC Mapping Rules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0024-a-passed-optiflow-mapping-replaces-the-base-as-a-whole.html">A passed OptiFlow Mapping replaces the base as a whole</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0025-optional-input-data-splits-exogenous-demand-by-demand-user.html">Optional Input Data splits exogenous demand by Demand User, matched strictly to the results</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">New-Plant Parameters are means over what Balmorel built, from the Input Data</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#considered-options">Considered options</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#consequences">Consequences</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../about.html">About this code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../autoapi/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pybalmorel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../developing.html">Developing pybalmorel</a></li>
+      <li class="breadcrumb-item active">New-Plant Parameters are means over what Balmorel built, from the Input Data</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/adr/0026-new-plant-parameters-are-means-over-what-balmorel-built.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="new-plant-parameters-are-means-over-what-balmorel-built-from-the-input-data">
+<h1>New-Plant Parameters are means over what Balmorel built, from the Input Data<a class="headerlink" href="#new-plant-parameters-are-means-over-what-balmorel-built-from-the-input-data" title="Link to this heading"></a></h1>
+<p>The common definitions describe <code class="docutils literal notranslate"><span class="pre">Capital</span> <span class="pre">Cost|…</span></code>, <code class="docutils literal notranslate"><span class="pre">Efficiency|…</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Lifetime|…</span></code> as properties “of a newly installed plant”, one value per
+region and year, and <code class="docutils literal notranslate"><span class="pre">Investment|Energy</span> <span class="pre">Supply|…</span></code> as the money spent per
+year. The NMSF Template asks for 21 <code class="docutils literal notranslate"><span class="pre">Capital</span> <span class="pre">Cost|Electricity|…</span></code> and 33
+<code class="docutils literal notranslate"><span class="pre">Investment|…</span></code> variables. MainResults holds investment costs only as
+annuities spread over the years, so neither can be derived from it. The
+Input Data (ADR 0025) holds each unit’s own data: investment cost
+(<code class="docutils literal notranslate"><span class="pre">GDINVCOST0</span></code>, or the area’s <code class="docutils literal notranslate"><span class="pre">GINVCOST</span></code>), efficiency (<code class="docutils literal notranslate"><span class="pre">GDFE</span></code>, times the
+area’s <code class="docutils literal notranslate"><span class="pre">GEFFRATE</span></code>) and lifetime (<code class="docutils literal notranslate"><span class="pre">GDLIFETIME</span></code>).</p>
+<p>Balmorel offers many units under one IAMC Variable: sizes, variants and
+vintages. In DTU’s data, <code class="docutils literal notranslate"><span class="pre">Capital</span> <span class="pre">Cost|Electricity|Gas|w/o</span> <span class="pre">CCS</span></code> covers
+back-pressure gas turbines at 0.58 M€/MW up to small back-pressure CCGTs at
+1.27 M€/MW. So a New-Plant Parameter is the mean over the units Balmorel
+invested in, weighted by the capacity invested in since the previous model
+year. In a Balmorel scenario’s first model year, the weights are all it had
+invested in by then. Parents are means with the same weights. Investment
+is, per unit, its Capacity Additions times its investment cost, plus
+electricity storage and transmission between regions. So the Reader now
+takes technology data from the Input Data too, not only <code class="docutils literal notranslate"><span class="pre">DE</span></code> and <code class="docutils literal notranslate"><span class="pre">DH</span></code>.</p>
+<section id="considered-options">
+<h2>Considered options<a class="headerlink" href="#considered-options" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Offered: the plain mean over every unit an area may invest in
+(<code class="docutils literal notranslate"><span class="pre">AGKN</span></code>).</strong> It is always filled, but its value depends on how many sizes
+and variants the catalogue happens to hold, not on what the model chose.
+It also needs the technology type and fuel of units never built.
+<code class="docutils literal notranslate"><span class="pre">GDTYPE</span></code> and <code class="docutils literal notranslate"><span class="pre">GDFUEL</span></code> are GAMS acronyms, which the gdx reader gives as
+empty; only the <code class="docutils literal notranslate"><span class="pre">GDATA.csv</span></code> that <code class="docutils literal notranslate"><span class="pre">Balmorel.load_incfiles</span></code> writes next to
+the gdx names them, a second file to pass.</p></li>
+<li><p><strong>Built where possible, Offered elsewhere, with a note.</strong> It fills the
+gaps, but one column then holds two meanings, and it still needs
+<code class="docutils literal notranslate"><span class="pre">GDATA.csv</span></code>.</p></li>
+<li><p><strong>Weighted by all invested capacity in place, not by what was added.</strong>
+It describes the fleet, not new plants, and it moves slowly as old
+vintages stay in the mean.</p></li>
+<li><p><strong>Not reporting them, as before.</strong> The NMSF Template asks for them, and
+the Input Data has them.</p></li>
+</ul>
+</section>
+<section id="consequences">
+<h2>Consequences<a class="headerlink" href="#consequences" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Built units come from MainResults, which already gives their technology
+type and fuel, so the conversion needs no more than the gdx.</p></li>
+<li><p>A variable is empty where nothing under it was built. Investment is empty
+in a Balmorel scenario’s first model year, as Capacity Additions are; the
+other three are not.</p></li>
+<li><p>A unit counts under one commodity. A CHP plant counts under Electricity,
+as Balmorel’s capacity and investment cost for it are electric, and an
+electrolyser that also delivers heat counts under Hydrogen. So
+<code class="docutils literal notranslate"><span class="pre">Investment|Energy</span> <span class="pre">Supply|Heat</span></code> isn’t Capital Cost times
+<code class="docutils literal notranslate"><span class="pre">Capacity</span> <span class="pre">Additions|Heat</span></code>, which includes CHP heat.</p></li>
+<li><p>Wind, solar, hydro and waste heat units get no Efficiency: Balmorel gives
+them a placeholder of 1. Heat pumps show their COP, above 100%.</p></li>
+<li><p>Capital cost can’t be checked against the results. Efficiency can: in a
+model year where single-output units’ output per fuel doesn’t match
+their efficiency in the Input Data, none of these variables are
+reported, with a Conversion Note. GDATA is the same in every model year,
+so the wrong file fails wherever the units it differs in can be checked,
+while a year whose results don’t add up fails alone. Withholding the
+whole Balmorel scenario, as first decided, let one unit in 2024_kountouris’
+2020, a model year that wasn’t optimised, withhold 2025 to 2050 too,
+where its 200-odd checked units match exactly. Where GDATA lacks a unit
+Balmorel built, the file can’t be the run’s, so the whole Balmorel
+scenario is withheld.</p></li>
+<li><p>A cross-border line’s investment counts half to each country, as
+Balmorel’s objective charges each direction half. Balmorel has no
+distribution grid, and heat and hydrogen storage and hydrogen
+transmission have no IAMC Variable here, so they are not reported.</p></li>
+<li><p>Without Input Data none of these are reported, and no note says so.</p></li>
+<li><p>The NMSF Template asks for no Efficiency or Lifetime, so
+<code class="docutils literal notranslate"><span class="pre">limit_to_template</span></code> drops them there.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="0025-optional-input-data-splits-exogenous-demand-by-demand-user.html" class="btn btn-neutral float-left" title="Optional Input Data splits exogenous demand by Demand User, matched strictly to the results" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../about.html" class="btn btn-neutral float-right" title="About this code" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Mathias Berg Rosendal, Théodore Le Nalinec, Polyneikis Kanellas.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

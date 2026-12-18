@@ -1,0 +1,590 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pybalmorel.weatheryear.reservoir_hydro &mdash; pybalmorel 1.6.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css_options.css?v=313b1874" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=72d88caf"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../../../../about.html" />
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="pybalmorel.weatheryear.reservoir_hydro_plot" href="../reservoir_hydro_plot/index.html" />
+    <link rel="prev" title="pybalmorel.weatheryear.hydro_to_btc" href="../hydro_to_btc/index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            pybalmorel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">pybalmorel</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../get_started.html">Get Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../preprocessing.html">Pre-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../execution.html">Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../postprocessing.html">Post-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../developing.html">Developing pybalmorel</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../about.html">About this code</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">pybalmorel</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../../index.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../../backcasting/index.html">pybalmorel.backcasting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../classes/index.html">pybalmorel.classes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../economics/index.html">pybalmorel.economics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../entsoe/index.html">pybalmorel.entsoe</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../formatting/index.html">pybalmorel.formatting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../iamc/index.html">pybalmorel.iamc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../interactive/index.html">pybalmorel.interactive</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../plotting/index.html">pybalmorel.plotting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../timeagg/index.html">pybalmorel.timeagg</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../utils/index.html">pybalmorel.utils</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="../index.html">pybalmorel.weatheryear</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#classes">Classes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#package-contents">Package Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../eel_dashboard/index.html">eel_dashboard</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">pybalmorel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">pybalmorel</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">pybalmorel.weatheryear</a></li>
+      <li class="breadcrumb-item active">pybalmorel.weatheryear.reservoir_hydro</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../_sources/autoapi/pybalmorel/weatheryear/reservoir_hydro/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pybalmorel.weatheryear.reservoir_hydro">
+<span id="pybalmorel-weatheryear-reservoir-hydro"></span><h1>pybalmorel.weatheryear.reservoir_hydro<a class="headerlink" href="#module-pybalmorel.weatheryear.reservoir_hydro" title="Link to this heading"></a></h1>
+<p>Reservoir Hydro</p>
+<p>Aligns a Balmorel scenario’s reservoir hydro with a weather year (the
+<cite>reservoir_hydro</cite> block of the weatheryear config, see ADR 0020):</p>
+<ul class="simple">
+<li><p>Reservoir Steps: every area’s reservoir hydro becomes <cite>steps</cite> equal
+GNR_RES_WTR_NOPMP_MC-* steps of its total reservoir capacity, unless the
+area is listed in <cite>keep_capacities</cite>, which keeps its existing steps.</p></li>
+<li><p>Hydro Bid Curve: each step’s VOM (GOMVCOSTO) is its band of the curve of
+its region’s zone (pybalmorel.entsoe.hydro_bid_curve), from the ENTSO-E
+hours of <cite>curve_year</cite>. Zones that fail the quality gate, or have no data,
+take the median curve of the passing zones.</p></li>
+<li><p>Reservoir Volume: in regions with a flat Level Band and ENTSO-E Reservoir
+Filling, HYRSMAXVOL_G is set so that the highest level Balmorel can reach
+equals the highest filling over <cite>volume_years</cite>, raised or cut. Regions
+with a seasonal envelope (the Nordics) keep their volume.</p></li>
+<li><p>Level Band (only for the regions in <cite>fit_band</cite>, off by default): their
+volume is fitted the same way, and HYRSDATA gets a flat band from the
+lowest filling over <cite>volume_years</cite> to the region’s highest HYRSMAXVOL share.</p></li>
+</ul>
+<p>Everything is written as overrides of the scenario’s data, never by editing
+its tables: &lt;SYMBOL&gt;_RESERVOIR.inc next to GKFX.inc, HYRSMAXVOL_G.inc,
+GOMVCOSTO.inc and HYRSDATA.inc, each of which gets one <cite>$if EXIST</cite> include
+of its override at the end. A scenario without its own copy of such a file
+gets one that includes base’s first. Every value written is absolute, so a
+rerun on the scenario’s own output (its input GDX includes the overrides)
+writes the same files: the steps are split inside GAMS from whatever
+reservoir capacity the area has, and the volumes and band follow from the
+observed filling, not from a factor on the current value.</p>
+<p>Everything but write_reservoir_hydro works on DataFrames, so it can be
+tested without GAMS.</p>
+<p>Created on 15.12.2026, from Balmorel’s analysis/hydro_mc_curves.py and
+analysis/hydro_reservoir_volumes.py
+&#64;author: Mathias Berg Rosendal</p>
+<blockquote>
+<div><p>PostDoc at DTU Management (Energy Economics &amp; Modelling)</p>
+</div></blockquote>
+<section id="attributes">
+<h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.SINGLE" title="pybalmorel.weatheryear.reservoir_hydro.SINGLE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SINGLE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.PUMPED" title="pybalmorel.weatheryear.reservoir_hydro.PUMPED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PUMPED</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.STEP" title="pybalmorel.weatheryear.reservoir_hydro.STEP"><code class="xref py py-obj docutils literal notranslate"><span class="pre">STEP</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.MC_STEP" title="pybalmorel.weatheryear.reservoir_hydro.MC_STEP"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MC_STEP</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.OVERRIDE" title="pybalmorel.weatheryear.reservoir_hydro.OVERRIDE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OVERRIDE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.SYMBOLS" title="pybalmorel.weatheryear.reservoir_hydro.SYMBOLS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SYMBOLS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.GENERATED_BY" title="pybalmorel.weatheryear.reservoir_hydro.GENERATED_BY"><code class="xref py py-obj docutils literal notranslate"><span class="pre">GENERATED_BY</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.is_reservoir" title="pybalmorel.weatheryear.reservoir_hydro.is_reservoir"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_reservoir</span></code></a>(technology) → bool</p></td>
+<td><p>Whether a technology is reservoir hydro: unsplit, PMP_MC-01 or a Reservoir Step.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.step_number" title="pybalmorel.weatheryear.reservoir_hydro.step_number"><code class="xref py py-obj docutils literal notranslate"><span class="pre">step_number</span></code></a>(technology) → int</p></td>
+<td><p>The step of a reservoir technology; PMP_MC-01 and the unsplit one count as step 1.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.reservoir_capacity" title="pybalmorel.weatheryear.reservoir_hydro.reservoir_capacity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reservoir_capacity</span></code></a>(gkfx) → pandas.DataFrame</p></td>
+<td><p>The reservoir hydro rows of GKFX (from get_input, ending in (Y, AAA, G, Value)).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.storage_per_mw" title="pybalmorel.weatheryear.reservoir_hydro.storage_per_mw"><code class="xref py py-obj docutils literal notranslate"><span class="pre">storage_per_mw</span></code></a>(hyrsmaxvol_g) → pandas.Series</p></td>
+<td><p>HYRSMAXVOL_G (MWh per MW, from get_input, ending in (AAA, G, Value)) by (Area, Technology).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.level_bounds" title="pybalmorel.weatheryear.reservoir_hydro.level_bounds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">level_bounds</span></code></a>(hyrsdata) → pandas.DataFrame</p></td>
+<td><p>HYRSDATA's HYRSMINVOL and HYRSMAXVOL (from get_input, ending in (AAA, HYRSDATASET, SSS, Value)).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.area_regions" title="pybalmorel.weatheryear.reservoir_hydro.area_regions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">area_regions</span></code></a>(rrraaa) → dict[str, str]</p></td>
+<td><p>Area -&gt; region, from RRRAAA (from get_input, ending in (RRR, AAA)).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.stepped_areas" title="pybalmorel.weatheryear.reservoir_hydro.stepped_areas"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stepped_areas</span></code></a>(capacity[, keep_capacities]) → tuple[list[str], list[str]]</p></td>
+<td><p>The areas whose reservoir hydro is split into equal Reservoir Steps, and</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.step_capacities" title="pybalmorel.weatheryear.reservoir_hydro.step_capacities"><code class="xref py py-obj docutils literal notranslate"><span class="pre">step_capacities</span></code></a>(capacity, split, kept, steps, year) → pandas.DataFrame</p></td>
+<td><p>The Reservoir Steps of every stepped area in <cite>year</cite>, as Balmorel will see</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.step_storage" title="pybalmorel.weatheryear.reservoir_hydro.step_storage"><code class="xref py py-obj docutils literal notranslate"><span class="pre">step_storage</span></code></a>(capacity, per_mw, steps_df, split, year) → pandas.Series</p></td>
+<td><p>Storage per MW (HYRSMAXVOL_G) of every Reservoir Step before the volume fit.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.observed_filling" title="pybalmorel.weatheryear.reservoir_hydro.observed_filling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">observed_filling</span></code></a>(path, years, code) → pandas.Series | None</p></td>
+<td><p>The weekly Reservoir Filling (MWh) of ENTSO-E area <cite>code</cite> over <cite>years</cite>, None without data.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.fit_volumes" title="pybalmorel.weatheryear.reservoir_hydro.fit_volumes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fit_volumes</span></code></a>(volume, bounds, regions, filling[, fit_band]) → pandas.DataFrame</p></td>
+<td><p>The volume factor (and Level Band) of every region with reservoir volume.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.step_voms" title="pybalmorel.weatheryear.reservoir_hydro.step_voms"><code class="xref py py-obj docutils literal notranslate"><span class="pre">step_voms</span></code></a>(curve, capacities, lowest_vom) → pandas.Series</p></td>
+<td><p>VOM of each step: the curve's mean over the step's slice of cumulative</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.curve_zone" title="pybalmorel.weatheryear.reservoir_hydro.curve_zone"><code class="xref py py-obj docutils literal notranslate"><span class="pre">curve_zone</span></code></a>(region, diagnostics) → str</p></td>
+<td><p>The zone whose curve a Balmorel region gets: of the ENTSO-E zones that</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.step_costs" title="pybalmorel.weatheryear.reservoir_hydro.step_costs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">step_costs</span></code></a>(curves, diagnostics, steps_df, regions, ...) → tuple[pandas.DataFrame, pandas.Series]</p></td>
+<td><p>VOM of every Reservoir Step, from its area's zone curve, or from the</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.gkfx_lines" title="pybalmorel.weatheryear.reservoir_hydro.gkfx_lines"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gkfx_lines</span></code></a>(split, technologies, steps) → list[str]</p></td>
+<td><p>GKFX assignments that split each area's reservoir hydro into <cite>steps</cite></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.hyrsmaxvol_lines" title="pybalmorel.weatheryear.reservoir_hydro.hyrsmaxvol_lines"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hyrsmaxvol_lines</span></code></a>(per_mw) → list[str]</p></td>
+<td><p>HYRSMAXVOL_G assignments (MWh per MW) of the Reservoir Steps, to 10</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.gomvcosto_lines" title="pybalmorel.weatheryear.reservoir_hydro.gomvcosto_lines"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gomvcosto_lines</span></code></a>(costs) → list[str]</p></td>
+<td><p>GOMVCOSTO assignments of the step VOMs. Balmorel replaces a zero</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.hyrsdata_lines" title="pybalmorel.weatheryear.reservoir_hydro.hyrsdata_lines"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hyrsdata_lines</span></code></a>(table) → list[str]</p></td>
+<td><p>HYRSDATA assignments of the fitted regions' flat Level Band.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.data_prefix" title="pybalmorel.weatheryear.reservoir_hydro.data_prefix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">data_prefix</span></code></a>(scenario) → str</p></td>
+<td><p>A data folder as Balmorel's model folder sees it: base's from anywhere, a scenario's own as ../data.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.ensure_hook" title="pybalmorel.weatheryear.reservoir_hydro.ensure_hook"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_hook</span></code></a>(data_dir, symbol, scenario) → bool</p></td>
+<td><p>Append the <cite>$if EXIST</cite> include of &lt;symbol&gt;_RESERVOIR.inc to the</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.write_override" title="pybalmorel.weatheryear.reservoir_hydro.write_override"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_override</span></code></a>(data_dir, symbol, header, lines) → pathlib.Path</p></td>
+<td><p>Write &lt;symbol&gt;_RESERVOIR.inc.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro.write_reservoir_hydro" title="pybalmorel.weatheryear.reservoir_hydro.write_reservoir_hydro"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_reservoir_hydro</span></code></a>(config, year[, output_folder, ...]) → dict[str, pandas.DataFrame]</p></td>
+<td><p>Write the reservoir hydro overrides of the weather year into the scenario's data.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.SINGLE">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">SINGLE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'GNR_RES_WTR_NOPMP'</span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.SINGLE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.PUMPED">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">PUMPED</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'GNR_RES_WTR_PMP_MC-01'</span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.PUMPED" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.STEP">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">STEP</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'GNR_RES_WTR_NOPMP_MC-{:02d}'</span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.STEP" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.MC_STEP">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">MC_STEP</span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.MC_STEP" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.OVERRIDE">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">OVERRIDE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'{}_RESERVOIR.inc'</span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.OVERRIDE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.SYMBOLS">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">SYMBOLS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('GKFX',</span> <span class="pre">'HYRSMAXVOL_G',</span> <span class="pre">'GOMVCOSTO',</span> <span class="pre">'HYRSDATA')</span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.SYMBOLS" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.GENERATED_BY">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">GENERATED_BY</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'pybalmorel.weatheryear.reservoir_hydro</span> <span class="pre">(see</span> <span class="pre">pybalmorel</span> <span class="pre">ADR</span> <span class="pre">0020)</span> <span class="pre">-</span> <span class="pre">do</span> <span class="pre">not</span> <span class="pre">edit,</span> <span class="pre">rerun</span> <span class="pre">it'</span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.GENERATED_BY" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.is_reservoir">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">is_reservoir</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">technology</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.is_reservoir" title="Link to this definition"></a></dt>
+<dd><p>Whether a technology is reservoir hydro: unsplit, PMP_MC-01 or a Reservoir Step.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.step_number">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">step_number</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">technology</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">int</span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.step_number" title="Link to this definition"></a></dt>
+<dd><p>The step of a reservoir technology; PMP_MC-01 and the unsplit one count as step 1.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.reservoir_capacity">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">reservoir_capacity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">gkfx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.reservoir_capacity" title="Link to this definition"></a></dt>
+<dd><p>The reservoir hydro rows of GKFX (from get_input, ending in (Y, AAA, G, Value)).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Columns Year (int), Area, Technology, Capacity (MW).</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.storage_per_mw">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">storage_per_mw</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hyrsmaxvol_g</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.Series</span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.storage_per_mw" title="Link to this definition"></a></dt>
+<dd><p>HYRSMAXVOL_G (MWh per MW, from get_input, ending in (AAA, G, Value)) by (Area, Technology).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.level_bounds">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">level_bounds</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hyrsdata</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.level_bounds" title="Link to this definition"></a></dt>
+<dd><p>HYRSDATA’s HYRSMINVOL and HYRSMAXVOL (from get_input, ending in (AAA, HYRSDATASET, SSS, Value)).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Index (Area, Bound), one column per season.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.area_regions">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">area_regions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rrraaa</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.area_regions" title="Link to this definition"></a></dt>
+<dd><p>Area -&gt; region, from RRRAAA (from get_input, ending in (RRR, AAA)).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.stepped_areas">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">stepped_areas</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">capacity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">keep_capacities</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.stepped_areas" title="Link to this definition"></a></dt>
+<dd><p>The areas whose reservoir hydro is split into equal Reservoir Steps, and
+those that keep their existing steps.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>capacity</strong> (<em>pd.DataFrame</em>) – Output of reservoir_capacity.</p></li>
+<li><p><strong>keep_capacities</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em><em>, </em><em>optional</em>) – Areas that keep their
+existing steps; each must have some.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Split areas and kept areas, sorted.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[list[str], list[str]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.step_capacities">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">step_capacities</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">capacity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">split</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">kept</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.step_capacities" title="Link to this definition"></a></dt>
+<dd><p>The Reservoir Steps of every stepped area in <cite>year</cite>, as Balmorel will see
+them: split areas have <cite>steps</cite> equal steps of their total; kept areas their
+own steps, with PMP_MC-01 as part of step 1.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Columns Area, Technology, Step, Capacity (MW).</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.step_storage">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">step_storage</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">capacity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">per_mw</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steps_df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">split</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.Series</span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.step_storage" title="Link to this definition"></a></dt>
+<dd><p>Storage per MW (HYRSMAXVOL_G) of every Reservoir Step before the volume fit.</p>
+<p>A split area’s steps all get the storage per MW of its unsplit
+GNR_RES_WTR_NOPMP where it has one (as the Nordic areas’ steps share
+one value), else the capacity-weighted mean of its reservoir hydro in
+<cite>year</cite>, which keeps its volume. Kept areas keep their own values.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>MWh per MW by (Area, Technology) of the steps in steps_df.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>pd.Series</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.observed_filling">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">observed_filling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">years</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">code</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.Series</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.observed_filling" title="Link to this definition"></a></dt>
+<dd><p>The weekly Reservoir Filling (MWh) of ENTSO-E area <cite>code</cite> over <cite>years</cite>, None without data.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.fit_volumes">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">fit_volumes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">volume</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bounds</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">regions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filling</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.Series</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fit_band</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="p"><span class="pre">...</span></span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">()</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.fit_volumes" title="Link to this definition"></a></dt>
+<dd><p>The volume factor (and Level Band) of every region with reservoir volume.</p>
+<p>Per region: the volume, the highest level Balmorel can reach (max over
+seasons of HYRSMAXVOL x volume), the observed highest and lowest filling,
+and whether its band is seasonal. Factor brings the reachable level to the
+observed maximum, up or down, in regions with a flat band and data; it is
+1 elsewhere. Regions in <cite>fit_band</cite> are fitted whatever their band, and get
+the flat band Floor_share to Top_share of the fitted volume.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>volume</strong> (<em>pd.Series</em>) – Reservoir volume (MWh) per area.</p></li>
+<li><p><strong>bounds</strong> (<em>pd.DataFrame</em>) – Output of level_bounds.</p></li>
+<li><p><strong>regions</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em>]</em>) – Area -&gt; region.</p></li>
+<li><p><strong>filling</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>pd.Series</em><em> | </em><em>None</em><em>]</em>) – Region -&gt; weekly observed filling (MWh).</p></li>
+<li><p><strong>fit_band</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>...</em><em>]</em><em>, </em><em>optional</em>) – Regions whose Level Band is fitted.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One row per region.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.step_voms">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">step_voms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">curve</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">capacities</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lowest_vom</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.Series</span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.step_voms" title="Link to this definition"></a></dt>
+<dd><p>VOM of each step: the curve’s mean over the step’s slice of cumulative
+capacity, relative to step 1’s, on top of <cite>lowest_vom</cite>. Without capacity,
+the slices are equal, so <cite>steps</cite> equal steps over as many bands get
+exactly their band’s value.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.curve_zone">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">curve_zone</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">region</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">diagnostics</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.curve_zone" title="Link to this definition"></a></dt>
+<dd><p>The zone whose curve a Balmorel region gets: of the ENTSO-E zones that
+make up the region, the one with the most hydro (K).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.step_costs">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">step_costs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">curves</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">diagnostics</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steps_df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">regions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lowest_vom</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.Series</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.step_costs" title="Link to this definition"></a></dt>
+<dd><p>VOM of every Reservoir Step, from its area’s zone curve, or from the
+median curve of the passing zones where that zone fails or has no data.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><dl class="simple">
+<dt>steps_df with Region, Zone, Curve and</dt><dd><p>VOM added, and the median curve.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>tuple[pd.DataFrame, pd.Series]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.gkfx_lines">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">gkfx_lines</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">split</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">technologies</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.gkfx_lines" title="Link to this definition"></a></dt>
+<dd><p>GKFX assignments that split each area’s reservoir hydro into <cite>steps</cite>
+equal Reservoir Steps inside GAMS, in every year.</p>
+<p>All reservoir capacity the area may have (every reservoir technology in
+<cite>technologies</cite>, which must all be in GGG) is first gathered in step 1,
+the rest zeroed, and step 1 then spread over the steps. That makes the
+split independent of the state it is applied to, including its own
+output.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.hyrsmaxvol_lines">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">hyrsmaxvol_lines</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">per_mw</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.hyrsmaxvol_lines" title="Link to this definition"></a></dt>
+<dd><p>HYRSMAXVOL_G assignments (MWh per MW) of the Reservoir Steps, to 10
+significant digits: fewer would change the volumes of the areas whose
+storage is kept, and a rerun on its own output would round them again.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.gomvcosto_lines">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">gomvcosto_lines</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">costs</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.gomvcosto_lines" title="Link to this definition"></a></dt>
+<dd><p>GOMVCOSTO assignments of the step VOMs. Balmorel replaces a zero
+GOMVCOSTO with GDATA’s default, so a zero is written as EPS.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.hyrsdata_lines">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">hyrsdata_lines</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">table</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.hyrsdata_lines" title="Link to this definition"></a></dt>
+<dd><p>HYRSDATA assignments of the fitted regions’ flat Level Band.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.data_prefix">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">data_prefix</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">scenario</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.data_prefix" title="Link to this definition"></a></dt>
+<dd><p>A data folder as Balmorel’s model folder sees it: base’s from anywhere, a scenario’s own as ../data.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.ensure_hook">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">ensure_hook</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">symbol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scenario</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.ensure_hook" title="Link to this definition"></a></dt>
+<dd><p>Append the <cite>$if EXIST</cite> include of &lt;symbol&gt;_RESERVOIR.inc to the
+scenario’s &lt;symbol&gt;.inc, unless it is there. A scenario without its own
+&lt;symbol&gt;.inc gets one that includes base’s first.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Whether the file was changed.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.write_override">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">write_override</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_dir</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">symbol</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">header</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lines</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pathlib.Path</span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.write_override" title="Link to this definition"></a></dt>
+<dd><p>Write &lt;symbol&gt;_RESERVOIR.inc.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro.write_reservoir_hydro">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro.</span></span><span class="sig-name descname"><span class="pre">write_reservoir_hydro</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../config_models/index.html#pybalmorel.weatheryear.config_models.ReservoirHydroConfig" title="pybalmorel.weatheryear.config_models.ReservoirHydroConfig"><span class="pre">pybalmorel.weatheryear.config_models.ReservoirHydroConfig</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_folder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'.'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gams_system_directory</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro.write_reservoir_hydro" title="Link to this definition"></a></dt>
+<dd><p>Write the reservoir hydro overrides of the weather year into the scenario’s data.</p>
+<p>Reads the scenario’s input data (Balmorel.load_incfiles, its cached
+&lt;scenario&gt;_input_data.gdx if it exists) and the ENTSO-E csv’s in
+<cite>config.entsoe_path</cite>, downloading missing ones unless <cite>config.download</cite>
+is off. Writes the overrides and hooks into &lt;balmorel_path&gt;/&lt;scenario&gt;/data
+and the tables into &lt;output_folder&gt;/&lt;curve_year&gt;/reservoir_hydro.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>config</strong> (<a class="reference internal" href="../config_models/index.html#pybalmorel.weatheryear.config_models.ReservoirHydroConfig" title="pybalmorel.weatheryear.config_models.ReservoirHydroConfig"><em>ReservoirHydroConfig</em></a>) – The reservoir_hydro block of the weatheryear config.</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The weather year, the default curve year.</p></li>
+<li><p><strong>output_folder</strong> (<em>str</em><em> | </em><em>Path</em><em>, </em><em>optional</em>) – The weatheryear output folder.</p></li>
+<li><p><strong>gams_system_directory</strong> (<em>str</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – GAMS system directory.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The curves, diagnostics, steps and volumes tables.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, pd.DataFrame]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../hydro_to_btc/index.html" class="btn btn-neutral float-left" title="pybalmorel.weatheryear.hydro_to_btc" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../reservoir_hydro_plot/index.html" class="btn btn-neutral float-right" title="pybalmorel.weatheryear.reservoir_hydro_plot" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Mathias Berg Rosendal, Théodore Le Nalinec, Polyneikis Kanellas.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

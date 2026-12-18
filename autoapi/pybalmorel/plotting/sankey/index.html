@@ -1,0 +1,1580 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pybalmorel.plotting.sankey &mdash; pybalmorel 1.6.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css_options.css?v=313b1874" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=72d88caf"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../../../../about.html" />
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="pybalmorel.timeagg" href="../../timeagg/index.html" />
+    <link rel="prev" title="pybalmorel.plotting.production_profile" href="../production_profile/index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            pybalmorel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">pybalmorel</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../get_started.html">Get Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../preprocessing.html">Pre-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../execution.html">Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../postprocessing.html">Post-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../developing.html">Developing pybalmorel</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../about.html">About this code</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">pybalmorel</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../../index.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../../backcasting/index.html">pybalmorel.backcasting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../classes/index.html">pybalmorel.classes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../economics/index.html">pybalmorel.economics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../entsoe/index.html">pybalmorel.entsoe</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../formatting/index.html">pybalmorel.formatting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../iamc/index.html">pybalmorel.iamc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../interactive/index.html">pybalmorel.interactive</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="../index.html">pybalmorel.plotting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../timeagg/index.html">pybalmorel.timeagg</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../utils/index.html">pybalmorel.utils</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../weatheryear/index.html">pybalmorel.weatheryear</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#classes">Classes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#package-contents">Package Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../eel_dashboard/index.html">eel_dashboard</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">pybalmorel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">pybalmorel</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">pybalmorel.plotting</a></li>
+      <li class="breadcrumb-item active">pybalmorel.plotting.sankey</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../_sources/autoapi/pybalmorel/plotting/sankey/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pybalmorel.plotting.sankey">
+<span id="pybalmorel-plotting-sankey"></span><h1>pybalmorel.plotting.sankey<a class="headerlink" href="#module-pybalmorel.plotting.sankey" title="Link to this heading"></a></h1>
+<p>Sankey Diagrams</p>
+<p>Draws where energy comes from, what it is turned into and where it goes, from MainResults or
+from the IAMC data that MainResults.to_iamc makes of them, and both side by side to see where
+the IAMC data counts differently. Both sides are classified with the IAMC Mapping Rules, so
+their nodes share names (docs/adr/0023).</p>
+<blockquote>
+<div><p>flows = sankey_flows(results, 2050, countries=’DENMARK’)
+fig, ax = plot_sankey(flows)</p>
+</div></blockquote>
+<p>Created on 26.11.2026
+&#64;author: Claude, Anthropic</p>
+<blockquote>
+<div><p>Mathias Berg Rosendal, PostDoc at DTU Wind and Energy Systems</p>
+</div></blockquote>
+<section id="attributes">
+<h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.flow_columns" title="pybalmorel.plotting.sankey.flow_columns"><code class="xref py py-obj docutils literal notranslate"><span class="pre">flow_columns</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.flow_kinds" title="pybalmorel.plotting.sankey.flow_kinds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">flow_kinds</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.units_per_twh" title="pybalmorel.plotting.sankey.units_per_twh"><code class="xref py py-obj docutils literal notranslate"><span class="pre">units_per_twh</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.commodity_nodes" title="pybalmorel.plotting.sankey.commodity_nodes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">commodity_nodes</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.carrier_fuels" title="pybalmorel.plotting.sankey.carrier_fuels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">carrier_fuels</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.on_site_prefix" title="pybalmorel.plotting.sankey.on_site_prefix"><code class="xref py py-obj docutils literal notranslate"><span class="pre">on_site_prefix</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.loss_categories" title="pybalmorel.plotting.sankey.loss_categories"><code class="xref py py-obj docutils literal notranslate"><span class="pre">loss_categories</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.optiflow_category" title="pybalmorel.plotting.sankey.optiflow_category"><code class="xref py py-obj docutils literal notranslate"><span class="pre">optiflow_category</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.ambient_fuel" title="pybalmorel.plotting.sankey.ambient_fuel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ambient_fuel</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.ambient_commodity" title="pybalmorel.plotting.sankey.ambient_commodity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ambient_commodity</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.imports" title="pybalmorel.plotting.sankey.imports"><code class="xref py py-obj docutils literal notranslate"><span class="pre">imports</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.exports" title="pybalmorel.plotting.sankey.exports"><code class="xref py py-obj docutils literal notranslate"><span class="pre">exports</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.losses" title="pybalmorel.plotting.sankey.losses"><code class="xref py py-obj docutils literal notranslate"><span class="pre">losses</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.unaccounted" title="pybalmorel.plotting.sankey.unaccounted"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unaccounted</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.ambient_heat" title="pybalmorel.plotting.sankey.ambient_heat"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ambient_heat</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.grid" title="pybalmorel.plotting.sankey.grid"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grid</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.optiflow_node" title="pybalmorel.plotting.sankey.optiflow_node"><code class="xref py py-obj docutils literal notranslate"><span class="pre">optiflow_node</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.final_energy" title="pybalmorel.plotting.sankey.final_energy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">final_energy</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.other" title="pybalmorel.plotting.sankey.other"><code class="xref py py-obj docutils literal notranslate"><span class="pre">other</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.shown_names" title="pybalmorel.plotting.sankey.shown_names"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shown_names</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.district_heat" title="pybalmorel.plotting.sankey.district_heat"><code class="xref py py-obj docutils literal notranslate"><span class="pre">district_heat</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.two_sided" title="pybalmorel.plotting.sankey.two_sided"><code class="xref py py-obj docutils literal notranslate"><span class="pre">two_sided</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.grid_commodities" title="pybalmorel.plotting.sankey.grid_commodities"><code class="xref py py-obj docutils literal notranslate"><span class="pre">grid_commodities</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.secondary_energy" title="pybalmorel.plotting.sankey.secondary_energy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">secondary_energy</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.primary_energy" title="pybalmorel.plotting.sankey.primary_energy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">primary_energy</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.trade_variable" title="pybalmorel.plotting.sankey.trade_variable"><code class="xref py py-obj docutils literal notranslate"><span class="pre">trade_variable</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.iamc_carriers" title="pybalmorel.plotting.sankey.iamc_carriers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">iamc_carriers</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.iamc_columns" title="pybalmorel.plotting.sankey.iamc_columns"><code class="xref py py-obj docutils literal notranslate"><span class="pre">iamc_columns</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.noise" title="pybalmorel.plotting.sankey.noise"><code class="xref py py-obj docutils literal notranslate"><span class="pre">noise</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.relative_tolerance" title="pybalmorel.plotting.sankey.relative_tolerance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">relative_tolerance</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.node_colours" title="pybalmorel.plotting.sankey.node_colours"><code class="xref py py-obj docutils literal notranslate"><span class="pre">node_colours</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.styles" title="pybalmorel.plotting.sankey.styles"><code class="xref py py-obj docutils literal notranslate"><span class="pre">styles</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.source_order" title="pybalmorel.plotting.sankey.source_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">source_order</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.sink_order" title="pybalmorel.plotting.sankey.sink_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sink_order</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.inner_order" title="pybalmorel.plotting.sankey.inner_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">inner_order</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.node_width" title="pybalmorel.plotting.sankey.node_width"><code class="xref py py-obj docutils literal notranslate"><span class="pre">node_width</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.gap_share" title="pybalmorel.plotting.sankey.gap_share"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gap_share</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.loop_offset" title="pybalmorel.plotting.sankey.loop_offset"><code class="xref py py-obj docutils literal notranslate"><span class="pre">loop_offset</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.side_marker" title="pybalmorel.plotting.sankey.side_marker"><code class="xref py py-obj docutils literal notranslate"><span class="pre">side_marker</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.sankey_flows" title="pybalmorel.plotting.sankey.sankey_flows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">sankey_flows</span></code></a>(data, year[, scenario, countries, ...]) → pandas.DataFrame</p></td>
+<td><p>Make the flow table a Sankey diagram draws, from MainResults or from IAMC data.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.compare_sankey_flows" title="pybalmorel.plotting.sankey.compare_sankey_flows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">compare_sankey_flows</span></code></a>(left, right[, names]) → pandas.DataFrame</p></td>
+<td><p>Put two flow tables side by side.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.finish_flows" title="pybalmorel.plotting.sankey.finish_flows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">finish_flows</span></code></a>(flows, unit, filter) → pandas.DataFrame</p></td>
+<td><p>Convert a flow table from TWh, and keep the flows that meet a filter.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.to_twh" title="pybalmorel.plotting.sankey.to_twh"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_twh</span></code></a>(unit) → float</p></td>
+<td><p>Factor that converts an energy unit to TWh.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.is_iamc" title="pybalmorel.plotting.sankey.is_iamc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">is_iamc</span></code></a>(data) → bool</p></td>
+<td><p>Whether data is IAMC data rather than loaded results.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.pick" title="pybalmorel.plotting.sankey.pick"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pick</span></code></a>(chosen, names, what) → str</p></td>
+<td><p>Pick a name by itself or by its position.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.as_list" title="pybalmorel.plotting.sankey.as_list"><code class="xref py py-obj docutils literal notranslate"><span class="pre">as_list</span></code></a>(names) → list[str] | None</p></td>
+<td><p>A name or list of names as a list.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.tidy" title="pybalmorel.plotting.sankey.tidy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tidy</span></code></a>(links) → pandas.DataFrame</p></td>
+<td><p>Sum links with the same ends and kind, and turn negative ones around.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.shown" title="pybalmorel.plotting.sankey.shown"><code class="xref py py-obj docutils literal notranslate"><span class="pre">shown</span></code></a>(flows) → pandas.DataFrame</p></td>
+<td><p>Give a flow table's nodes the names it shows, e.g. District Heat for Heat.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.balance" title="pybalmorel.plotting.sankey.balance"><code class="xref py py-obj docutils literal notranslate"><span class="pre">balance</span></code></a>(links, nodes[, other_end]) → None</p></td>
+<td><p>Send what each node's inflow and outflow don't account for to or from Unaccounted.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.mainresults_flows" title="pybalmorel.plotting.sankey.mainresults_flows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">mainresults_flows</span></code></a>(long, year, scenario[, countries, ...]) → pandas.DataFrame</p></td>
+<td><p>Make the flow table of one scenario and year from the Reader's long table.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.long_flows" title="pybalmorel.plotting.sankey.long_flows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">long_flows</span></code></a>(long, scenario, year) → pandas.DataFrame</p></td>
+<td><p>OptiFlow's flows of one scenario and year, as they are in the long table.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.place_of" title="pybalmorel.plotting.sankey.place_of"><code class="xref py py-obj docutils literal notranslate"><span class="pre">place_of</span></code></a>(rows, level, area_places[, to]) → pandas.Series</p></td>
+<td><p>Where each row is, or where its exchange goes, at a level.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.unit_links" title="pybalmorel.plotting.sankey.unit_links"><code class="xref py py-obj docutils literal notranslate"><span class="pre">unit_links</span></code></a>(rows, tables, node_of, links, nodes) → None</p></td>
+<td><p>Links of what units take in and make.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.source_of" title="pybalmorel.plotting.sankey.source_of"><code class="xref py py-obj docutils literal notranslate"><span class="pre">source_of</span></code></a>(fuel, template, area_kind, categories, node_of) → str</p></td>
+<td><p>The node a unit's fuel comes from.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.demand_links" title="pybalmorel.plotting.sankey.demand_links"><code class="xref py py-obj docutils literal notranslate"><span class="pre">demand_links</span></code></a>(rows, tables, node_of, final_sectors, ...) → None</p></td>
+<td><p>Links of demand: final demand to its sector, losses to Losses, OptiFlow's to OptiFlow.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.split_by_users" title="pybalmorel.plotting.sankey.split_by_users"><code class="xref py py-obj docutils literal notranslate"><span class="pre">split_by_users</span></code></a>(demand, users, demand_users) → pandas.DataFrame</p></td>
+<td><p>Move demand to the sectors of the Demand Users it belongs to, where to_iamc splits it too.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.drawn_sector" title="pybalmorel.plotting.sankey.drawn_sector"><code class="xref py py-obj docutils literal notranslate"><span class="pre">drawn_sector</span></code></a>(sectors) → str</p></td>
+<td><p>The node a Demand User's demand goes to: the first of its sectors that isn't a sum of others.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.transmission_links" title="pybalmorel.plotting.sankey.transmission_links"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transmission_links</span></code></a>(rows, level, names, area_places, ...) → None</p></td>
+<td><p>Links of electricity and hydrogen transmission into and out of the selection, per direction.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.heat_exchange_links" title="pybalmorel.plotting.sankey.heat_exchange_links"><code class="xref py py-obj docutils literal notranslate"><span class="pre">heat_exchange_links</span></code></a>(rows, level, names, area_places, ...) → None</p></td>
+<td><p>Links of heat exchange between areas: between On-site Heat and District Heat within the</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.optiflow_links" title="pybalmorel.plotting.sankey.optiflow_links"><code class="xref py py-obj docutils literal notranslate"><span class="pre">optiflow_links</span></code></a>(rows, tables, links, nodes) → None</p></td>
+<td><p>Links of what the OptiFlow rules' 'report' rows say OptiFlow takes from Sources (Primary</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.carrier_named" title="pybalmorel.plotting.sankey.carrier_named"><code class="xref py py-obj docutils literal notranslate"><span class="pre">carrier_named</span></code></a>(variable) → tuple[str, str]</p></td>
+<td><p>The carrier an IAMC Variable names, and the Source of it.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.iamc_flows" title="pybalmorel.plotting.sankey.iamc_flows"><code class="xref py py-obj docutils literal notranslate"><span class="pre">iamc_flows</span></code></a>(data, year[, scenario, countries, rules, ...]) → pandas.DataFrame</p></td>
+<td><p>Make the flow table of one IAMC Scenario and year from IAMC data.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.iamc_values" title="pybalmorel.plotting.sankey.iamc_values"><code class="xref py py-obj docutils literal notranslate"><span class="pre">iamc_values</span></code></a>(data, year, scenario, countries, tables, ...) → pandas.Series</p></td>
+<td><p>The energy values of one IAMC Scenario and year, summed over the regions chosen, in TWh.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.first_levels" title="pybalmorel.plotting.sankey.first_levels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">first_levels</span></code></a>(values, top) → dict[tuple[str, str], float]</p></td>
+<td><p>Values of the IAMC Variables two levels below a top, e.g. 'Secondary Energy|Heat|Gas'.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.final_energy_links" title="pybalmorel.plotting.sankey.final_energy_links"><code class="xref py py-obj docutils literal notranslate"><span class="pre">final_energy_links</span></code></a>(values, tables, commodities, ...) → list[tuple[str, str, str, float]]</p></td>
+<td><p>Links of Final Energy: from each carrier's node to its sector, or to Final Energy for what</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.plot_sankey" title="pybalmorel.plotting.sankey.plot_sankey"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plot_sankey</span></code></a>(flows[, unit, title, min_share, figsize, ...]) → tuple[matplotlib.figure.Figure, matplotlib.axes.Axes | numpy.ndarray]</p></td>
+<td><p>Draw a Sankey diagram of a flow table, one panel per value column.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.value_columns" title="pybalmorel.plotting.sankey.value_columns"><code class="xref py py-obj docutils literal notranslate"><span class="pre">value_columns</span></code></a>(flows) → list[str]</p></td>
+<td><p>The value columns of a flow table, one panel each.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.panels_of" title="pybalmorel.plotting.sankey.panels_of"><code class="xref py py-obj docutils literal notranslate"><span class="pre">panels_of</span></code></a>(flows, names, min_share) → list[pandas.DataFrame]</p></td>
+<td><p>The links of each panel, without those smaller than min_share of the largest node in any</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.panel_links" title="pybalmorel.plotting.sankey.panel_links"><code class="xref py py-obj docutils literal notranslate"><span class="pre">panel_links</span></code></a>(flows, name) → pandas.DataFrame</p></td>
+<td><p>The links of one panel: kinds summed per pair of nodes, nodes drawn twice told apart.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.node_sizes" title="pybalmorel.plotting.sankey.node_sizes"><code class="xref py py-obj docutils literal notranslate"><span class="pre">node_sizes</span></code></a>(links) → dict[str, float]</p></td>
+<td><p>Each node's size: the larger of its inflow and outflow.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.label_of" title="pybalmorel.plotting.sankey.label_of"><code class="xref py py-obj docutils literal notranslate"><span class="pre">label_of</span></code></a>(node) → str</p></td>
+<td><p>The name a node is labelled with.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.rank_in" title="pybalmorel.plotting.sankey.rank_in"><code class="xref py py-obj docutils literal notranslate"><span class="pre">rank_in</span></code></a>(node, order[, before]) → tuple[float, str]</p></td>
+<td><p>Sort key of a node by a list of names; names not listed go just before another name.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.arrange" title="pybalmorel.plotting.sankey.arrange"><code class="xref py py-obj docutils literal notranslate"><span class="pre">arrange</span></code></a>(panels) → tuple[dict[str, int], dict[str, float]]</p></td>
+<td><p>Columns and vertical order of the nodes of all panels, so the panels match.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.stack_centres" title="pybalmorel.plotting.sankey.stack_centres"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stack_centres</span></code></a>(members, union) → dict[str, float]</p></td>
+<td><p>Centres of nodes stacked in a column, as shares of the column, by their summed size.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.column_heights" title="pybalmorel.plotting.sankey.column_heights"><code class="xref py py-obj docutils literal notranslate"><span class="pre">column_heights</span></code></a>(sizes, columns) → pandas.Series</p></td>
+<td><p>Summed node sizes per column.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.place" title="pybalmorel.plotting.sankey.place"><code class="xref py py-obj docutils literal notranslate"><span class="pre">place</span></code></a>(sizes, columns, order, gap) → dict[str, tuple[int, float, float]]</p></td>
+<td><p>Stack each column's nodes from the top, with a gap between them.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.loop_depth" title="pybalmorel.plotting.sankey.loop_depth"><code class="xref py py-obj docutils literal notranslate"><span class="pre">loop_depth</span></code></a>(loops, gap) → float</p></td>
+<td><p>How far below the diagram a panel's loops reach.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.label_text" title="pybalmorel.plotting.sankey.label_text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">label_text</span></code></a>(node, value, unit) → str</p></td>
+<td><p>A node's label: its name and size.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.link_colour" title="pybalmorel.plotting.sankey.link_colour"><code class="xref py py-obj docutils literal notranslate"><span class="pre">link_colour</span></code></a>(start, end, style) → str</p></td>
+<td><p>Colour of a link: grey to Losses and to and from Unaccounted, else that of its start.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.plotting.sankey.draw_panel" title="pybalmorel.plotting.sankey.draw_panel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">draw_panel</span></code></a>(axis, links, placed, loops, n_columns, ...) → None</p></td>
+<td><p>Draw one panel's links, nodes and labels.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.flow_columns">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">flow_columns</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['From',</span> <span class="pre">'To',</span> <span class="pre">'Kind',</span> <span class="pre">'Value']</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.flow_columns" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.flow_kinds">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">flow_kinds</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('flow',</span> <span class="pre">'loss',</span> <span class="pre">'ambient',</span> <span class="pre">'unaccounted')</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.flow_kinds" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.units_per_twh">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">units_per_twh</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.units_per_twh" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.commodity_nodes">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">commodity_nodes</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.commodity_nodes" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.carrier_fuels">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">carrier_fuels</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.carrier_fuels" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.on_site_prefix">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">on_site_prefix</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'On-site</span> <span class="pre">'</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.on_site_prefix" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.loss_categories">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">loss_categories</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('DIST_LOSSES',</span> <span class="pre">'TRANS_LOSSES')</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.loss_categories" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.optiflow_category">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">optiflow_category</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ENDO_OPTIFLOW'</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.optiflow_category" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.ambient_fuel">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">ambient_fuel</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'ELECTRIC'</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.ambient_fuel" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.ambient_commodity">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">ambient_commodity</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'HEAT'</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.ambient_commodity" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.imports">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">imports</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Imports'</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.imports" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.exports">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">exports</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Exports'</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.exports" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.losses">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">losses</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Losses'</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.losses" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.unaccounted">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">unaccounted</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Unaccounted'</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.unaccounted" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.ambient_heat">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">ambient_heat</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Ambient</span> <span class="pre">Heat'</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.ambient_heat" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.grid">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">grid</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Grid'</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.grid" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.optiflow_node">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">optiflow_node</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'OptiFlow'</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.optiflow_node" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.final_energy">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">final_energy</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Final</span> <span class="pre">Energy'</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.final_energy" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.other">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">other</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Other'</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.other" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.shown_names">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">shown_names</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.shown_names" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.district_heat">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">district_heat</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'District</span> <span class="pre">Heat'</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.district_heat" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.two_sided">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">two_sided</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.two_sided" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.grid_commodities">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">grid_commodities</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('Electricity',</span> <span class="pre">'Hydrogen')</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.grid_commodities" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.secondary_energy">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">secondary_energy</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Secondary</span> <span class="pre">Energy'</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.secondary_energy" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.primary_energy">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">primary_energy</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Primary</span> <span class="pre">Energy'</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.primary_energy" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.trade_variable">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">trade_variable</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Trade|Secondary</span> <span class="pre">Energy|{}</span> <span class="pre">[Volume]'</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.trade_variable" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.iamc_carriers">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">iamc_carriers</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.iamc_carriers" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.iamc_columns">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">iamc_columns</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['Model',</span> <span class="pre">'Scenario',</span> <span class="pre">'Region',</span> <span class="pre">'Variable',</span> <span class="pre">'Unit']</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.iamc_columns" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.noise">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">noise</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1e-09</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.noise" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.relative_tolerance">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">relative_tolerance</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1e-06</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.relative_tolerance" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.sankey_flows">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">sankey_flows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../../classes/index.html#pybalmorel.classes.MainResults" title="pybalmorel.classes.MainResults"><span class="pre">MainResults</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pd.DataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">pd.DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pd.DataFrame</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scenario</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">countries</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">regions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">areas</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'TWh'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iamc</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">iamc_scenario</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">int</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rules</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optiflow</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">definitions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.sankey_flows" title="Link to this definition"></a></dt>
+<dd><p>Make the flow table a Sankey diagram draws, from MainResults or from IAMC data.</p>
+<p>From MainResults, sources are units’ fuel input by Fuel Category (the Source the Mapping
+Rules give), imports, and the heat heat pumps take from their surroundings. A unit’s input
+is split over what it makes in proportion to its output: what it makes flows from the
+Source to the commodity (‘flow’), what it loses flows from the Source to the commodity and
+on to Losses (‘loss’). Heat made in district heating areas goes to District Heat, and heat
+made in areas where it isn’t centralized heat to On-site Heat. Final demand goes to its
+Final Energy Sector, or to Final Energy where it has none; transmission to and from places
+outside the selection to Exports and from Imports, per direction. With Input Data, exogenous
+demand per region goes to its Demand Users’ sectors, and individual areas’ demand to
+Residential and Commercial by their users’ shares, where to_iamc splits them too (see
+split_by_users). The OptiFlow add-on’s demand goes to OptiFlow, and what the OptiFlow
+Mapping reports it giving back flows from OptiFlow. Where a commodity’s inflow and outflow don’t add up, the rest goes to or comes
+from Unaccounted.</p>
+<p>From IAMC data, Secondary Energy flows from its Source (or the commodity it was made of) to
+its commodity, Heat being District Heat; where Primary Energy by Source and use is reported too, the difference is
+‘loss’. Final Energy flows from its carrier’s node to its sector, or to Final Energy for
+what no sector holds; Residential and Commercial gets only what Residential and Commercial
+don’t hold, as it is their sum. Trade flows to Exports or from Imports, net. Commodities’ residuals go
+to Unaccounted, which shows what the IAMC data leaves out, such as what electrolysers take
+in.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<a class="reference internal" href="../../classes/index.html#pybalmorel.classes.MainResults" title="pybalmorel.classes.MainResults"><em>MainResults</em></a><em> | </em><em>pd.DataFrame</em><em> | </em><em>tuple</em><em>[</em><em>pd.DataFrame</em><em>, </em><em>pd.DataFrame</em><em>]</em>) – Loaded results,
+or IAMC data as MainResults.to_iamc returns it (wide, one column per year, or with
+Year and Value columns).</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The year.</p></li>
+<li><p><strong>scenario</strong> (<em>str</em><em> | </em><em>int</em><em>, </em><em>optional</em>) – The scenario, or its position. For IAMC data, the IAMC
+Scenario, or its position in order of appearance. Defaults to 0.</p></li>
+<li><p><strong>countries</strong> (<em>str</em><em> | </em><em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Countries to cover; Balmorel countries,
+or for IAMC data IAMC Regions too. Defaults to None, all of them.</p></li>
+<li><p><strong>regions</strong> (<em>str</em><em> | </em><em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Balmorel regions to cover, instead of
+countries. MainResults only. Defaults to None.</p></li>
+<li><p><strong>areas</strong> (<em>str</em><em> | </em><em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Balmorel areas to cover, instead of countries.
+Electricity and hydrogen demand and transmission are per region, so where these
+areas’ electricity and hydrogen come from and go to shows as the Grid. MainResults
+only. Defaults to None.</p></li>
+<li><p><strong>unit</strong> (<em>str</em><em>, </em><em>optional</em>) – Energy unit of the values, e.g. ‘TWh’, ‘PJ’ or ‘EJ/yr’. Defaults
+to ‘TWh’.</p></li>
+<li><p><strong>filter</strong> (<em>str</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – A pandas query on the columns From, To, Kind and Value
+that the flows must meet, e.g. “Kind != ‘loss’” to show only what conversions make.
+Losses and Unaccounted are worked out before it applies. Defaults to None.</p></li>
+<li><p><strong>iamc</strong> (<em>pd.DataFrame</em><em> | </em><em>tuple</em><em>[</em><em>pd.DataFrame</em><em>, </em><em>pd.DataFrame</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – IAMC data of
+the same results to compare with, as MainResults.to_iamc returns it. With it, the
+table compares the two (see compare_sankey_flows). Countries only. Defaults to None.</p></li>
+<li><p><strong>iamc_scenario</strong> (<em>str</em><em> | </em><em>int</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – The IAMC Scenario to compare with. Defaults
+to None, the Balmorel scenario’s name.</p></li>
+<li><p><strong>rules</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em> | </em><em>Path</em><em> | </em><em>pd.DataFrame</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Rule rows that take
+precedence over the shipped ones, as in to_iamc. Defaults to None.</p></li>
+<li><p><strong>optiflow</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – OptiFlow result file per
+Balmorel scenario, as in to_iamc. Defaults to None.</p></li>
+<li><p><strong>definitions</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Folder with your own Definitions Snapshot,
+whose regions name the IAMC Regions of Balmorel countries. Defaults to None.</p></li>
+<li><p><strong>input_data</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – The Input Data
+GDX of the scenario, as in to_iamc, to draw exogenous demand under its Demand Users’
+sectors. MainResults only; IAMC data is split by to_iamc’s input_data. Defaults to
+None.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>Columns From, To, Kind and Value; with <cite>iamc</cite>, From, To, Kind,</dt><dd><p>MainResults, IAMC and Difference (IAMC less MainResults).</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.compare_sankey_flows">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">compare_sankey_flows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">left</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">right</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">('MainResults',</span> <span class="pre">'IAMC')</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.compare_sankey_flows" title="Link to this definition"></a></dt>
+<dd><p>Put two flow tables side by side.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>left</strong> (<em>pd.DataFrame</em>) – A flow table (From, To, Kind, Value), e.g. from MainResults.</p></li>
+<li><p><strong>right</strong> (<em>pd.DataFrame</em>) – Another, e.g. from the IAMC data of the same results.</p></li>
+<li><p><strong>names</strong> (<em>tuple</em><em>[</em><em>str</em><em>, </em><em>str</em><em>]</em><em>, </em><em>optional</em>) – Column names of the two tables’ values. Defaults to
+(‘MainResults’, ‘IAMC’).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>Columns From, To, Kind, the two names and Difference (right less left),</dt><dd><p>0 where a table has no such flow.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.finish_flows">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">finish_flows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">filter</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.finish_flows" title="Link to this definition"></a></dt>
+<dd><p>Convert a flow table from TWh, and keep the flows that meet a filter.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>flows</strong> (<em>pd.DataFrame</em>) – Flow table in TWh.</p></li>
+<li><p><strong>unit</strong> (<em>str</em>) – The energy unit to convert to.</p></li>
+<li><p><strong>filter</strong> (<em>str</em><em> | </em><em>None</em>) – A pandas query on From, To, Kind and Value, or None.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The flow table.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.to_twh">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">to_twh</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.to_twh" title="Link to this definition"></a></dt>
+<dd><p>Factor that converts an energy unit to TWh.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>unit</strong> (<em>str</em>) – The unit, e.g. ‘EJ/yr’.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The factor.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.is_iamc">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">is_iamc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">object</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.is_iamc" title="Link to this definition"></a></dt>
+<dd><p>Whether data is IAMC data rather than loaded results.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>data</strong> (<em>object</em>) – What was passed.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True for a DataFrame, or the (data, notes) tuple to_iamc returns.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.pick">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">pick</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">chosen</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">what</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.pick" title="Link to this definition"></a></dt>
+<dd><p>Pick a name by itself or by its position.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>chosen</strong> (<em>str</em><em> | </em><em>int</em>) – The name, or its position in <cite>names</cite>.</p></li>
+<li><p><strong>names</strong> (<em>list</em><em>[</em><em>str</em><em>]</em>) – The names there are.</p></li>
+<li><p><strong>what</strong> (<em>str</em>) – What the names are, for errors, e.g. ‘scenario’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The name.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.as_list">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">as_list</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.as_list" title="Link to this definition"></a></dt>
+<dd><p>A name or list of names as a list.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>names</strong> (<em>str</em><em> | </em><em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>) – One name, several, or None.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The names, or None.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[str] | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.tidy">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">tidy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">links</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.tidy" title="Link to this definition"></a></dt>
+<dd><p>Sum links with the same ends and kind, and turn negative ones around.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>links</strong> (<em>list</em><em>[</em><em>tuple</em><em>[</em><em>str</em><em>, </em><em>str</em><em>, </em><em>str</em><em>, </em><em>float</em><em>]</em><em>] </em><em>| </em><em>pd.DataFrame</em>) – Links (From, To, Kind, Value)
+in TWh.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The flow table, without links below noise.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.shown">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">shown</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.shown" title="Link to this definition"></a></dt>
+<dd><p>Give a flow table’s nodes the names it shows, e.g. District Heat for Heat.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>flows</strong> (<em>pd.DataFrame</em>) – The flow table, with the names used to build it.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The flow table, in the same order.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.balance">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">balance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">links</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">other_end</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.balance" title="Link to this definition"></a></dt>
+<dd><p>Send what each node’s inflow and outflow don’t account for to or from Unaccounted.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>links</strong> (<em>list</em><em>[</em><em>tuple</em><em>[</em><em>str</em><em>, </em><em>str</em><em>, </em><em>str</em><em>, </em><em>float</em><em>]</em><em>]</em>) – Links (From, To, Kind, Value), appended to.</p></li>
+<li><p><strong>nodes</strong> (<em>set</em><em>[</em><em>str</em><em>]</em>) – The nodes to balance.</p></li>
+<li><p><strong>other_end</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Nodes whose rest goes to or comes from
+another node than Unaccounted, as a ‘flow’. Defaults to None.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.mainresults_flows">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">mainresults_flows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">long</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scenario</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">countries</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">regions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">areas</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rules</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">users</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.mainresults_flows" title="Link to this definition"></a></dt>
+<dd><p>Make the flow table of one scenario and year from the Reader’s long table.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>long</strong> (<em>pd.DataFrame</em>) – The long table of read_mainresults with by_region=True.</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The year.</p></li>
+<li><p><strong>scenario</strong> (<em>str</em>) – The scenario.</p></li>
+<li><p><strong>countries</strong> (<em>str</em><em> | </em><em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Balmorel countries to cover. Defaults to
+None, all of them.</p></li>
+<li><p><strong>regions</strong> (<em>str</em><em> | </em><em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Balmorel regions to cover. Defaults to None.</p></li>
+<li><p><strong>areas</strong> (<em>str</em><em> | </em><em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Balmorel areas to cover. Defaults to None.</p></li>
+<li><p><strong>rules</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em> | </em><em>Path</em><em> | </em><em>pd.DataFrame</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Rule rows that take
+precedence over the shipped ones. Defaults to None.</p></li>
+<li><p><strong>users</strong> (<em>pd.DataFrame</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – The Demand Users’ demand from read_input_data.
+Defaults to None, none.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The flow table (From, To, Kind, Value) in TWh.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.long_flows">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">long_flows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">long</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scenario</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.long_flows" title="Link to this definition"></a></dt>
+<dd><p>OptiFlow’s flows of one scenario and year, as they are in the long table.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>long</strong> (<em>pd.DataFrame</em>) – The long table.</p></li>
+<li><p><strong>scenario</strong> (<em>str</em>) – The scenario.</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The year.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The rows of quantity ‘flow’.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.place_of">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">place_of</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">area_places</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.Series</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">to</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.Series</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.place_of" title="Link to this definition"></a></dt>
+<dd><p>Where each row is, or where its exchange goes, at a level.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rows</strong> (<em>pd.DataFrame</em>) – Rows of the long table.</p></li>
+<li><p><strong>level</strong> (<em>str</em>) – ‘country’, ‘region’ or ‘area’.</p></li>
+<li><p><strong>area_places</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>pd.Series</em><em>]</em>) – Region and country of each area.</p></li>
+<li><p><strong>to</strong> (<em>bool</em><em>, </em><em>optional</em>) – Where exchange goes, instead of where the row is. Defaults to False.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The country, region or area per row; ‘’ where unknown.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.Series</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.unit_links">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">unit_links</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tables</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_of</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">links</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.unit_links" title="Link to this definition"></a></dt>
+<dd><p>Links of what units take in and make.</p>
+<p>A unit’s input is split over the commodities it makes in proportion to its output. For each
+commodity, what it makes flows from its Source; what its share of the input exceeds that by
+is lost, and what it falls short of comes from the surroundings (heat pumps) or Unaccounted.
+Units that make what they take in (storage) only lose. Import units’ output comes from
+Imports; units whose Mapping Rule says ‘optiflow’ are left out.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rows</strong> (<em>pd.DataFrame</em>) – Rows of the long table in the selection, with ‘area_kind’.</p></li>
+<li><p><strong>tables</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>pd.DataFrame</em><em>]</em>) – The rule tables.</p></li>
+<li><p><strong>node_of</strong> (<em>Callable</em><em>[</em><em>[</em><em>str</em><em>, </em><em>str</em><em>]</em><em>, </em><em>str</em><em>]</em>) – Node of a commodity in an Area Kind.</p></li>
+<li><p><strong>links</strong> (<em>list</em>) – Links (From, To, Kind, Value), appended to.</p></li>
+<li><p><strong>nodes</strong> (<em>set</em>) – Commodity nodes to balance, added to.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.source_of">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">source_of</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fuel</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">area_kind</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">categories</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_of</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.source_of" title="Link to this definition"></a></dt>
+<dd><p>The node a unit’s fuel comes from.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>fuel</strong> (<em>str</em>) – The Balmorel fuel.</p></li>
+<li><p><strong>template</strong> (<em>str</em>) – The segments template of the unit’s Mapping Rule, ‘’ if none matches.</p></li>
+<li><p><strong>area_kind</strong> (<em>str</em>) – The Area Kind of the unit’s area.</p></li>
+<li><p><strong>categories</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em>]</em>) – Fuel Category per fuel.</p></li>
+<li><p><strong>node_of</strong> (<em>Callable</em><em>[</em><em>[</em><em>str</em><em>, </em><em>str</em><em>]</em><em>, </em><em>str</em><em>]</em>) – Node of a commodity in an Area Kind.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>The commodity node of a carrier fuel, else the Source: the first segment of the</dt><dd><p>template, with the Fuel Category filled in, or the Fuel Category itself where the
+rule reports nothing.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.demand_links">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">demand_links</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tables</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_of</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">final_sectors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">areas_only</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">users</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">links</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.demand_links" title="Link to this definition"></a></dt>
+<dd><p>Links of demand: final demand to its sector, losses to Losses, OptiFlow’s to OptiFlow.</p>
+<p>Other categories, such as what storage, electrolysers or heat units take, are left out, as
+units’ input gives them. With Demand Users, what they split goes to their sectors
+(split_by_users).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rows</strong> (<em>pd.DataFrame</em>) – Rows of the long table in the selection, with ‘area_kind’.</p></li>
+<li><p><strong>tables</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>pd.DataFrame</em><em>]</em>) – The rule tables.</p></li>
+<li><p><strong>node_of</strong> (<em>Callable</em><em>[</em><em>[</em><em>str</em><em>, </em><em>str</em><em>]</em><em>, </em><em>str</em><em>]</em>) – Node of a commodity in an Area Kind.</p></li>
+<li><p><strong>final_sectors</strong> (<em>dict</em>) – Final Energy Sector of on-site use per (commodity, Area Kind).</p></li>
+<li><p><strong>areas_only</strong> (<em>bool</em>) – Leave out demand per region, as areas are chosen.</p></li>
+<li><p><strong>users</strong> (<em>pd.DataFrame</em><em> | </em><em>None</em>) – The Demand Users’ demand of the scenario and year from
+read_input_data; None for none.</p></li>
+<li><p><strong>links</strong> (<em>list</em>) – Links (From, To, Kind, Value), appended to.</p></li>
+<li><p><strong>nodes</strong> (<em>set</em>) – Commodity nodes to balance, added to.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.split_by_users">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">split_by_users</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">demand</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">users</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">demand_users</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.split_by_users" title="Link to this definition"></a></dt>
+<dd><p>Move demand to the sectors of the Demand Users it belongs to, where to_iamc splits it too.</p>
+<p>Final exogenous demand per region, with what the results give of it apart (exogenous_apart,
+e.g. EXO_TRANS, which leaves its own sector), goes, by each user’s part, to the user’s sector
+(drawn_sector), or to none for a user without a ‘demand_users’ row. Demand under a sum of sectors
+(sector_sums), such as an individual area’s under Residential and Commercial, goes to its
+users’ sectors by their shares of the area’s demand, unless a user with demand there has no
+row. As in to_iamc, a place isn’t split where its users don’t add up to the results’
+exogenous demand within user_tolerance (check_users).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>demand</strong> (<em>pd.DataFrame</em>) – Demand per commodity, demand category, Area Kind, Balmorel region
+and area, with ‘final’ and ‘sector’ (the node it goes to, ‘’ for Final Energy).</p></li>
+<li><p><strong>users</strong> (<em>pd.DataFrame</em>) – The Demand Users’ demand of one scenario and year (read_input_data).</p></li>
+<li><p><strong>demand_users</strong> (<em>pd.DataFrame</em>) – The ‘demand_users’ rule table.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The same columns, with the split rows in place of what they split.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.drawn_sector">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">drawn_sector</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sectors</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.drawn_sector" title="Link to this definition"></a></dt>
+<dd><p>The node a Demand User’s demand goes to: the first of its sectors that isn’t a sum of others.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>sectors</strong> (<em>str</em>) – The ‘sector’ cell of its ‘demand_users’ row, e.g.
+‘Residential;Residential and Commercial’; ‘’ for a user without a row.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>The sector’s first segment, e.g. ‘Residential’ or ‘Transportation’ for</dt><dd><p>’Transportation|Rail’; ‘’ for none, which goes to Final Energy.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.transmission_links">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">transmission_links</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">area_places</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.Series</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_of</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">links</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.transmission_links" title="Link to this definition"></a></dt>
+<dd><p>Links of electricity and hydrogen transmission into and out of the selection, per direction.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rows</strong> (<em>pd.DataFrame</em>) – Rows of the long table, with ‘inside’.</p></li>
+<li><p><strong>level</strong> (<em>str</em>) – ‘country’ or ‘region’.</p></li>
+<li><p><strong>names</strong> (<em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>) – The countries or regions chosen; None for all.</p></li>
+<li><p><strong>area_places</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>pd.Series</em><em>]</em>) – Region and country of each area.</p></li>
+<li><p><strong>node_of</strong> (<em>Callable</em><em>[</em><em>[</em><em>str</em><em>, </em><em>str</em><em>]</em><em>, </em><em>str</em><em>]</em>) – Node of a commodity in an Area Kind.</p></li>
+<li><p><strong>links</strong> (<em>list</em>) – Links (From, To, Kind, Value), appended to.</p></li>
+<li><p><strong>nodes</strong> (<em>set</em>) – Commodity nodes to balance, added to.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.heat_exchange_links">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">heat_exchange_links</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">area_places</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.Series</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tables</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">node_of</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">links</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.heat_exchange_links" title="Link to this definition"></a></dt>
+<dd><p>Links of heat exchange between areas: between On-site Heat and District Heat within the
+selection, else into and out of it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rows</strong> (<em>pd.DataFrame</em>) – Rows of the long table, with ‘inside’ and ‘area_kind’.</p></li>
+<li><p><strong>level</strong> (<em>str</em>) – ‘country’, ‘region’ or ‘area’.</p></li>
+<li><p><strong>names</strong> (<em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>) – The places chosen; None for all.</p></li>
+<li><p><strong>area_places</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>pd.Series</em><em>]</em>) – Region and country of each area.</p></li>
+<li><p><strong>tables</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>pd.DataFrame</em><em>]</em>) – The rule tables.</p></li>
+<li><p><strong>node_of</strong> (<em>Callable</em><em>[</em><em>[</em><em>str</em><em>, </em><em>str</em><em>]</em><em>, </em><em>str</em><em>]</em>) – Node of a commodity in an Area Kind.</p></li>
+<li><p><strong>links</strong> (<em>list</em>) – Links (From, To, Kind, Value), appended to.</p></li>
+<li><p><strong>nodes</strong> (<em>set</em>) – Commodity nodes to balance, added to.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.optiflow_links">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">optiflow_links</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tables</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">links</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">nodes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.optiflow_links" title="Link to this definition"></a></dt>
+<dd><p>Links of what the OptiFlow rules’ ‘report’ rows say OptiFlow takes from Sources (Primary
+Energy), makes or gives to Balmorel’s commodities (Secondary Energy), and gives to final use
+(Final Energy).</p>
+<p>The add-on’s own rows report what OptiFlow gives to Balmorel’s district heating and grid.
+OptiFlow’s demand on a commodity (ENDO_OPTIFLOW) is net of that, so it is added to the
+demand too. What the OptiFlow Mapping’s rows say OptiFlow makes goes to its carrier’s node,
+e.g. Liquids. Fuel that OptiFlow buys and uses as it is goes from its Source to that node: a
+flow that both a Primary and a Final Energy row report. Final Energy of a carrier and Source
+that either feeds, e.g. ‘Final Energy|Bunkers|Liquids|Biomass’, comes from the carrier’s node.
+Other Final Energy, e.g. of the hydrogen OptiFlow takes from Balmorel, comes from OptiFlow.
+Each flow is drawn once at most under each of Primary, Secondary and Final Energy, by the
+least detailed row that reports it there. Rows for e.g. ‘Final Energy|Bunkers’ and
+‘Final Energy|Bunkers|Liquids’ match the same flows. Its carrier and Source come from the
+most detailed row that names a carrier.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rows</strong> (<em>pd.DataFrame</em>) – Rows of the long table in the selection.</p></li>
+<li><p><strong>tables</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>pd.DataFrame</em><em>]</em>) – The rule tables.</p></li>
+<li><p><strong>links</strong> (<em>list</em>) – Links (From, To, Kind, Value), appended to.</p></li>
+<li><p><strong>nodes</strong> (<em>set</em>) – Commodity nodes to balance, added to.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.carrier_named">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">carrier_named</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">variable</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.carrier_named" title="Link to this definition"></a></dt>
+<dd><p>The carrier an IAMC Variable names, and the Source of it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>variable</strong> (<em>str</em>) – e.g. ‘Final Energy|Bunkers|Liquids|Oil’, ‘Secondary Energy|Liquids|Biomass’
+or ‘Primary Energy|Oil|Liquids|w/o CCS’.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>e.g. (‘Liquids’, ‘Oil’), (‘Liquids’, ‘Biomass’) or (‘Liquids’, ‘Oil’);</dt><dd><p>the Source is ‘’ where the variable names none, and both are ‘’ where it names no
+carrier.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[str, str]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.iamc_flows">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">iamc_flows</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scenario</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">countries</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rules</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">definitions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.iamc_flows" title="Link to this definition"></a></dt>
+<dd><p>Make the flow table of one IAMC Scenario and year from IAMC data.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>pd.DataFrame</em><em> | </em><em>tuple</em><em>[</em><em>pd.DataFrame</em><em>, </em><em>pd.DataFrame</em><em>]</em>) – IAMC data, wide or with Year
+and Value columns, or the (data, notes) tuple to_iamc returns.</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The year.</p></li>
+<li><p><strong>scenario</strong> (<em>str</em><em> | </em><em>int</em><em>, </em><em>optional</em>) – The IAMC Scenario, or its position. Defaults to 0.</p></li>
+<li><p><strong>countries</strong> (<em>str</em><em> | </em><em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – IAMC Regions or Balmorel countries to sum
+over. Defaults to None, all regions in the data.</p></li>
+<li><p><strong>rules</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em> | </em><em>Path</em><em> | </em><em>pd.DataFrame</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Rule rows that take
+precedence over the shipped ones. Defaults to None.</p></li>
+<li><p><strong>definitions</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Folder with your own Definitions Snapshot.
+Defaults to None.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The flow table (From, To, Kind, Value) in TWh.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.iamc_values">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">iamc_values</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scenario</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">countries</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tables</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">definitions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.Series</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.iamc_values" title="Link to this definition"></a></dt>
+<dd><p>The energy values of one IAMC Scenario and year, summed over the regions chosen, in TWh.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>pd.DataFrame</em><em> | </em><em>tuple</em><em>[</em><em>pd.DataFrame</em><em>, </em><em>pd.DataFrame</em><em>]</em>) – IAMC data, wide or with Year
+and Value columns, or the (data, notes) tuple to_iamc returns.</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The year.</p></li>
+<li><p><strong>scenario</strong> (<em>str</em><em> | </em><em>int</em>) – The IAMC Scenario, or its position.</p></li>
+<li><p><strong>countries</strong> (<em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em>) – IAMC Regions or Balmorel countries; None for all.</p></li>
+<li><p><strong>tables</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>pd.DataFrame</em><em>]</em>) – The rule tables.</p></li>
+<li><p><strong>definitions</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em>) – Folder with your own Definitions Snapshot.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Values by IAMC Variable; Variables in other than energy units are left out.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.Series</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.first_levels">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">first_levels</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">top</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.first_levels" title="Link to this definition"></a></dt>
+<dd><p>Values of the IAMC Variables two levels below a top, e.g. ‘Secondary Energy|Heat|Gas’.</p>
+<p>Where that variable isn’t reported, its children at the highest level they are are summed.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>values</strong> (<em>pd.Series</em>) – Values by IAMC Variable.</p></li>
+<li><p><strong>top</strong> (<em>str</em>) – The top, e.g. ‘Secondary Energy’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Value per pair of the segments below the top.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[tuple[str, str], float]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.final_energy_links">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">final_energy_links</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tables</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">commodities</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">aggregates</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">set</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.final_energy_links" title="Link to this definition"></a></dt>
+<dd><p>Links of Final Energy: from each carrier’s node to its sector, or to Final Energy for what
+no sector holds.</p>
+<p>A carrier’s node is its Source, e.g. Gas for ‘Gases|Gas’, or, as far as that Source feeds
+the commodity it sits below, that commodity: ‘Gases|Biomass’ (biomethane) comes from Gases
+up to what Biomass flows into Gases, so its biomass doesn’t count twice, and from Biomass
+beyond that, as fuel that is Primary Energy where it is used. Only the most detailed
+carriers count, not those with children or aggregates. A sector’s Other, and sub-sectors
+(e.g. ‘Final Energy|Carbon Management|Carbon Capture and Storage|…’), are left out. A sum
+of sectors (sector_sums), such as Residential and Commercial, gets only what its parts
+don’t hold.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>values</strong> (<em>pd.Series</em>) – Values by IAMC Variable.</p></li>
+<li><p><strong>tables</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>pd.DataFrame</em><em>]</em>) – The rule tables.</p></li>
+<li><p><strong>commodities</strong> (<em>set</em><em>[</em><em>str</em><em>]</em>) – Commodity nodes.</p></li>
+<li><p><strong>aggregates</strong> (<em>set</em><em>[</em><em>str</em><em>]</em>) – Names in the ‘aggregates’ table.</p></li>
+<li><p><strong>fed</strong> (<em>dict</em><em>[</em><em>tuple</em><em>[</em><em>str</em><em>, </em><em>str</em><em>]</em><em>, </em><em>float</em><em>]</em>) – What the data shows each Source flowing into each
+commodity, by (Source, commodity).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The links.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[tuple[str, str, str, float]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.node_colours">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">node_colours</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.node_colours" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.styles">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">styles</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.styles" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.source_order">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">source_order</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.source_order" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.sink_order">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">sink_order</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.sink_order" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.inner_order">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">inner_order</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.inner_order" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.node_width">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">node_width</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.04</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.node_width" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.gap_share">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">gap_share</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.04</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.gap_share" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.loop_offset">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">loop_offset</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.06</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.loop_offset" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.side_marker">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">side_marker</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'\x00'</span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.side_marker" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.plot_sankey">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">plot_sankey</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">title</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_share</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.001</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">figsize</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dark</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">matplotlib.figure.Figure</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">matplotlib.axes.Axes</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.plot_sankey" title="Link to this definition"></a></dt>
+<dd><p>Draw a Sankey diagram of a flow table, one panel per value column.</p>
+<p>Sources are on the left and final uses on the right, commodities in between: a commodity’s
+inflow is what went into making it, and its outflow where it went. Links take the colour of
+the node they leave; links to Losses and to and from Unaccounted are grey. Flows that go
+back to a commodity further left loop below the diagram. Panels share one scale, so the
+same height is the same amount in each.</p>
+<p>The dark style draws on a near-black background with light text, and lightens the dark fuel
+colours (Coal, Gas, Oil, Biomass and Electricity) so they stand out from it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>flows</strong> (<em>pd.DataFrame</em>) – Columns From and To and the values: Value, or several value
+columns (e.g. MainResults and IAMC from sankey_flows with iamc=), each drawn in a
+panel of its own. Kind and Difference are not drawn.</p></li>
+<li><p><strong>unit</strong> (<em>str</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Unit of the values, for the labels. Defaults to None.</p></li>
+<li><p><strong>title</strong> (<em>str</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Title of the figure. Defaults to None.</p></li>
+<li><p><strong>min_share</strong> (<em>float</em><em>, </em><em>optional</em>) – Links smaller than this share of the largest node in any
+panel are not drawn, so panels leave out the same links. Defaults to 1e-3.</p></li>
+<li><p><strong>figsize</strong> (<em>tuple</em><em>[</em><em>float</em><em>, </em><em>float</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Figure size in inches. Defaults to None,
+11 by 6 inches per panel.</p></li>
+<li><p><strong>label_size</strong> (<em>float</em><em>, </em><em>optional</em>) – Font size of the node labels. Defaults to 8.</p></li>
+<li><p><strong>dark</strong> (<em>bool</em><em>, </em><em>optional</em>) – Draw in the dark style. Defaults to False.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>The figure, and its axes, or an array of them where</dt><dd><p>there are several panels.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[Figure, Axes | np.ndarray]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.value_columns">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">value_columns</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.value_columns" title="Link to this definition"></a></dt>
+<dd><p>The value columns of a flow table, one panel each.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>flows</strong> (<em>pd.DataFrame</em>) – The flow table.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Value, or every column but From, To, Kind and Difference.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[str]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.panels_of">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">panels_of</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">names</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_share</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.panels_of" title="Link to this definition"></a></dt>
+<dd><p>The links of each panel, without those smaller than min_share of the largest node in any
+panel. One threshold for all panels makes them leave out the same links.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>flows</strong> (<em>pd.DataFrame</em>) – The flow table.</p></li>
+<li><p><strong>names</strong> (<em>list</em><em>[</em><em>str</em><em>]</em>) – The value columns, one per panel.</p></li>
+<li><p><strong>min_share</strong> (<em>float</em>) – Share of the largest node below which links are left out.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Each panel’s links, as panel_links gives them.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[pd.DataFrame]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.panel_links">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">panel_links</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">flows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.panel_links" title="Link to this definition"></a></dt>
+<dd><p>The links of one panel: kinds summed per pair of nodes, nodes drawn twice told apart.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>flows</strong> (<em>pd.DataFrame</em>) – The flow table.</p></li>
+<li><p><strong>name</strong> (<em>str</em>) – The value column.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Columns From, To and Value, From and To as node ids.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.node_sizes">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">node_sizes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">links</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.node_sizes" title="Link to this definition"></a></dt>
+<dd><p>Each node’s size: the larger of its inflow and outflow.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>links</strong> (<em>pd.DataFrame</em>) – Links (From, To, Value).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Size per node.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, float]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.label_of">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">label_of</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.label_of" title="Link to this definition"></a></dt>
+<dd><p>The name a node is labelled with.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>node</strong> (<em>str</em>) – The node id.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The node’s name, without the side of a node drawn twice.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.rank_in">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">rank_in</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">before</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.rank_in" title="Link to this definition"></a></dt>
+<dd><p>Sort key of a node by a list of names; names not listed go just before another name.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node</strong> (<em>str</em>) – The node id.</p></li>
+<li><p><strong>order</strong> (<em>list</em><em>[</em><em>str</em><em>]</em>) – Names in order.</p></li>
+<li><p><strong>before</strong> (<em>str</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – The listed name unlisted names go before. Defaults to
+None, after all.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The key.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[float, str]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.arrange">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">arrange</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">panels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.arrange" title="Link to this definition"></a></dt>
+<dd><p>Columns and vertical order of the nodes of all panels, so the panels match.</p>
+<p>Sources go in the first column and final uses in the last; commodities are ordered so that
+links go right where they can, starting with those fed by no other commodity, and placed
+one column right of the furthest commodity that feeds them. Within a column, commodities
+are ordered by where their inflow comes from.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>panels</strong> (<em>list</em><em>[</em><em>pd.DataFrame</em><em>]</em>) – Links of each panel.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Column per node, and its rank in the column.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[dict[str, int], dict[str, float]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.stack_centres">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">stack_centres</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">members</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">union</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.stack_centres" title="Link to this definition"></a></dt>
+<dd><p>Centres of nodes stacked in a column, as shares of the column, by their summed size.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>members</strong> (<em>list</em><em>[</em><em>str</em><em>]</em>) – The nodes, top to bottom.</p></li>
+<li><p><strong>union</strong> (<em>pd.Series</em>) – Summed link values by (From, To).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Centre per node.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, float]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.column_heights">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">column_heights</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sizes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.Series</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.column_heights" title="Link to this definition"></a></dt>
+<dd><p>Summed node sizes per column.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sizes</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>float</em><em>]</em>) – Size per node.</p></li>
+<li><p><strong>columns</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>int</em><em>]</em>) – Column per node.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Height per column.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.Series</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.place">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">place</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sizes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">columns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">order</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.place" title="Link to this definition"></a></dt>
+<dd><p>Stack each column’s nodes from the top, with a gap between them.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>sizes</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>float</em><em>]</em>) – Size per node of the panel.</p></li>
+<li><p><strong>columns</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>int</em><em>]</em>) – Column per node.</p></li>
+<li><p><strong>order</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>float</em><em>]</em>) – Rank per node within its column.</p></li>
+<li><p><strong>gap</strong> (<em>float</em>) – Gap between nodes.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Column, top and size per node.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, tuple[int, float, float]]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.loop_depth">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">loop_depth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">loops</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.loop_depth" title="Link to this definition"></a></dt>
+<dd><p>How far below the diagram a panel’s loops reach.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>loops</strong> (<em>pd.DataFrame</em>) – The panel’s loops.</p></li>
+<li><p><strong>gap</strong> (<em>float</em>) – Gap between nodes, and between loops.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The depth.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.label_text">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">label_text</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">node</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">value</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.label_text" title="Link to this definition"></a></dt>
+<dd><p>A node’s label: its name and size.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>node</strong> (<em>str</em>) – The node id.</p></li>
+<li><p><strong>value</strong> (<em>float</em>) – Its size.</p></li>
+<li><p><strong>unit</strong> (<em>str</em><em> | </em><em>None</em>) – Unit of the values.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The label.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.link_colour">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">link_colour</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">style</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.link_colour" title="Link to this definition"></a></dt>
+<dd><p>Colour of a link: grey to Losses and to and from Unaccounted, else that of its start.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>start</strong> (<em>str</em>) – The node it leaves.</p></li>
+<li><p><strong>end</strong> (<em>str</em>) – The node it enters.</p></li>
+<li><p><strong>style</strong> (<em>dict</em>) – The style, one of styles.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The colour.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.plotting.sankey.draw_panel">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.plotting.sankey.</span></span><span class="sig-name descname"><span class="pre">draw_panel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">axis</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">matplotlib.axes.Axes</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">links</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">placed</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">loops</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_columns</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bottom</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gap</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">x_per_y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">label_size</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">style</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.plotting.sankey.draw_panel" title="Link to this definition"></a></dt>
+<dd><p>Draw one panel’s links, nodes and labels.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>axis</strong> (<em>Axes</em>) – The axes to draw on.</p></li>
+<li><p><strong>links</strong> (<em>pd.DataFrame</em>) – The panel’s links.</p></li>
+<li><p><strong>placed</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>tuple</em><em>[</em><em>int</em><em>, </em><em>float</em><em>, </em><em>float</em><em>]</em><em>]</em>) – Column, top and size per node.</p></li>
+<li><p><strong>loops</strong> (<em>pd.DataFrame</em>) – The links drawn as loops.</p></li>
+<li><p><strong>n_columns</strong> (<em>int</em>) – Number of columns.</p></li>
+<li><p><strong>bottom</strong> (<em>float</em>) – Where loops start below the diagram.</p></li>
+<li><p><strong>gap</strong> (<em>float</em>) – Gap between nodes.</p></li>
+<li><p><strong>x_per_y</strong> (<em>float</em>) – Width in x units of one y unit, so loops are as thick across as along.</p></li>
+<li><p><strong>unit</strong> (<em>str</em><em> | </em><em>None</em>) – Unit of the values.</p></li>
+<li><p><strong>label_size</strong> (<em>float</em>) – Font size of labels.</p></li>
+<li><p><strong>style</strong> (<em>dict</em>) – The style, one of styles.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../production_profile/index.html" class="btn btn-neutral float-left" title="pybalmorel.plotting.production_profile" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../../timeagg/index.html" class="btn btn-neutral float-right" title="pybalmorel.timeagg" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Mathias Berg Rosendal, Théodore Le Nalinec, Polyneikis Kanellas.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

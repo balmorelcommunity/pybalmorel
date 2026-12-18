@@ -1,0 +1,481 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pybalmorel.iamc &mdash; pybalmorel 1.6.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css_options.css?v=313b1874" />
+
+  
+      <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../_static/documentation_options.js?v=72d88caf"></script>
+      <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../../../about.html" />
+    <link rel="index" title="Index" href="../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../search.html" />
+    <link rel="next" title="pybalmorel.iamc.convert" href="convert/index.html" />
+    <link rel="prev" title="pybalmorel.formatting" href="../formatting/index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../index.html" class="icon icon-home">
+            pybalmorel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">pybalmorel</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../get_started.html">Get Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../preprocessing.html">Pre-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../execution.html">Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../postprocessing.html">Post-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../developing.html">Developing pybalmorel</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../about.html">About this code</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../index.html">pybalmorel</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../index.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../backcasting/index.html">pybalmorel.backcasting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../classes/index.html">pybalmorel.classes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../economics/index.html">pybalmorel.economics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../entsoe/index.html">pybalmorel.entsoe</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../formatting/index.html">pybalmorel.formatting</a></li>
+<li class="toctree-l4 current"><a class="current reference internal" href="#">pybalmorel.iamc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../interactive/index.html">pybalmorel.interactive</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../plotting/index.html">pybalmorel.plotting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../timeagg/index.html">pybalmorel.timeagg</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../utils/index.html">pybalmorel.utils</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../weatheryear/index.html">pybalmorel.weatheryear</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#classes">Classes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../index.html#package-contents">Package Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../eel_dashboard/index.html">eel_dashboard</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../index.html">pybalmorel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">pybalmorel</a></li>
+      <li class="breadcrumb-item active">pybalmorel.iamc</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../_sources/autoapi/pybalmorel/iamc/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pybalmorel.iamc">
+<span id="pybalmorel-iamc"></span><h1>pybalmorel.iamc<a class="headerlink" href="#module-pybalmorel.iamc" title="Link to this heading"></a></h1>
+<p>IAMC Reporting</p>
+<p>Converts Balmorel MainResults to the IAMC format that model intercomparisons
+use, in three layers (see docs/adr/0021): a Reader that knows Balmorel
+symbols, Mapping Rules as CSV tables in <cite>rule_tables/</cite>, and a Definitions Snapshot
+of the IAMC common definitions in <cite>definitions/</cite>.</p>
+<blockquote>
+<div><p>data, notes = MainResults(…).to_iamc(model=’Balmorel-DTU’)
+write_iamc(data, notes, ‘balmorel_iamc.xlsx’)</p>
+</div></blockquote>
+<p>Created on 23.11.2026
+&#64;author: Claude, Anthropic</p>
+<blockquote>
+<div><p>Mathias Berg Rosendal, PostDoc at DTU Wind and Energy Systems</p>
+</div></blockquote>
+<section id="submodules">
+<h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading"></a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="convert/index.html">pybalmorel.iamc.convert</a></li>
+<li class="toctree-l1"><a class="reference internal" href="reader/index.html">pybalmorel.iamc.reader</a></li>
+<li class="toctree-l1"><a class="reference internal" href="rules/index.html">pybalmorel.iamc.rules</a></li>
+</ul>
+</div>
+</section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.convert" title="pybalmorel.iamc.convert"><code class="xref py py-obj docutils literal notranslate"><span class="pre">convert</span></code></a>(long, model[, scenarios, template, ...]) → tuple[pandas.DataFrame, pandas.DataFrame]</p></td>
+<td><p>Convert the Reader's long table to IAMC data. See to_iamc for the arguments.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.to_iamc" title="pybalmorel.iamc.to_iamc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">to_iamc</span></code></a>(results, model[, scenarios, template, ...]) → tuple[pandas.DataFrame, pandas.DataFrame]</p></td>
+<td><p>Convert MainResults to IAMC data.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.write_iamc" title="pybalmorel.iamc.write_iamc"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_iamc</span></code></a>(data, notes, path) → None</p></td>
+<td><p>Write IAMC data and its Conversion Notes.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.read_mainresults" title="pybalmorel.iamc.read_mainresults"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_mainresults</span></code></a>(results[, optiflow, by_region, scenarios]) → pandas.DataFrame</p></td>
+<td><p>Read the long table of what each unit and area does from MainResults.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.check_rules" title="pybalmorel.iamc.check_rules"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_rules</span></code></a>([definitions, rules]) → pandas.DataFrame</p></td>
+<td><p>List rule rows that target names the Definitions Snapshot doesn't have.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.iamc.load_definitions" title="pybalmorel.iamc.load_definitions"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_definitions</span></code></a>([path]) → tuple[pandas.DataFrame, pandas.DataFrame]</p></td>
+<td><p>Load a Definitions Snapshot: IAMC Variables with their units, and IAMC Regions.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.iamc.load_rules" title="pybalmorel.iamc.load_rules"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_rules</span></code></a>([overrides]) → dict[str, pandas.DataFrame]</p></td>
+<td><p>Load the shipped rule tables, with the caller's rows taking precedence.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="package-contents">
+<h2>Package Contents<a class="headerlink" href="#package-contents" title="Link to this heading"></a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.convert">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.</span></span><span class="sig-name descname"><span class="pre">convert</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">long</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scenarios</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">definitions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rules</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backup_units</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'supply'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backup_pattern</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'GNR_BACKUP'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">currency</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">technology_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.iamc.convert" title="Link to this definition"></a></dt>
+<dd><p>Convert the Reader’s long table to IAMC data. See to_iamc for the arguments.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>long</strong> (<em>pd.DataFrame</em>) – The long table from read_mainresults.</p></li>
+<li><p><strong>input_data</strong> (<em>pd.DataFrame</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – The Demand Users’ demand from
+read_input_data. Defaults to None.</p></li>
+<li><p><strong>technology_data</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>pd.DataFrame</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – The tables of
+read_technology_data, for New-Plant Parameters and Investment. Defaults to None.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The IAMC data and the Conversion Notes.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[pd.DataFrame, pd.DataFrame]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.to_iamc">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.</span></span><span class="sig-name descname"><span class="pre">to_iamc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">results</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../classes/index.html#pybalmorel.classes.MainResults" title="pybalmorel.classes.MainResults"><span class="pre">pybalmorel.classes.MainResults</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scenarios</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">definitions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rules</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backup_units</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'supply'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">backup_pattern</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'GNR_BACKUP'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optiflow</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">currency</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">input_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.iamc.to_iamc" title="Link to this definition"></a></dt>
+<dd><p>Convert MainResults to IAMC data.</p>
+<p>Reports the IAMC Variables that the rule tables cover (see pybalmorel/iamc/rule_tables/), in the
+units of the Definitions Snapshot, per Balmorel country and modelled year. Transmission
+between countries, and what import units bring in from outside the model, are reported as
+Trade (net exports). Capacity is that of the commodity a unit makes, so electrolysers’ is
+their hydrogen output, as Balmorel states it. Capacity Additions are new installations per
+year: the rise in the capacity Balmorel has invested in (G_CAP_YCRAF’s ENDOGENOUS) since the
+previous model year, divided by the years between them. Retirements are not subtracted, and
+exogenous capacity adds nothing; a Balmorel scenario’s first model year is left empty. The
+electricity heat units in individual and
+industry areas use counts as final energy, as their heat isn’t centralized heat, and so does
+the fuel they burn, by carrier (e.g. Final Energy|Gases|Gas) and under Residential and
+Commercial (individual areas) or Industry; not for the share of their heat that Heat Exchange
+sends to district heating. Demand categories with a Final Energy Sector are also reported
+under that sector, e.g. what carbon capture uses under Final Energy|Carbon Management, and
+the transport add-on’s electricity (EXO_TRANS, ENDO_EV) under Final Energy|Transportation.
+Each sector’s total over all carriers, e.g. Final Energy|Industry, sums what is reported
+under it, and a Conversion Note gives the final demand that has no sector. With Input Data,
+Balmorel’s exogenous electricity demand is also reported under the Final Energy Sectors of
+its Demand Users (‘demand_users’ rules), e.g. RESE’s under Final Energy|Residential|Electricity
+and Final Energy|Residential and Commercial|Electricity, and what individual areas use for
+heat under Residential and under Commercial, by their heat Demand Users’ shares, as are their
+emissions. Results that give the transport add-on’s users apart (EXO_TRANS) have them split
+with the exogenous demand, under Transportation|Bus, Rail and Road. Where a region’s or
+area’s users don’t add up to the results’ exogenous demand within 0.1%, a Conversion Note
+says so, and it isn’t split.
+The hydrogen its synthetic fuels are made of (ENDO_OTHERTRANS) counts as liquids made of
+hydrogen, Final Energy|Liquids|Hydrogen and Final Energy|Transportation|Liquids|Hydrogen,
+not as Final Energy|Hydrogen. Where OptiFlow makes those fuels, the transport add-on must
+not ask for them too, or they count twice; the conversion doesn’t check this. Emissions are
+net of the stored part of the CO2 captured from biomass, which is also reported as Carbon
+Removal. The emission intensity of electricity is its emissions per electricity made
+(Emission Intensity|CO2|Energy|Supply|Electricity). Where the results
+give no captured CO2, that of units marked w/ CCS is derived from their fuel input. Without
+OptiFlow, all captured CO2 counts as stored. For scenarios linked to OptiFlow, OptiFlow’s
+results are reported as the ‘optiflow’ rules (the OptiFlow Mapping) say, which also give the
+stored part: the study’s, if passed, else the base one shipped for the newest OptiFlow
+design. Primary Energy is units’ fuel input, or what they make for nuclear and the
+non-biomass renewables (direct equivalent), per Source and what it is used for; net imports
+of electricity and hydrogen count as Secondary Energy Trade. Primary Energy and its totals
+per Source (e.g. Primary Energy|Gas) sum all of that, with the fuel of heat units in
+individual and industry areas, which has no variable by use. Final Energy and Emissions|CO2
+sum the demand, on-site fuel use and emissions reported below them, with what the OptiFlow
+Mapping reports there. These totals count only what Balmorel models, as a Conversion Note says, so they can
+be lower than a whole-economy model’s. The prices of electricity, hydrogen and district heat
+are Balmorel’s yearly means of hourly marginal prices, averaged over a country’s regions or
+district heating areas weighted by their annual demand; a country without demand has no
+price. The carbon price is the CO2 tax per tonne that emitting units pay; an emission cap’s
+shadow price is not in MainResults. Prices are converted from Balmorel’s money (EUR_2016) to
+the IAMC unit’s currency at the worth <cite>currency</cite> gives, else by pybalmorel’s price-level
+tables (backcasting/pricelevel.py) for EUR or USD of a year they cover, with a Conversion
+Note giving the worth; otherwise they are left out. With Input Data, the capital cost,
+efficiency and lifetime of the units Balmorel built (e.g. Capital Cost|Electricity|Wind|Onshore)
+are means weighted by the capacity they added since the previous model year (all invested
+capacity in the first), and Investment|Energy Supply is their capacity additions times their
+cost, with electricity storage and transmission lines (docs/adr/0026). A unit counts under
+the first of electricity, hydrogen and heat it has invested capacity of, so combined heat
+and power plants count under electricity. Where the results’ output over fuel input doesn’t
+match the Input Data’s efficiencies within 0.1%, they aren’t the Input Data the results were
+made with, and a Conversion Note says why none of these are reported. Without Input Data,
+MainResults holds only the annuities of capital costs, so none are reported. Conversion Notes say
+what was put under Other, what was left out, how backup units, import units and Heat
+Exchange were treated, and where a commodity’s supply and demand don’t add up; the first of
+them are printed. Values that can’t be known without missing rules are left empty.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>results</strong> (<a class="reference internal" href="../classes/index.html#pybalmorel.classes.MainResults" title="pybalmorel.classes.MainResults"><em>MainResults</em></a>) – The loaded result files.</p></li>
+<li><p><strong>model</strong> (<em>str</em>) – The IAMC Model label, e.g. ‘Balmorel-DTU’.</p></li>
+<li><p><strong>scenarios</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – IAMC Scenario name per Balmorel scenario.
+Several Balmorel scenarios can share one, if their years don’t overlap. Unmapped
+scenarios keep their own name. Defaults to None.</p></li>
+<li><p><strong>template</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – A Template .xlsx; output is limited to the IAMC
+Variables its ‘Data’ sheet lists (or its ‘Extended List’, without one). Defaults to None.</p></li>
+<li><p><strong>definitions</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Folder with your own Definitions Snapshot
+(variables.csv, regions.csv). Defaults to the snapshot shipped with pybalmorel.</p></li>
+<li><p><strong>rules</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em> | </em><em>Path</em><em> | </em><em>pd.DataFrame</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Rule rows that take
+precedence over the shipped ones, keyed by table (‘fuels’, ‘mapping’, ‘stems’,
+‘aggregates’, ‘countries’, ‘areas’, ‘demand_categories’, ‘ratios’, ‘optiflow’,
+‘demand_users’). ‘optiflow’ rows
+replace the base OptiFlow Mapping as a whole. Defaults to None.</p></li>
+<li><p><strong>backup_units</strong> (<em>str</em><em>, </em><em>optional</em>) – ‘supply’ counts backup units’ output as supply under their
+fuel, and reports their emissions; ‘exclude’ leaves both out. Their capacity is never
+reported. Defaults to ‘supply’.</p></li>
+<li><p><strong>backup_pattern</strong> (<em>str</em><em>, </em><em>optional</em>) – Regular expression that marks backup units by name.
+Defaults to ‘GNR_BACKUP’.</p></li>
+<li><p><strong>optiflow</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – OptiFlow result file per
+Balmorel scenario, None to read none for it. Scenarios not listed use
+‘Optiflow_&lt;MainResults file&gt;’ next to their MainResults file, if there is one.
+A scenario is linked to OptiFlow if OptiFlow results are read for it, or if its
+MainResults carry OptiFlow’s emissions (Mapping Rule ‘optiflow’). Defaults to None.</p></li>
+<li><p><strong>currency</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>float</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – What one unit of Balmorel’s money,
+EUR_2016, is worth in the currencies the IAMC units are in, keyed as the units name
+them, e.g. {‘USD_2010’: 1.1} if it is worth 1.1 USD_2010. It beats pybalmorel’s
+price-level tables, which give EUR and USD of the years they cover. Prices in other
+currencies are left out. Defaults to None.</p></li>
+<li><p><strong>input_data</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – The Input Data
+GDX holding DE, DH and GDATA of every Balmorel scenario, or one per scenario (None, or
+a scenario not listed, for none), to split exogenous demand by Demand User
+(read_input_data) and report New-Plant Parameters and Investment
+(read_technology_data). Defaults to None.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>The IAMC data, and the Conversion Notes (columns</dt><dd><p>Scenario, Region, Variable, Note).</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[pd.DataFrame, pd.DataFrame]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.write_iamc">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.</span></span><span class="sig-name descname"><span class="pre">write_iamc</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">notes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.iamc.write_iamc" title="Link to this definition"></a></dt>
+<dd><p>Write IAMC data and its Conversion Notes.</p>
+<p>An .xlsx gets a ‘Data’ sheet, the name intercomparison submissions require, and a ‘notes’
+sheet. A .csv gets the data, with the notes in ‘&lt;name&gt;_notes.csv’ next to it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>pd.DataFrame</em>) – IAMC data from to_iamc.</p></li>
+<li><p><strong>notes</strong> (<em>pd.DataFrame</em>) – Conversion Notes from to_iamc.</p></li>
+<li><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>) – The file to write, ending in .xlsx or .csv.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.read_mainresults">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.</span></span><span class="sig-name descname"><span class="pre">read_mainresults</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">results</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="../classes/index.html#pybalmorel.classes.MainResults" title="pybalmorel.classes.MainResults"><span class="pre">pybalmorel.classes.MainResults</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">optiflow</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">by_region</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scenarios</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.iamc.read_mainresults" title="Link to this definition"></a></dt>
+<dd><p>Read the long table of what each unit and area does from MainResults.</p>
+<p>Capacity rows keep G_CAP_YCRAF’s category (‘demand_category’): exogenous, endogenous
+(invested_category) and (negative) decommissioning, which sum to the net capacity. Demand (EL_DEMAND_YCR and H2_DEMAND_YCR per region, H_DEMAND_YCRA
+per area) and exchange (X_FLOW_YCR and XH2_FLOW_YCR, electricity and hydrogen transmission
+between regions; XH_FLOW_YCA, heat transmission from ‘area’ to ‘to_area’) are read where the
+results have them; demand categories of opposite_sign_categories are taken with the opposite
+sign of the results. Exchange rows say which country they go to. Emissions (EMI_YCRAG),
+captured CO2 (CC_YCRAG), fuel input (F_CONS_YCRA) and CO2 tax (ECO_G_YCRAG) are per unit, with
+no commodity. Prices (EL_PRICE_YCR, H2_PRICE_YCR, H_PRICE_YCRA) are per region or area, with
+the commodity’s annual demand there as weight. Where a scenario was linked to OptiFlow,
+OptiFlow’s flows between processes (VFLOW_Opti_C) are read too.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>results</strong> (<a class="reference internal" href="../classes/index.html#pybalmorel.classes.MainResults" title="pybalmorel.classes.MainResults"><em>MainResults</em></a>) – The loaded result files.</p></li>
+<li><p><strong>optiflow</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – OptiFlow result file per
+scenario; None for a scenario without OptiFlow. Scenarios not listed use
+‘Optiflow_&lt;MainResults file&gt;’ next to their MainResults file, if it exists.
+Defaults to None.</p></li>
+<li><p><strong>by_region</strong> (<em>bool</em><em>, </em><em>optional</em>) – Keep the Balmorel region of each row (‘balmorel_region’),
+and of where electricity and hydrogen exchange goes (‘to_balmorel_region’), instead
+of summing over the regions of a country. Prices and OptiFlow’s flows have none.
+Defaults to False.</p></li>
+<li><p><strong>scenarios</strong> (<em>str</em><em> | </em><em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Read only these scenarios, e.g. the one a
+plot shows. OptiFlow results given for the others are left unread. Defaults to None,
+all scenarios.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>One row per scenario, year, country, area, unit, fuel, commodity, demand</dt><dd><p>category, receiving area and country, and quantity, with the columns of long_columns,
+extra_columns and ‘quantity’ (‘capacity’, ‘output’, ‘demand’, ‘exchange’,
+‘emissions’, ‘captured’, ‘input’, ‘tax’, ‘price’ or ‘flow’). Columns a quantity
+doesn’t have are ‘’. ‘stated_unit’ is the unit the results state where it isn’t one
+the Reader expects. Price rows are one per region or area, so a country can have
+several with the same columns; their ‘weight’ is the demand they hold for, NaN for
+the other quantities.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.check_rules">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.</span></span><span class="sig-name descname"><span class="pre">check_rules</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">definitions</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rules</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.iamc.check_rules" title="Link to this definition"></a></dt>
+<dd><p>List rule rows that target names the Definitions Snapshot doesn’t have.</p>
+<p>Run after updating the snapshot: every row listed needs fixing, or its output silently
+moves to a parent or to Other.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>definitions</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Snapshot folder. Defaults to the shipped one.</p></li>
+<li><p><strong>rules</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em> | </em><em>Path</em><em> | </em><em>pd.DataFrame</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Rule rows passed as in
+load_rules. Defaults to None.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One row per problem, with the columns ‘table’, ‘value’ and ‘problem’.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.load_definitions">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.</span></span><span class="sig-name descname"><span class="pre">load_definitions</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.iamc.load_definitions" title="Link to this definition"></a></dt>
+<dd><p>Load a Definitions Snapshot: IAMC Variables with their units, and IAMC Regions.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Folder with ‘variables.csv’ (variable, unit, …) and
+‘regions.csv’ (region, iso3). Defaults to the snapshot shipped with pybalmorel.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The variables and regions tables.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[pd.DataFrame, pd.DataFrame]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.iamc.load_rules">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.iamc.</span></span><span class="sig-name descname"><span class="pre">load_rules</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">overrides</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.iamc.load_rules" title="Link to this definition"></a></dt>
+<dd><p>Load the shipped rule tables, with the caller’s rows taking precedence.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>overrides</strong> (<em>dict</em><em>[</em><em>str</em><em>, </em><em>str</em><em> | </em><em>Path</em><em> | </em><em>pd.DataFrame</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Rows to add per table,
+keyed by table name (‘fuels’, ‘mapping’, ‘stems’, ‘aggregates’, ‘countries’, ‘areas’,
+‘demand_categories’, ‘optiflow’, ‘ratios’, ‘demand_users’), as a CSV path or DataFrame with that table’s
+columns. ‘optiflow’ rows replace the base OptiFlow Mapping. Defaults to None.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>The tables by name. The ‘mapping’ table has a ‘priority’</dt><dd><p>column: 1 for the caller’s rows, 0 for the shipped ones. The caller’s ‘optiflow’ rows
+replace the base OptiFlow Mapping (optiflow_base.csv) as a whole; the shipped rows
+for the add-on’s own flows (optiflow.csv) come after either. Its ‘origin’ column says
+which each row is (passed_origin, base_origin, addon_origin); every row applies to
+every flow it matches.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict[str, pd.DataFrame]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../formatting/index.html" class="btn btn-neutral float-left" title="pybalmorel.formatting" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="convert/index.html" class="btn btn-neutral float-right" title="pybalmorel.iamc.convert" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Mathias Berg Rosendal, Théodore Le Nalinec, Polyneikis Kanellas.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

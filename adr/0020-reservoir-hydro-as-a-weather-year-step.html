@@ -1,0 +1,294 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reservoir hydro as one weather-year step, written as absolute overrides &mdash; pybalmorel 1.6.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/css_options.css?v=313b1874" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=72d88caf"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Convert to IAMC through a reader, Mapping Rules as data, and a bundled Definitions Snapshot" href="0021-iamc-conversion-through-a-reader-mapping-rules-and-a-definitions-snapshot.html" />
+    <link rel="prev" title="Iterate the demand profile net of the model’s own electric heating, hour by hour" href="0019-demand-profile-iterated-net-of-the-models-own-heating.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pybalmorel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">pybalmorel</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../get_started.html">Get Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../preprocessing.html">Pre-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../execution.html">Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../postprocessing.html">Post-Processing</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../developing.html">Developing pybalmorel</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../developing.html#installing-pixi">Installing pixi</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../developing.html#architecture-decisions">Architecture Decisions</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="0001-ground-source-heat-pump-cop-excluded-from-weatheryear.html">Ground-source heat pump COP is excluded from the weatheryear pipeline</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0002-vectorize-symbol-to-df-with-gams-transfer.html">Vectorize symbol_to_df via gams.transfer instead of per-record iteration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0003-canonical-technology-identity-for-weatheryear-name-building.html">Derive GGG_renewable/INVDATASET_renewable/AAA_renewable names from one shared technology identity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0004-strict-validation-for-unrecognized-weatheryear-technologies.html">Fail loudly on unrecognized technologies; keep silently dropping known-excluded ones</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0005-observed-max-flow-not-ntc-for-backcasting.html">Use observed max flow, not NTC, as the transmission constraint for backcasting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0006-xkfx-override-file-not-regeneration.html">Generate XKFX overrides as a separate, non-destructive include file rather than regenerating XKFX.inc</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0007-split-entsoe-and-backcasting-packages.html">Split entsoe (generic ENTSO-E client) and backcasting (Balmorel validation) into separate packages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0008-backcast-calendar-utc.html">Backcast calendar uses UTC, not local time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0009-price-year-bundled-deflator-table.html">Bundle the Price Year deflator and exchange-rate tables instead of fetching or passing them</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0010-observed-flow-limit-percentile.html">Cap backcast transmission at a percentile of observed flow, not its maximum</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0011-absolute-hydro-flh-with-observed-fallback.html">Take the hydro inflow level from CorRES, with an observed long-term fallback</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0012-vre-level-from-observed-output.html">Scale weather-year VRE full-load hours to the backcast year’s observed output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0013-nuclear-availability-from-weekly-maximum-output.html">Rate nuclear per week from its highest observed output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0014-thermal-availability-from-capacity-and-outages.html">Rate thermal capacity from installed capacity and outages, not observed output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0015-demand-level-net-of-the-models-own-heating.html">Take the Demand Level net of the model’s own electric heating, iterated over runs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0016-transmission-availability-from-outage-reports.html">Rate transmission weekly from outage reports, not observed flows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0017-weekly-flow-cap-from-observed-flows.html">Cap each direction’s weekly flow at the observed weekly flow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0018-reservoir-volume-and-level-band-from-observed-filling.html">Fit five regions’ reservoir volume and level band to the year’s observed filling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0019-demand-profile-iterated-net-of-the-models-own-heating.html">Iterate the demand profile net of the model’s own electric heating, hour by hour</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Reservoir hydro as one weather-year step, written as absolute overrides</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#what-the-step-does">What the step does</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#overrides-never-edits">Overrides, never edits</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#considered-options">Considered options</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#dependencies">Dependencies</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#effect-on-the-backcast">Effect on the backcast</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#consequences">Consequences</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="0021-iamc-conversion-through-a-reader-mapping-rules-and-a-definitions-snapshot.html">Convert to IAMC through a reader, Mapping Rules as data, and a bundled Definitions Snapshot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0022-iamc-currency-deflate-in-euros-then-exchange-at-the-target-years-rate.html">IAMC currency: deflate in euros, then exchange at the target year’s rate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0023-sankey-classifies-mainresults-with-the-iamc-mapping-rules.html">The Sankey classifies MainResults with the IAMC Mapping Rules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0024-a-passed-optiflow-mapping-replaces-the-base-as-a-whole.html">A passed OptiFlow Mapping replaces the base as a whole</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0025-optional-input-data-splits-exogenous-demand-by-demand-user.html">Optional Input Data splits exogenous demand by Demand User, matched strictly to the results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0026-new-plant-parameters-are-means-over-what-balmorel-built.html">New-Plant Parameters are means over what Balmorel built, from the Input Data</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../about.html">About this code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../autoapi/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pybalmorel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../developing.html">Developing pybalmorel</a></li>
+      <li class="breadcrumb-item active">Reservoir hydro as one weather-year step, written as absolute overrides</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/adr/0020-reservoir-hydro-as-a-weather-year-step.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="reservoir-hydro-as-one-weather-year-step-written-as-absolute-overrides">
+<h1>Reservoir hydro as one weather-year step, written as absolute overrides<a class="headerlink" href="#reservoir-hydro-as-one-weather-year-step-written-as-absolute-overrides" title="Link to this heading"></a></h1>
+<p>Two Balmorel analysis scripts shaped the backcast’s reservoir hydro:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">analysis/hydro_mc_curves.py</span></code> estimated each country’s Hydro Bid Curve
+from the 2023 ENTSO-E hours. It wrote the curve into base’s <code class="docutils literal notranslate"><span class="pre">GOMVCOSTO.inc</span></code>
+and split base’s reservoir capacity into the ten
+<code class="docutils literal notranslate"><span class="pre">GNR_RES_WTR_NOPMP_MC-01..10</span></code> steps by hand (Balmorel_data <code class="docutils literal notranslate"><span class="pre">67783d9</span></code>).</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">analysis/hydro_reservoir_volumes.py</span></code> scaled the backcast’s
+<code class="docutils literal notranslate"><span class="pre">HYRSMAXVOL_G</span></code> with factors on its current value, and fitted the Level
+Band of five regions (ADR 0018).</p></li>
+</ul>
+<p>Neither could be rerun safely. The factors compounded on a rerun, and the
+split was frozen into base by hand, so a change to base’s capacities was
+silently lost. Both are now one step of the weather year in
+<code class="docutils literal notranslate"><span class="pre">pybalmorel.weatheryear.reservoir_hydro</span></code>. It is configured by a
+<code class="docutils literal notranslate"><span class="pre">reservoir_hydro</span></code> block in the weatheryear config and run by
+<code class="docutils literal notranslate"><span class="pre">WEATHERYEAR.get_reservoir_hydro()</span></code>. The curve, the volume and the band
+all belong to the weather year, like its inflow, so every scenario that
+aligns with a weather year (base included) runs it.</p>
+<section id="what-the-step-does">
+<h2>What the step does<a class="headerlink" href="#what-the-step-does" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Reservoir Steps</strong>: every area’s reservoir hydro becomes <code class="docutils literal notranslate"><span class="pre">steps</span></code> (10)
+equal Reservoir Steps of its total. Nordic areas and NO2_A1, whose
+existing steps were unequal, are re-split, and <code class="docutils literal notranslate"><span class="pre">GNR_RES_WTR_PMP_MC-01</span></code> is
+merged into step 1. Areas listed in <code class="docutils literal notranslate"><span class="pre">keep_capacities</span></code> keep their own
+steps. The split is a GAMS assignment in <code class="docutils literal notranslate"><span class="pre">GKFX_RESERVOIR.inc</span></code>: it gathers
+every reservoir technology into step 1, then spreads it. The step
+therefore follows base’s capacities at every run, including future
+years, and gives the same result when applied to its own output.</p></li>
+<li><p><strong>Hydro Bid Curve</strong>: each step’s VOM is its band of the curve of its
+region’s zone, from the <code class="docutils literal notranslate"><span class="pre">curve_year</span></code> hours. A zone failing the quality
+gate takes the median of the passing zones. The VOM is written to
+<code class="docutils literal notranslate"><span class="pre">GOMVCOSTO_RESERVOIR.inc</span></code> in the Price Year, with zero written as <code class="docutils literal notranslate"><span class="pre">EPS</span></code>.</p></li>
+<li><p><strong>Reservoir Volume</strong>: in regions with a flat Level Band and ENTSO-E data,
+<code class="docutils literal notranslate"><span class="pre">HYRSMAXVOL_G</span></code> is set so that the highest reachable level equals the
+highest Reservoir Filling over <code class="docutils literal notranslate"><span class="pre">volume_years</span></code>, raised or cut. Regions
+with a seasonal envelope (the Nordics) keep their volume. The default is
+every year ENTSO-E publishes (2015 to last year), which a prospective
+run can know. The backcast uses <code class="docutils literal notranslate"><span class="pre">[2023]</span></code>, as before.</p></li>
+<li><p><strong>Level Band</strong>: only for <code class="docutils literal notranslate"><span class="pre">fit_band</span></code> regions, empty by default. These get
+ADR 0018’s flat band. The backcast lists BG, ME, PT, RO and SE4.</p></li>
+</ul>
+</section>
+<section id="overrides-never-edits">
+<h2>Overrides, never edits<a class="headerlink" href="#overrides-never-edits" title="Link to this heading"></a></h2>
+<p>Every value is written to <code class="docutils literal notranslate"><span class="pre">&lt;SYMBOL&gt;_RESERVOIR.inc</span></code> in the target
+scenario’s data folder. <code class="docutils literal notranslate"><span class="pre">GKFX.inc</span></code>, <code class="docutils literal notranslate"><span class="pre">HYRSMAXVOL_G.inc</span></code>, <code class="docutils literal notranslate"><span class="pre">GOMVCOSTO.inc</span></code> and
+<code class="docutils literal notranslate"><span class="pre">HYRSDATA.inc</span></code> each get one <code class="docutils literal notranslate"><span class="pre">$if</span> <span class="pre">EXIST</span></code> include of it, appended at the end.
+A scenario without its own copy of one of these files gets a two-line
+wrapper that includes base’s first. Every value is absolute (capacity
+shares, volumes from the observed filling, VOMs from the curve), never a
+factor on the current value. A rerun on a GDX that already contains the
+overrides therefore writes the same files.</p>
+<p>The inputs are the target scenario’s own ReadData GDX
+(<code class="docutils literal notranslate"><span class="pre">Balmorel.load_incfiles</span></code>), not parsed <code class="docutils literal notranslate"><span class="pre">.inc</span></code> text. What the step sees is
+what GAMS sees, whatever chain of includes produced it.</p>
+</section>
+<section id="considered-options">
+<h2>Considered options<a class="headerlink" href="#considered-options" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Two steps (curve and steps; volume and band)</strong>: rejected. The volume
+depends on the steps’ storage per MW, and both depend on the weather
+year, so they would have to run in a fixed order anyway.</p></li>
+<li><p><strong>Keeping the hand-made unequal split as data</strong>: rejected. The user sees
+the tool as the way to define the hydro units: capacities and costs come
+together, so the split belongs to the step. A user who needs Norway’s own
+steps lists it in <code class="docutils literal notranslate"><span class="pre">keep_capacities</span></code>, or deletes its lines from the
+override.</p></li>
+<li><p><strong>Rewriting base’s tables</strong>: rejected. The base tables are shared, and a
+regenerated table loses hand edits silently. An appended override can be
+seen, and removed, in one line.</p></li>
+<li><p><strong>The backcast year’s extremes as the default volume</strong>: rejected for the
+default (ADR 0018’s reasons). A prospective run cannot know them.</p></li>
+</ul>
+</section>
+<section id="dependencies">
+<h2>Dependencies<a class="headerlink" href="#dependencies" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">pybalmorel.entsoe.hydro_bid_curve</span></code> returns nominal curves, because <code class="docutils literal notranslate"><span class="pre">entsoe</span></code>
+never depends on <code class="docutils literal notranslate"><span class="pre">backcasting</span></code> (ADR 0007). The step deflates them with
+<code class="docutils literal notranslate"><span class="pre">backcasting.pricelevel</span></code>, which makes <code class="docutils literal notranslate"><span class="pre">weatheryear</span></code> depend on
+<code class="docutils literal notranslate"><span class="pre">backcasting</span></code>. That is acceptable: the Price Year is the house currency of
+every cost the step writes. For the same reason the diagnostic plot
+(<code class="docutils literal notranslate"><span class="pre">weatheryear.reservoir_hydro_plot</span></code>) lives with the step, not with the
+estimator: it uses <code class="docutils literal notranslate"><span class="pre">backcasting</span></code>’s plot style and deflator, and it reads
+the step’s tables.</p>
+</section>
+<section id="effect-on-the-backcast">
+<h2>Effect on the backcast<a class="headerlink" href="#effect-on-the-backcast" title="Link to this heading"></a></h2>
+<p>Checked on 2026-12-15 by building the backcast’s input GDX before the move
+(the old scripts’ files, with base’s hand split) and after it (the step’s
+overrides, with <code class="docutils literal notranslate"><span class="pre">67783d9</span></code> reverted), and diffing every symbol:</p>
+<ul class="simple">
+<li><p>Every symbol is identical except <code class="docutils literal notranslate"><span class="pre">GKFX</span></code>, <code class="docutils literal notranslate"><span class="pre">GKRATE</span></code>, <code class="docutils literal notranslate"><span class="pre">GOMVCOSTO</span></code> and
+<code class="docutils literal notranslate"><span class="pre">HYRSMAXVOL_G</span></code>.</p></li>
+<li><p>Total reservoir capacity per area is identical in every year, 2012–2050,
+as is the volume of every area. <code class="docutils literal notranslate"><span class="pre">HYRSDATA</span></code> and every step VOM are
+identical.</p></li>
+<li><p>The only real change is in NO2_A1, NO3_A1, NO5_A1 and SE2A: their
+<code class="docutils literal notranslate"><span class="pre">GNR_RES_WTR_PMP_MC-01</span></code> (520, 60, 444 and 108 MW) moves into step 1, so
+the ten steps are equal. The old split already counted it in step 1. It
+had the same VOM (1), the same <code class="docutils literal notranslate"><span class="pre">GDATA</span></code> and the same rating, so dispatch
+is unaffected. The <code class="docutils literal notranslate"><span class="pre">GKRATE</span></code> and <code class="docutils literal notranslate"><span class="pre">GOMVCOSTO</span></code> differences are the zero
+capacity tech’s dropped keys.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">HYRSMAXVOL_G</span></code> of the steps differs by at most 8·10⁻⁷ relative, in the
+13 cut or fitted areas. The old factors were rounded to 6 decimals, while
+the volumes now hit the observed maximum exactly. The unsplit
+<code class="docutils literal notranslate"><span class="pre">GNR_RES_WTR_NOPMP</span></code> keeps base’s unscaled value, but it has no capacity
+left. A first version wrote 6 significant digits and drifted in the 7th;
+it now writes 10.</p></li>
+<li><p>Rerunning the step on the GDX built from its own output writes all four
+override files byte for byte the same.</p></li>
+</ul>
+</section>
+<section id="consequences">
+<h2>Consequences<a class="headerlink" href="#consequences" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Balmorel_data <code class="docutils literal notranslate"><span class="pre">67783d9</span></code> (the hand split of base) is reverted. Base gets
+its steps from its own run of the step, which needs the multi-year
+16.1.D files (an ENTSO-E API key). Until then, base’s reservoir hydro is
+unsplit with no step VOMs.</p></li>
+<li><p>ADR 0018 is amended: the band fit is now the <code class="docutils literal notranslate"><span class="pre">fit_band</span></code> key, and there is
+no script to rerun by hand. Rerunning the weatheryear step after base’s
+<code class="docutils literal notranslate"><span class="pre">GKFX.inc</span></code>, <code class="docutils literal notranslate"><span class="pre">HYRSMAXVOL_G.inc</span></code> or <code class="docutils literal notranslate"><span class="pre">HYRSDATA.inc</span></code> change is still
+necessary.</p></li>
+<li><p>The scenario needs the step technologies <code class="docutils literal notranslate"><span class="pre">GNR_RES_WTR_NOPMP_MC-01..N</span></code> in
+<code class="docutils literal notranslate"><span class="pre">GGG</span></code> and <code class="docutils literal notranslate"><span class="pre">GDATA</span></code>. The step refuses to run without them, rather than
+write a split that GAMS cannot compile. Balmorel_data master has them.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="0019-demand-profile-iterated-net-of-the-models-own-heating.html" class="btn btn-neutral float-left" title="Iterate the demand profile net of the model’s own electric heating, hour by hour" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="0021-iamc-conversion-through-a-reader-mapping-rules-and-a-definitions-snapshot.html" class="btn btn-neutral float-right" title="Convert to IAMC through a reader, Mapping Rules as data, and a bundled Definitions Snapshot" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Mathias Berg Rosendal, Théodore Le Nalinec, Polyneikis Kanellas.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

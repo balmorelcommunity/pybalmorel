@@ -1,0 +1,323 @@
+pybalmorel.weatheryear.reservoir_hydro
+======================================
+
+.. py:module:: pybalmorel.weatheryear.reservoir_hydro
+
+.. autoapi-nested-parse::
+
+   Reservoir Hydro
+
+   Aligns a Balmorel scenario's reservoir hydro with a weather year (the
+   `reservoir_hydro` block of the weatheryear config, see ADR 0020):
+
+   - Reservoir Steps: every area's reservoir hydro becomes `steps` equal
+     GNR_RES_WTR_NOPMP_MC-* steps of its total reservoir capacity, unless the
+     area is listed in `keep_capacities`, which keeps its existing steps.
+   - Hydro Bid Curve: each step's VOM (GOMVCOSTO) is its band of the curve of
+     its region's zone (pybalmorel.entsoe.hydro_bid_curve), from the ENTSO-E
+     hours of `curve_year`. Zones that fail the quality gate, or have no data,
+     take the median curve of the passing zones.
+   - Reservoir Volume: in regions with a flat Level Band and ENTSO-E Reservoir
+     Filling, HYRSMAXVOL_G is set so that the highest level Balmorel can reach
+     equals the highest filling over `volume_years`, raised or cut. Regions
+     with a seasonal envelope (the Nordics) keep their volume.
+   - Level Band (only for the regions in `fit_band`, off by default): their
+     volume is fitted the same way, and HYRSDATA gets a flat band from the
+     lowest filling over `volume_years` to the region's highest HYRSMAXVOL share.
+
+   Everything is written as overrides of the scenario's data, never by editing
+   its tables: <SYMBOL>_RESERVOIR.inc next to GKFX.inc, HYRSMAXVOL_G.inc,
+   GOMVCOSTO.inc and HYRSDATA.inc, each of which gets one `$if EXIST` include
+   of its override at the end. A scenario without its own copy of such a file
+   gets one that includes base's first. Every value written is absolute, so a
+   rerun on the scenario's own output (its input GDX includes the overrides)
+   writes the same files: the steps are split inside GAMS from whatever
+   reservoir capacity the area has, and the volumes and band follow from the
+   observed filling, not from a factor on the current value.
+
+   Everything but write_reservoir_hydro works on DataFrames, so it can be
+   tested without GAMS.
+
+   Created on 15.12.2026, from Balmorel's analysis/hydro_mc_curves.py and
+   analysis/hydro_reservoir_volumes.py
+   @author: Mathias Berg Rosendal
+            PostDoc at DTU Management (Energy Economics & Modelling)
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   pybalmorel.weatheryear.reservoir_hydro.SINGLE
+   pybalmorel.weatheryear.reservoir_hydro.PUMPED
+   pybalmorel.weatheryear.reservoir_hydro.STEP
+   pybalmorel.weatheryear.reservoir_hydro.MC_STEP
+   pybalmorel.weatheryear.reservoir_hydro.OVERRIDE
+   pybalmorel.weatheryear.reservoir_hydro.SYMBOLS
+   pybalmorel.weatheryear.reservoir_hydro.GENERATED_BY
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   pybalmorel.weatheryear.reservoir_hydro.is_reservoir
+   pybalmorel.weatheryear.reservoir_hydro.step_number
+   pybalmorel.weatheryear.reservoir_hydro.reservoir_capacity
+   pybalmorel.weatheryear.reservoir_hydro.storage_per_mw
+   pybalmorel.weatheryear.reservoir_hydro.level_bounds
+   pybalmorel.weatheryear.reservoir_hydro.area_regions
+   pybalmorel.weatheryear.reservoir_hydro.stepped_areas
+   pybalmorel.weatheryear.reservoir_hydro.step_capacities
+   pybalmorel.weatheryear.reservoir_hydro.step_storage
+   pybalmorel.weatheryear.reservoir_hydro.observed_filling
+   pybalmorel.weatheryear.reservoir_hydro.fit_volumes
+   pybalmorel.weatheryear.reservoir_hydro.step_voms
+   pybalmorel.weatheryear.reservoir_hydro.curve_zone
+   pybalmorel.weatheryear.reservoir_hydro.step_costs
+   pybalmorel.weatheryear.reservoir_hydro.gkfx_lines
+   pybalmorel.weatheryear.reservoir_hydro.hyrsmaxvol_lines
+   pybalmorel.weatheryear.reservoir_hydro.gomvcosto_lines
+   pybalmorel.weatheryear.reservoir_hydro.hyrsdata_lines
+   pybalmorel.weatheryear.reservoir_hydro.data_prefix
+   pybalmorel.weatheryear.reservoir_hydro.ensure_hook
+   pybalmorel.weatheryear.reservoir_hydro.write_override
+   pybalmorel.weatheryear.reservoir_hydro.write_reservoir_hydro
+
+
+Module Contents
+---------------
+
+.. py:data:: SINGLE
+   :value: 'GNR_RES_WTR_NOPMP'
+
+
+.. py:data:: PUMPED
+   :value: 'GNR_RES_WTR_PMP_MC-01'
+
+
+.. py:data:: STEP
+   :value: 'GNR_RES_WTR_NOPMP_MC-{:02d}'
+
+
+.. py:data:: MC_STEP
+
+.. py:data:: OVERRIDE
+   :value: '{}_RESERVOIR.inc'
+
+
+.. py:data:: SYMBOLS
+   :value: ('GKFX', 'HYRSMAXVOL_G', 'GOMVCOSTO', 'HYRSDATA')
+
+
+.. py:data:: GENERATED_BY
+   :value: 'pybalmorel.weatheryear.reservoir_hydro (see pybalmorel ADR 0020) - do not edit, rerun it'
+
+
+.. py:function:: is_reservoir(technology: str) -> bool
+
+   Whether a technology is reservoir hydro: unsplit, PMP_MC-01 or a Reservoir Step.
+
+
+.. py:function:: step_number(technology: str) -> int
+
+   The step of a reservoir technology; PMP_MC-01 and the unsplit one count as step 1.
+
+
+.. py:function:: reservoir_capacity(gkfx: pandas.DataFrame) -> pandas.DataFrame
+
+   The reservoir hydro rows of GKFX (from get_input, ending in (Y, AAA, G, Value)).
+
+   :returns: Columns Year (int), Area, Technology, Capacity (MW).
+   :rtype: pd.DataFrame
+
+
+.. py:function:: storage_per_mw(hyrsmaxvol_g: pandas.DataFrame) -> pandas.Series
+
+   HYRSMAXVOL_G (MWh per MW, from get_input, ending in (AAA, G, Value)) by (Area, Technology).
+
+
+.. py:function:: level_bounds(hyrsdata: pandas.DataFrame) -> pandas.DataFrame
+
+   HYRSDATA's HYRSMINVOL and HYRSMAXVOL (from get_input, ending in (AAA, HYRSDATASET, SSS, Value)).
+
+   :returns: Index (Area, Bound), one column per season.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: area_regions(rrraaa: pandas.DataFrame) -> dict[str, str]
+
+   Area -> region, from RRRAAA (from get_input, ending in (RRR, AAA)).
+
+
+.. py:function:: stepped_areas(capacity: pandas.DataFrame, keep_capacities: tuple[str, ...] = ()) -> tuple[list[str], list[str]]
+
+   The areas whose reservoir hydro is split into equal Reservoir Steps, and
+   those that keep their existing steps.
+
+   :param capacity: Output of reservoir_capacity.
+   :type capacity: pd.DataFrame
+   :param keep_capacities: Areas that keep their
+                           existing steps; each must have some.
+   :type keep_capacities: tuple[str, ...], optional
+
+   :returns: Split areas and kept areas, sorted.
+   :rtype: tuple[list[str], list[str]]
+
+
+.. py:function:: step_capacities(capacity: pandas.DataFrame, split: list[str], kept: list[str], steps: int, year: int) -> pandas.DataFrame
+
+   The Reservoir Steps of every stepped area in `year`, as Balmorel will see
+   them: split areas have `steps` equal steps of their total; kept areas their
+   own steps, with PMP_MC-01 as part of step 1.
+
+   :returns: Columns Area, Technology, Step, Capacity (MW).
+   :rtype: pd.DataFrame
+
+
+.. py:function:: step_storage(capacity: pandas.DataFrame, per_mw: pandas.Series, steps_df: pandas.DataFrame, split: list[str], year: int) -> pandas.Series
+
+   Storage per MW (HYRSMAXVOL_G) of every Reservoir Step before the volume fit.
+
+   A split area's steps all get the storage per MW of its unsplit
+   GNR_RES_WTR_NOPMP where it has one (as the Nordic areas' steps share
+   one value), else the capacity-weighted mean of its reservoir hydro in
+   `year`, which keeps its volume. Kept areas keep their own values.
+
+   :returns: MWh per MW by (Area, Technology) of the steps in steps_df.
+   :rtype: pd.Series
+
+
+.. py:function:: observed_filling(path: str | pathlib.Path, years: list[int], code: str) -> pandas.Series | None
+
+   The weekly Reservoir Filling (MWh) of ENTSO-E area `code` over `years`, None without data.
+
+
+.. py:function:: fit_volumes(volume: pandas.Series, bounds: pandas.DataFrame, regions: dict[str, str], filling: dict[str, pandas.Series | None], fit_band: tuple[str, ...] = ()) -> pandas.DataFrame
+
+   The volume factor (and Level Band) of every region with reservoir volume.
+
+   Per region: the volume, the highest level Balmorel can reach (max over
+   seasons of HYRSMAXVOL x volume), the observed highest and lowest filling,
+   and whether its band is seasonal. Factor brings the reachable level to the
+   observed maximum, up or down, in regions with a flat band and data; it is
+   1 elsewhere. Regions in `fit_band` are fitted whatever their band, and get
+   the flat band Floor_share to Top_share of the fitted volume.
+
+   :param volume: Reservoir volume (MWh) per area.
+   :type volume: pd.Series
+   :param bounds: Output of level_bounds.
+   :type bounds: pd.DataFrame
+   :param regions: Area -> region.
+   :type regions: dict[str, str]
+   :param filling: Region -> weekly observed filling (MWh).
+   :type filling: dict[str, pd.Series | None]
+   :param fit_band: Regions whose Level Band is fitted.
+   :type fit_band: tuple[str, ...], optional
+
+   :returns: One row per region.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: step_voms(curve: pandas.Series, capacities: pandas.Series, lowest_vom: float) -> pandas.Series
+
+   VOM of each step: the curve's mean over the step's slice of cumulative
+   capacity, relative to step 1's, on top of `lowest_vom`. Without capacity,
+   the slices are equal, so `steps` equal steps over as many bands get
+   exactly their band's value.
+
+
+.. py:function:: curve_zone(region: str, diagnostics: pandas.DataFrame) -> str
+
+   The zone whose curve a Balmorel region gets: of the ENTSO-E zones that
+   make up the region, the one with the most hydro (K).
+
+
+.. py:function:: step_costs(curves: pandas.DataFrame, diagnostics: pandas.DataFrame, steps_df: pandas.DataFrame, regions: dict[str, str], lowest_vom: float) -> tuple[pandas.DataFrame, pandas.Series]
+
+   VOM of every Reservoir Step, from its area's zone curve, or from the
+   median curve of the passing zones where that zone fails or has no data.
+
+   :returns:
+
+             steps_df with Region, Zone, Curve and
+                 VOM added, and the median curve.
+   :rtype: tuple[pd.DataFrame, pd.Series]
+
+
+.. py:function:: gkfx_lines(split: list[str], technologies: list[str], steps: int) -> list[str]
+
+   GKFX assignments that split each area's reservoir hydro into `steps`
+   equal Reservoir Steps inside GAMS, in every year.
+
+   All reservoir capacity the area may have (every reservoir technology in
+   `technologies`, which must all be in GGG) is first gathered in step 1,
+   the rest zeroed, and step 1 then spread over the steps. That makes the
+   split independent of the state it is applied to, including its own
+   output.
+
+
+.. py:function:: hyrsmaxvol_lines(per_mw: pandas.Series) -> list[str]
+
+   HYRSMAXVOL_G assignments (MWh per MW) of the Reservoir Steps, to 10
+   significant digits: fewer would change the volumes of the areas whose
+   storage is kept, and a rerun on its own output would round them again.
+
+
+.. py:function:: gomvcosto_lines(costs: pandas.DataFrame) -> list[str]
+
+   GOMVCOSTO assignments of the step VOMs. Balmorel replaces a zero
+   GOMVCOSTO with GDATA's default, so a zero is written as EPS.
+
+
+.. py:function:: hyrsdata_lines(table: pandas.DataFrame) -> list[str]
+
+   HYRSDATA assignments of the fitted regions' flat Level Band.
+
+
+.. py:function:: data_prefix(scenario: str) -> str
+
+   A data folder as Balmorel's model folder sees it: base's from anywhere, a scenario's own as ../data.
+
+
+.. py:function:: ensure_hook(data_dir: pathlib.Path, symbol: str, scenario: str) -> bool
+
+   Append the `$if EXIST` include of <symbol>_RESERVOIR.inc to the
+   scenario's <symbol>.inc, unless it is there. A scenario without its own
+   <symbol>.inc gets one that includes base's first.
+
+   :returns: Whether the file was changed.
+   :rtype: bool
+
+
+.. py:function:: write_override(data_dir: pathlib.Path, symbol: str, header: list[str], lines: list[str]) -> pathlib.Path
+
+   Write <symbol>_RESERVOIR.inc.
+
+
+.. py:function:: write_reservoir_hydro(config: pybalmorel.weatheryear.config_models.ReservoirHydroConfig, year: int, output_folder: str | pathlib.Path = '.', gams_system_directory: str | None = None) -> dict[str, pandas.DataFrame]
+
+   Write the reservoir hydro overrides of the weather year into the scenario's data.
+
+   Reads the scenario's input data (Balmorel.load_incfiles, its cached
+   <scenario>_input_data.gdx if it exists) and the ENTSO-E csv's in
+   `config.entsoe_path`, downloading missing ones unless `config.download`
+   is off. Writes the overrides and hooks into <balmorel_path>/<scenario>/data
+   and the tables into <output_folder>/<curve_year>/reservoir_hydro.
+
+   :param config: The reservoir_hydro block of the weatheryear config.
+   :type config: ReservoirHydroConfig
+   :param year: The weather year, the default curve year.
+   :type year: int
+   :param output_folder: The weatheryear output folder.
+   :type output_folder: str | Path, optional
+   :param gams_system_directory: GAMS system directory.
+   :type gams_system_directory: str | None, optional
+
+   :returns: The curves, diagnostics, steps and volumes tables.
+   :rtype: dict[str, pd.DataFrame]
+
+

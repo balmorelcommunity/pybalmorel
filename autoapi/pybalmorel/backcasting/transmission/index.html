@@ -1,0 +1,549 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pybalmorel.backcasting.transmission &mdash; pybalmorel 1.6.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css_options.css?v=313b1874" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=72d88caf"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../../../../about.html" />
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="pybalmorel.backcasting.vre" href="../vre/index.html" />
+    <link rel="prev" title="pybalmorel.backcasting.thermal" href="../thermal/index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            pybalmorel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">pybalmorel</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../get_started.html">Get Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../preprocessing.html">Pre-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../execution.html">Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../postprocessing.html">Post-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../developing.html">Developing pybalmorel</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../about.html">About this code</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">pybalmorel</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../../index.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l4 current"><a class="reference internal" href="../index.html">pybalmorel.backcasting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../classes/index.html">pybalmorel.classes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../economics/index.html">pybalmorel.economics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../entsoe/index.html">pybalmorel.entsoe</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../formatting/index.html">pybalmorel.formatting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../iamc/index.html">pybalmorel.iamc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../interactive/index.html">pybalmorel.interactive</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../plotting/index.html">pybalmorel.plotting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../timeagg/index.html">pybalmorel.timeagg</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../utils/index.html">pybalmorel.utils</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../weatheryear/index.html">pybalmorel.weatheryear</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#classes">Classes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#package-contents">Package Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../eel_dashboard/index.html">eel_dashboard</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">pybalmorel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">pybalmorel</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">pybalmorel.backcasting</a></li>
+      <li class="breadcrumb-item active">pybalmorel.backcasting.transmission</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../_sources/autoapi/pybalmorel/backcasting/transmission/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pybalmorel.backcasting.transmission">
+<span id="pybalmorel-backcasting-transmission"></span><h1>pybalmorel.backcasting.transmission<a class="headerlink" href="#module-pybalmorel.backcasting.transmission" title="Link to this heading"></a></h1>
+<p>Transmission Availability</p>
+<p>Turn ENTSO-E’s transmission outage reports into weekly XKRATE overrides
+(XKRATE_ENTSOE.inc) for a Backcast: per direction of a canonical border and
+Backcast Calendar week, the mean over the week of the capacity the reports
+leave in service, capped at the Observed Flow Limit, as a share of that limit
+(see CONTEXT.md and docs/adr/0016).</p>
+<p>Only directions whose reports describe the whole border are rated: the
+largest capacity reported is at least half the Observed Flow Limit (smaller
+values describe a single line of the border), the border is not in Core’s
+flow-based market coupling, and observed flow did not exceed the reported
+capacity in a fifth or more of the outage hours. Every other direction keeps
+a rating of 1. Observed flows, a Validation Metric, never set a rating; they
+only decide once per direction whether its reports are credible.</p>
+<p>Created on 16.11.2026
+&#64;author: Mathias Berg Rosendal</p>
+<blockquote>
+<div><p>PostDoc at DTU Management (Energy Economics &amp; Modelling)</p>
+</div></blockquote>
+<section id="attributes">
+<h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.MINUTE" title="pybalmorel.backcasting.transmission.MINUTE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MINUTE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.MINUTES_PER_WEEK" title="pybalmorel.backcasting.transmission.MINUTES_PER_WEEK"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MINUTES_PER_WEEK</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.CORE_FLOW_BASED" title="pybalmorel.backcasting.transmission.CORE_FLOW_BASED"><code class="xref py py-obj docutils literal notranslate"><span class="pre">CORE_FLOW_BASED</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.MIN_REPORTED_SHARE" title="pybalmorel.backcasting.transmission.MIN_REPORTED_SHARE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MIN_REPORTED_SHARE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.MAX_EXCEEDED_SHARE" title="pybalmorel.backcasting.transmission.MAX_EXCEEDED_SHARE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_EXCEEDED_SHARE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.EXCEEDED_TOLERANCE_MW" title="pybalmorel.backcasting.transmission.EXCEEDED_TOLERANCE_MW"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EXCEEDED_TOLERANCE_MW</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.EXCEEDED_TOLERANCE_SHARE" title="pybalmorel.backcasting.transmission.EXCEEDED_TOLERANCE_SHARE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">EXCEEDED_TOLERANCE_SHARE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.NOT_OUTAGE_ASSETS" title="pybalmorel.backcasting.transmission.NOT_OUTAGE_ASSETS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">NOT_OUTAGE_ASSETS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.XKRATE_ENTSOE_INCLUDE" title="pybalmorel.backcasting.transmission.XKRATE_ENTSOE_INCLUDE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">XKRATE_ENTSOE_INCLUDE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.BORDER_COLUMNS" title="pybalmorel.backcasting.transmission.BORDER_COLUMNS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BORDER_COLUMNS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.load_transmission_outages" title="pybalmorel.backcasting.transmission.load_transmission_outages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">load_transmission_outages</span></code></a>(entsoe_data_path, year) → pandas.DataFrame</p></td>
+<td><p>ENTSO-E's transmission outage reports of <cite>year</cite>, with the zones and canonical border of each file.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.latest_events" title="pybalmorel.backcasting.transmission.latest_events"><code class="xref py py-obj docutils literal notranslate"><span class="pre">latest_events</span></code></a>(outages) → pandas.DataFrame</p></td>
+<td><p>The periods of the latest revision of every outage event, without cancelled or withdrawn events.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission._minute_index" title="pybalmorel.backcasting.transmission._minute_index"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_minute_index</span></code></a>(times, calendar_start, n_minutes, rounding) → numpy.ndarray</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.remaining_capacity" title="pybalmorel.backcasting.transmission.remaining_capacity"><code class="xref py py-obj docutils literal notranslate"><span class="pre">remaining_capacity</span></code></a>(events, year) → numpy.ndarray</p></td>
+<td><p>The capacity one direction's reports leave in service, per minute of the Backcast Calendar.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.weekly_ratings" title="pybalmorel.backcasting.transmission.weekly_ratings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">weekly_ratings</span></code></a>(remaining, limit) → numpy.ndarray</p></td>
+<td><p>The 52 weekly means of the remaining capacity, capped at the Observed Flow Limit, as a share of it.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.exceeded_share" title="pybalmorel.backcasting.transmission.exceeded_share"><code class="xref py py-obj docutils literal notranslate"><span class="pre">exceeded_share</span></code></a>(remaining, flow, year, tolerance) → tuple[int, float]</p></td>
+<td><p>The outage hours with observed flow, and the share of them in which flow exceeded the reported capacity.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.border_lines" title="pybalmorel.backcasting.transmission.border_lines"><code class="xref py py-obj docutils literal notranslate"><span class="pre">border_lines</span></code></a>(xkfx, year) → pandas.DataFrame</p></td>
+<td><p>The Balmorel lines with an XKFX in <cite>year</cite>, with their canonical border.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.transmission_ratings" title="pybalmorel.backcasting.transmission.transmission_ratings"><code class="xref py py-obj docutils literal notranslate"><span class="pre">transmission_ratings</span></code></a>(events, limits, flows, year[, ...]) → tuple[pandas.DataFrame, pandas.DataFrame]</p></td>
+<td><p>The weekly Transmission Availability of every direction whose reports describe its whole border.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.write_xkrate_override" title="pybalmorel.backcasting.transmission.write_xkrate_override"><code class="xref py py-obj docutils literal notranslate"><span class="pre">write_xkrate_override</span></code></a>(ratings, lines, scenario_data_path) → pybalmorel.classes.IncFile</p></td>
+<td><p>Write XKRATE_ENTSOE.inc with the weekly transmission ratings.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.check_xkrate_include" title="pybalmorel.backcasting.transmission.check_xkrate_include"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_xkrate_include</span></code></a>(xkrate_inc_path) → None</p></td>
+<td><p>Warn if the scenario's XKRATE.inc doesn't include XKRATE_ENTSOE.inc.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.backcasting.transmission.generate_transmission_availability" title="pybalmorel.backcasting.transmission.generate_transmission_availability"><code class="xref py py-obj docutils literal notranslate"><span class="pre">generate_transmission_availability</span></code></a>(...[, ...]) → pybalmorel.classes.IncFile | None</p></td>
+<td><p>Write XKRATE_ENTSOE.inc and the backcastoutput/transmission_availability*.csv tables for a scenario.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.MINUTE">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">MINUTE</span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.MINUTE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.MINUTES_PER_WEEK">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">MINUTES_PER_WEEK</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10080</span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.MINUTES_PER_WEEK" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.CORE_FLOW_BASED">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">CORE_FLOW_BASED</span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.CORE_FLOW_BASED" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.MIN_REPORTED_SHARE">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">MIN_REPORTED_SHARE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.5</span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.MIN_REPORTED_SHARE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.MAX_EXCEEDED_SHARE">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">MAX_EXCEEDED_SHARE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.2</span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.MAX_EXCEEDED_SHARE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.EXCEEDED_TOLERANCE_MW">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">EXCEEDED_TOLERANCE_MW</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">10.0</span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.EXCEEDED_TOLERANCE_MW" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.EXCEEDED_TOLERANCE_SHARE">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">EXCEEDED_TOLERANCE_SHARE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.02</span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.EXCEEDED_TOLERANCE_SHARE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.NOT_OUTAGE_ASSETS">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">NOT_OUTAGE_ASSETS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'(?i)\\boperational</span> <span class="pre">security\\b'</span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.NOT_OUTAGE_ASSETS" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.XKRATE_ENTSOE_INCLUDE">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">XKRATE_ENTSOE_INCLUDE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">&quot;$if</span> <span class="pre">EXIST</span> <span class="pre">'../data/XKRATE_ENTSOE.inc'</span> <span class="pre">$INCLUDE</span> <span class="pre">'../data/XKRATE_ENTSOE.inc';&quot;</span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.XKRATE_ENTSOE_INCLUDE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.BORDER_COLUMNS">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">BORDER_COLUMNS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['From',</span> <span class="pre">'To',</span> <span class="pre">'Limit',</span> <span class="pre">'Events',</span> <span class="pre">'Planned',</span> <span class="pre">'Forced',</span> <span class="pre">'LargestReported',</span> <span class="pre">'ReportedShare',...</span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.BORDER_COLUMNS" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.load_transmission_outages">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">load_transmission_outages</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entsoe_data_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.load_transmission_outages" title="Link to this definition"></a></dt>
+<dd><p>ENTSO-E’s transmission outage reports of <cite>year</cite>, with the zones and canonical border of each file.</p>
+<p>Files of an internal border, whose zones share a canonical region (e.g.
+the Italian zones), are left out.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>entsoe_data_path</strong> (<em>str</em><em> | </em><em>Path</em>) – Folder with the unavailability_of_transmission csv’s.</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The Backcast Year.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>The reports as fetch_annual_transmission_outages saves</dt><dd><p>them, plus ‘ZoneFrom’ and ‘ZoneTo’ (EIC codes) and ‘From’ and ‘To’
+(canonical regions). Empty if there are no files.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.latest_events">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">latest_events</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">outages</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.latest_events" title="Link to this definition"></a></dt>
+<dd><p>The periods of the latest revision of every outage event, without cancelled or withdrawn events.</p>
+<p>Exact duplicate rows are dropped first, as are time series of another
+direction than their file’s, periods without a capacity (the
+flow-based borders’ reports) and operational security limits
+(NOT_OUTAGE_ASSETS).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>outages</strong> (<em>pd.DataFrame</em>) – Output of load_transmission_outages.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>Columns ‘From’, ‘To’, ‘ZoneFrom’, ‘ZoneTo’, ‘Event’</dt><dd><p>(the report’s mRID), ‘Kind’ (‘Planned’ or ‘Forced’), ‘Start’,
+‘End’ (UTC), ‘Available’ (MW the border keeps in service) and
+‘Asset’, one row per period of an event.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission._minute_index">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">_minute_index</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">times</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">calendar_start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Timestamp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">n_minutes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rounding</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission._minute_index" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.remaining_capacity">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">remaining_capacity</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">events</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.remaining_capacity" title="Link to this definition"></a></dt>
+<dd><p>The capacity one direction’s reports leave in service, per minute of the Backcast Calendar.</p>
+<p>Overlapping events of one pair of zones take the smallest capacity. A
+direction of several pairs of zones (a canonical border spanning
+several ENTSO-E zones) sums them minute by minute, a pair without an
+event counting its largest reported capacity.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>events</strong> (<em>pd.DataFrame</em>) – The rows of latest_events for one direction.</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The Backcast Year.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>MW per minute, inf where no event is reported.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.weekly_ratings">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">weekly_ratings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">remaining</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limit</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.weekly_ratings" title="Link to this definition"></a></dt>
+<dd><p>The 52 weekly means of the remaining capacity, capped at the Observed Flow Limit, as a share of it.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>remaining</strong> (<em>np.ndarray</em>) – Output of remaining_capacity.</p></li>
+<li><p><strong>limit</strong> (<em>float</em>) – The direction’s Observed Flow Limit (MW), &gt; 0.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One rating per Backcast Calendar week, in [0, 1].</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.exceeded_share">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">exceeded_share</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">remaining</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flow</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.exceeded_share" title="Link to this definition"></a></dt>
+<dd><p>The outage hours with observed flow, and the share of them in which flow exceeded the reported capacity.</p>
+<p>An hour is an outage hour if an event is reported at its middle, and its
+capacity is the one reported then.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>remaining</strong> (<em>np.ndarray</em>) – Output of remaining_capacity.</p></li>
+<li><p><strong>flow</strong> (<em>pd.Series</em>) – Hourly observed flow (MW) of the direction, indexed by UTC time.</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The Backcast Year.</p></li>
+<li><p><strong>tolerance</strong> (<em>float</em>) – MW by which flow must exceed the capacity to count.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>The number of outage hours with flow, and the</dt><dd><p>share exceeded (NaN without any).</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[int, float]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.border_lines">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">border_lines</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xkfx</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.border_lines" title="Link to this definition"></a></dt>
+<dd><p>The Balmorel lines with an XKFX in <cite>year</cite>, with their canonical border.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>xkfx</strong> (<em>pd.DataFrame</em>) – XKFX from get_input, ending in (Y, IRRRE, IRRRI, Value).</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The Backcast Year.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>Columns ‘RegionFrom’, ‘RegionTo’, ‘From’, ‘To’</dt><dd><p>(canonical) and ‘Capacity’ (MW), without internal lines.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.transmission_ratings">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">transmission_ratings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">events</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">limits</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">flows</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_reported_share</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">MIN_REPORTED_SHARE</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_exceeded_share</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">MAX_EXCEEDED_SHARE</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.transmission_ratings" title="Link to this definition"></a></dt>
+<dd><p>The weekly Transmission Availability of every direction whose reports describe its whole border.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>events</strong> (<em>pd.DataFrame</em>) – Output of latest_events.</p></li>
+<li><p><strong>limits</strong> (<em>pd.Series</em>) – Observed Flow Limit (MW) per canonical (From, To),
+the XKFX summed over a border’s lines.</p></li>
+<li><p><strong>flows</strong> (<em>pd.DataFrame</em>) – Output of flows.load_entsoe_flows, for the
+credibility check only.</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The Backcast Year.</p></li>
+<li><p><strong>min_reported_share</strong> (<em>float</em><em>, </em><em>optional</em>) – The largest reported capacity
+must be at least this share of the limit. Defaults to MIN_REPORTED_SHARE.</p></li>
+<li><p><strong>max_exceeded_share</strong> (<em>float</em><em>, </em><em>optional</em>) – Flow may exceed the reported
+capacity in less than this share of the outage hours. Defaults to
+MAX_EXCEEDED_SHARE.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><dl class="simple">
+<dt>The ratings, with columns ‘From’,</dt><dd><p>’To’, ‘Season’ and ‘Rating’, of the rated directions; and one row
+per direction with a limit or with reports (BORDER_COLUMNS), saying
+why a direction is not rated.</p>
+</dd>
+</dl>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[pd.DataFrame, pd.DataFrame]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.write_xkrate_override">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">write_xkrate_override</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ratings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lines</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scenario_data_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../../classes/index.html#pybalmorel.classes.IncFile" title="pybalmorel.classes.IncFile"><span class="pre">pybalmorel.classes.IncFile</span></a></span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.write_xkrate_override" title="Link to this definition"></a></dt>
+<dd><p>Write XKRATE_ENTSOE.inc with the weekly transmission ratings.</p>
+<p>Every Balmorel line of a rated border direction gets its rating, in all
+52 weeks.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ratings</strong> (<em>pd.DataFrame</em>) – The ratings of transmission_ratings.</p></li>
+<li><p><strong>lines</strong> (<em>pd.DataFrame</em>) – Output of border_lines.</p></li>
+<li><p><strong>scenario_data_path</strong> (<em>str</em><em> | </em><em>Path</em>) – The scenario’s ‘data’ folder.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The saved IncFile instance.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="../../classes/index.html#pybalmorel.classes.IncFile" title="pybalmorel.classes.IncFile">IncFile</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.check_xkrate_include">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">check_xkrate_include</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xkrate_inc_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.check_xkrate_include" title="Link to this definition"></a></dt>
+<dd><p>Warn if the scenario’s XKRATE.inc doesn’t include XKRATE_ENTSOE.inc.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xkrate_inc_path</strong> (<em>str</em><em> | </em><em>Path</em>) – Path to the scenario’s XKRATE.inc.</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.backcasting.transmission.generate_transmission_availability">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.backcasting.transmission.</span></span><span class="sig-name descname"><span class="pre">generate_transmission_availability</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">balmorel_model_folder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scenario</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entsoe_data_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">gams_system_directory</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reload_input</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_reported_share</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">MIN_REPORTED_SHARE</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_exceeded_share</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">MAX_EXCEEDED_SHARE</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="../../classes/index.html#pybalmorel.classes.IncFile" title="pybalmorel.classes.IncFile"><span class="pre">pybalmorel.classes.IncFile</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.backcasting.transmission.generate_transmission_availability" title="Link to this definition"></a></dt>
+<dd><p>Write XKRATE_ENTSOE.inc and the backcastoutput/transmission_availability*.csv tables for a scenario.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>balmorel_model_folder</strong> (<em>str</em><em> | </em><em>Path</em>) – Top-level Balmorel folder (contains ‘base’).</p></li>
+<li><p><strong>scenario</strong> (<em>str</em>) – The scenario to write the override for.</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The Backcast Year.</p></li>
+<li><p><strong>entsoe_data_path</strong> (<em>str</em><em> | </em><em>Path</em>) – Folder with the outage reports and
+cross-border flows (from <cite>download</cite>).</p></li>
+<li><p><strong>gams_system_directory</strong> (<em>str</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – GAMS system directory.</p></li>
+<li><p><strong>reload_input</strong> (<em>bool</em><em>, </em><em>optional</em>) – Run ReadData again instead of reusing
+the cached input GDX. Defaults to False.</p></li>
+<li><p><strong>min_reported_share</strong> (<em>float</em><em>, </em><em>optional</em>) – See transmission_ratings.</p></li>
+<li><p><strong>max_exceeded_share</strong> (<em>float</em><em>, </em><em>optional</em>) – See transmission_ratings.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The saved IncFile instance, or None without outage reports.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="../../classes/index.html#pybalmorel.classes.IncFile" title="pybalmorel.classes.IncFile">IncFile</a> | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../thermal/index.html" class="btn btn-neutral float-left" title="pybalmorel.backcasting.thermal" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../vre/index.html" class="btn btn-neutral float-right" title="pybalmorel.backcasting.vre" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Mathias Berg Rosendal, Théodore Le Nalinec, Polyneikis Kanellas.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

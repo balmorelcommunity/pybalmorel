@@ -1,0 +1,477 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pybalmorel.entsoe.hydro_bid_curve &mdash; pybalmorel 1.6.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css_options.css?v=313b1874" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=72d88caf"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../../../../about.html" />
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="pybalmorel.entsoe.maps" href="../maps/index.html" />
+    <link rel="prev" title="pybalmorel.entsoe" href="../index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            pybalmorel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">pybalmorel</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../get_started.html">Get Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../preprocessing.html">Pre-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../execution.html">Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../postprocessing.html">Post-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../developing.html">Developing pybalmorel</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../about.html">About this code</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">pybalmorel</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../../index.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../../backcasting/index.html">pybalmorel.backcasting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../classes/index.html">pybalmorel.classes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../economics/index.html">pybalmorel.economics</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="../index.html">pybalmorel.entsoe</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../formatting/index.html">pybalmorel.formatting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../iamc/index.html">pybalmorel.iamc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../interactive/index.html">pybalmorel.interactive</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../plotting/index.html">pybalmorel.plotting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../timeagg/index.html">pybalmorel.timeagg</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../utils/index.html">pybalmorel.utils</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../weatheryear/index.html">pybalmorel.weatheryear</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#classes">Classes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#package-contents">Package Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../eel_dashboard/index.html">eel_dashboard</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">pybalmorel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">pybalmorel</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">pybalmorel.entsoe</a></li>
+      <li class="breadcrumb-item active">pybalmorel.entsoe.hydro_bid_curve</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../_sources/autoapi/pybalmorel/entsoe/hydro_bid_curve/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pybalmorel.entsoe.hydro_bid_curve">
+<span id="pybalmorel-entsoe-hydro-bid-curve"></span><h1>pybalmorel.entsoe.hydro_bid_curve<a class="headerlink" href="#module-pybalmorel.entsoe.hydro_bid_curve" title="Link to this heading"></a></h1>
+<p>Hydro Bid Curve</p>
+<p>Estimates the Hydro Bid Curve of reservoir hydro per bidding zone from one
+year of ENTSO-E hourly generation and day-ahead prices (see CONTEXT.md), and
+reads the weekly Reservoir Filling (ENTSO-E 16.1.D). Nothing here knows
+Balmorel; pybalmorel.weatheryear.reservoir_hydro turns the curves into
+Reservoir Steps (see ADR 0020).</p>
+<section id="method">
+<h2>Method<a class="headerlink" href="#method" title="Link to this heading"></a></h2>
+<p>Within a week the water value is roughly constant. Around it, a reservoir
+producer offers more water at higher prices, so within a week hydro output
+and price rise together along the producer’s bid curve. Per zone:</p>
+<ol class="arabic">
+<li><p>Hydro is ‘Hydro Water Reservoir’ where ENTSO-E reports it, else ‘Hydro
+Run-of-river and pondage’ (FI reports its regulated hydro there). Pumped
+storage is left out. Hours without hydro or price are dropped.</p></li>
+<li><p>Utilisation u = hydro / K, where K is the 99.9th percentile of hourly
+output.</p></li>
+<li><p>Within each week (Monday to Sunday, Brussels time), the hours’ hydro
+outputs are paired with the prices by rank: the i-th lowest output with
+the i-th lowest price (comonotone pairing). If output rises with price,
+this gives the bid curve the week’s hours trace out. It does so without
+the noise of hours in which something else (wind, cables, outages) moved
+the price. Where that assumption is weak, the pairing makes the curve
+steeper, hence the quality gate in 6.</p></li>
+<li><p>Price is regressed on week fixed effects plus dummies for N equal bands
+of u. A band’s coefficient is its price premium over the lowest band in
+the same week; the week effects absorb the water value. Bands with fewer
+than <cite>min_hours</cite> hours are left out.</p></li>
+<li><p>The band premia are made non-decreasing by isotonic regression, weighted
+by hours. Bands that were left out are then filled: linearly between
+estimated bands, flat beyond them (no slope without data).</p></li>
+<li><p>A zone passes if all three hold:
+- K &gt;= <cite>min_capacity</cite>;
+- the median within-week rank correlation of hydro and price is</p>
+<blockquote>
+<div><p>&gt;= <cite>min_rank_corr</cite>;</p>
+</div></blockquote>
+<ul class="simple">
+<li><p>at least 3 bands are estimated.</p></li>
+</ul>
+</li>
+</ol>
+<p>The curve is in nominal EUR/MWh of the year, above the lowest band. Like the
+rest of pybalmorel.entsoe it doesn’t depend on pybalmorel.backcasting, so
+converting it to the Price Year is left to the caller.</p>
+<p>Created on 15.12.2026, from Balmorel’s analysis/hydro_mc_curves.py
+&#64;author: Mathias Berg Rosendal</p>
+<blockquote>
+<div><p>PostDoc at DTU Management (Energy Economics &amp; Modelling)</p>
+</div></blockquote>
+</section>
+<section id="attributes">
+<h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve.RESERVOIR" title="pybalmorel.entsoe.hydro_bid_curve.RESERVOIR"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RESERVOIR</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve.PONDAGE" title="pybalmorel.entsoe.hydro_bid_curve.PONDAGE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PONDAGE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve.BID_CURVE_QUERIES" title="pybalmorel.entsoe.hydro_bid_curve.BID_CURVE_QUERIES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BID_CURVE_QUERIES</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve.FILLING_QUERY" title="pybalmorel.entsoe.hydro_bid_curve.FILLING_QUERY"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FILLING_QUERY</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve.TIME_ZONE" title="pybalmorel.entsoe.hydro_bid_curve.TIME_ZONE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TIME_ZONE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve.FIRST_FILLING_YEAR" title="pybalmorel.entsoe.hydro_bid_curve.FIRST_FILLING_YEAR"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FIRST_FILLING_YEAR</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve.all_zones" title="pybalmorel.entsoe.hydro_bid_curve.all_zones"><code class="xref py py-obj docutils literal notranslate"><span class="pre">all_zones</span></code></a>() → list[str]</p></td>
+<td><p>Every pybalmorel bidding zone, as Balmorel region names (e.g. NO2, FIN).</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve.entsoe_area" title="pybalmorel.entsoe.hydro_bid_curve.entsoe_area"><code class="xref py py-obj docutils literal notranslate"><span class="pre">entsoe_area</span></code></a>(region) → str</p></td>
+<td><p>The ENTSO-E area to query a Balmorel region's Reservoir Filling for (DE4-S -&gt; DE_LU).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve.fetch_bid_curve_data" title="pybalmorel.entsoe.hydro_bid_curve.fetch_bid_curve_data"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_bid_curve_data</span></code></a>(path, year, zones) → None</p></td>
+<td><p>Download the generation and day-ahead price csv's of <cite>zones</cite> that are</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve.fetch_reservoir_filling" title="pybalmorel.entsoe.hydro_bid_curve.fetch_reservoir_filling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_reservoir_filling</span></code></a>(path, years, codes) → None</p></td>
+<td><p>Download the Reservoir Filling csv's of the ENTSO-E areas <cite>codes</cite> for</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve.reservoir_filling" title="pybalmorel.entsoe.hydro_bid_curve.reservoir_filling"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reservoir_filling</span></code></a>(path, year, code) → pandas.Series | None</p></td>
+<td><p>Weekly Reservoir Filling (MWh) of ENTSO-E area <cite>code</cite> within <cite>year</cite>.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve.hydro_and_price" title="pybalmorel.entsoe.hydro_bid_curve.hydro_and_price"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hydro_and_price</span></code></a>(path, year, zone) → tuple[pandas.DataFrame | None, str]</p></td>
+<td><p>Hourly hydro output (MW, column 'h') and day-ahead price (nominal</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve._week_of" title="pybalmorel.entsoe.hydro_bid_curve._week_of"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_week_of</span></code></a>(index) → numpy.ndarray</p></td>
+<td><p>Monday-start week (its first day, local time) of each UTC hour.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve._comonotone" title="pybalmorel.entsoe.hydro_bid_curve._comonotone"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_comonotone</span></code></a>(h, p, week) → pandas.Series</p></td>
+<td><p>Hydro outputs re-paired with prices by rank within each week: each</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve._band_premia" title="pybalmorel.entsoe.hydro_bid_curve._band_premia"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_band_premia</span></code></a>(p, band, week, bands, min_hours) → tuple[pandas.Series, pandas.Series]</p></td>
+<td><p>Price premium of each utilisation band over the lowest estimated band,</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve._isotonic" title="pybalmorel.entsoe.hydro_bid_curve._isotonic"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_isotonic</span></code></a>(y, w) → numpy.ndarray</p></td>
+<td><p>Weighted least-squares non-decreasing fit (pool adjacent violators).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve._smooth" title="pybalmorel.entsoe.hydro_bid_curve._smooth"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_smooth</span></code></a>(premia, hours) → pandas.Series</p></td>
+<td><p>Non-decreasing curve over all bands, starting at 0: isotonic over the</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve._mean_step" title="pybalmorel.entsoe.hydro_bid_curve._mean_step"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_mean_step</span></code></a>(premia) → float</p></td>
+<td><p>Mean premium per band between the lowest and highest estimated band.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve._band_of" title="pybalmorel.entsoe.hydro_bid_curve._band_of"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_band_of</span></code></a>(h, capacity, bands) → pandas.Series</p></td>
+<td><p>The utilisation band (0 = lowest) of each output.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve.bid_curve" title="pybalmorel.entsoe.hydro_bid_curve.bid_curve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">bid_curve</span></code></a>(df, bands, min_hours[, quantile]) → tuple[pandas.Series, dict]</p></td>
+<td><p>The Hydro Bid Curve of one zone, in nominal EUR/MWh above the lowest of</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.hydro_bid_curve.hydro_bid_curves" title="pybalmorel.entsoe.hydro_bid_curve.hydro_bid_curves"><code class="xref py py-obj docutils literal notranslate"><span class="pre">hydro_bid_curves</span></code></a>(path, year[, zones, bands, ...]) → tuple[pandas.DataFrame, pandas.DataFrame]</p></td>
+<td><p>Hydro Bid Curves of <cite>zones</cite> from the ENTSO-E data of <cite>year</cite> in <cite>path</cite>.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve.RESERVOIR">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">RESERVOIR</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Hydro</span> <span class="pre">Water</span> <span class="pre">Reservoir'</span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve.RESERVOIR" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve.PONDAGE">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">PONDAGE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('Hydro</span> <span class="pre">Run-of-river</span> <span class="pre">and</span> <span class="pre">pondage',</span> <span class="pre">'Hydro</span> <span class="pre">Run-of-river</span> <span class="pre">and</span> <span class="pre">poundage')</span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve.PONDAGE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve.BID_CURVE_QUERIES">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">BID_CURVE_QUERIES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('generation',</span> <span class="pre">'day_ahead_prices')</span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve.BID_CURVE_QUERIES" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve.FILLING_QUERY">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">FILLING_QUERY</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'aggregate_water_reservoirs_and_hydro_storage'</span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve.FILLING_QUERY" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve.TIME_ZONE">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">TIME_ZONE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'Europe/Brussels'</span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve.TIME_ZONE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve.FIRST_FILLING_YEAR">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">FIRST_FILLING_YEAR</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2015</span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve.FIRST_FILLING_YEAR" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve.all_zones">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">all_zones</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve.all_zones" title="Link to this definition"></a></dt>
+<dd><p>Every pybalmorel bidding zone, as Balmorel region names (e.g. NO2, FIN).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve.entsoe_area">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">entsoe_area</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">region</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve.entsoe_area" title="Link to this definition"></a></dt>
+<dd><p>The ENTSO-E area to query a Balmorel region’s Reservoir Filling for (DE4-S -&gt; DE_LU).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve.fetch_bid_curve_data">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">fetch_bid_curve_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zones</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve.fetch_bid_curve_data" title="Link to this definition"></a></dt>
+<dd><p>Download the generation and day-ahead price csv’s of <cite>zones</cite> that are
+neither in <cite>path</cite> nor on its no-data list. Asks for the API key only if
+something is missing.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>) – Folder of the ENTSO-E csv’s.</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The year.</p></li>
+<li><p><strong>zones</strong> (<em>list</em><em>[</em><em>str</em><em>]</em>) – Zones as Balmorel region names.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve.fetch_reservoir_filling">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">fetch_reservoir_filling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">years</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">codes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve.fetch_reservoir_filling" title="Link to this definition"></a></dt>
+<dd><p>Download the Reservoir Filling csv’s of the ENTSO-E areas <cite>codes</cite> for
+<cite>years</cite> that are neither in <cite>path</cite> nor on its no-data list.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>) – Folder of the ENTSO-E csv’s.</p></li>
+<li><p><strong>years</strong> (<em>list</em><em>[</em><em>int</em><em>]</em>) – The years.</p></li>
+<li><p><strong>codes</strong> (<em>list</em><em>[</em><em>str</em><em>]</em>) – ENTSO-E areas, e.g. from entsoe_area.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve.reservoir_filling">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">reservoir_filling</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">code</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.Series</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve.reservoir_filling" title="Link to this definition"></a></dt>
+<dd><p>Weekly Reservoir Filling (MWh) of ENTSO-E area <cite>code</cite> within <cite>year</cite>.</p>
+<p>ENTSO-E stamps the week at Monday 00:00 Brussels time (Sunday 23:00 in the
+csv’s UTC), so the index is converted to Brussels time before anything
+takes its date or ISO week.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The positive weekly values, None without data.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>pd.Series | None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve.hydro_and_price">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">hydro_and_price</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zone</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve.hydro_and_price" title="Link to this definition"></a></dt>
+<dd><p>Hourly hydro output (MW, column ‘h’) and day-ahead price (nominal
+EUR/MWh, column ‘p’) of <cite>zone</cite>, indexed by UTC time, on the hours that
+have both. Also returns the production type used as hydro: reservoir
+where reported, else run-of-river and pondage. Returns (None, reason)
+without data.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve._week_of">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">_week_of</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">index</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DatetimeIndex</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve._week_of" title="Link to this definition"></a></dt>
+<dd><p>Monday-start week (its first day, local time) of each UTC hour.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve._comonotone">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">_comonotone</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">h</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">week</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.Series</span></span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve._comonotone" title="Link to this definition"></a></dt>
+<dd><p>Hydro outputs re-paired with prices by rank within each week: each
+hour gets the output of the same rank in the week as its price.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve._band_premia">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">_band_premia</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">p</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">band</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">week</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_hours</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.Series</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.Series</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve._band_premia" title="Link to this definition"></a></dt>
+<dd><p>Price premium of each utilisation band over the lowest estimated band,
+with week fixed effects, and the hours per band. Bands with fewer than
+<cite>min_hours</cite> hours are NaN; their hours are left out.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve._isotonic">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">_isotonic</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">y</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">w</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">numpy.ndarray</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">numpy.ndarray</span></span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve._isotonic" title="Link to this definition"></a></dt>
+<dd><p>Weighted least-squares non-decreasing fit (pool adjacent violators).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve._smooth">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">_smooth</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">premia</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hours</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.Series</span></span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve._smooth" title="Link to this definition"></a></dt>
+<dd><p>Non-decreasing curve over all bands, starting at 0: isotonic over the
+estimated bands, linear between them, flat beyond them.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve._mean_step">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">_mean_step</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">premia</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">float</span></span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve._mean_step" title="Link to this definition"></a></dt>
+<dd><p>Mean premium per band between the lowest and highest estimated band.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve._band_of">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">_band_of</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">h</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">capacity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.Series</span></span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve._band_of" title="Link to this definition"></a></dt>
+<dd><p>The utilisation band (0 = lowest) of each output.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve.bid_curve">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">bid_curve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_hours</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quantile</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.999</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.Series</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve.bid_curve" title="Link to this definition"></a></dt>
+<dd><p>The Hydro Bid Curve of one zone, in nominal EUR/MWh above the lowest of
+<cite>bands</cite> equal utilisation bands, and its diagnostics.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>df</strong> (<em>pd.DataFrame</em>) – Output of hydro_and_price.</p></li>
+<li><p><strong>bands</strong> (<em>int</em>) – Number of equal utilisation bands.</p></li>
+<li><p><strong>min_hours</strong> (<em>int</em>) – Hours a band needs to be estimated.</p></li>
+<li><p><strong>quantile</strong> (<em>float</em><em>, </em><em>optional</em>) – Quantile of hourly output taken as capacity K.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.hydro_bid_curve.hydro_bid_curves">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.hydro_bid_curve.</span></span><span class="sig-name descname"><span class="pre">hydro_bid_curves</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zones</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">10</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_hours</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">50</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_capacity</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">200.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_rank_corr</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">0.5</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">pandas.DataFrame</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.entsoe.hydro_bid_curve.hydro_bid_curves" title="Link to this definition"></a></dt>
+<dd><p>Hydro Bid Curves of <cite>zones</cite> from the ENTSO-E data of <cite>year</cite> in <cite>path</cite>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>) – Folder of the ENTSO-E csv’s (see fetch_bid_curve_data).</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The year of the hours.</p></li>
+<li><p><strong>zones</strong> (<em>list</em><em>[</em><em>str</em><em>] </em><em>| </em><em>None</em><em>, </em><em>optional</em>) – Zones as Balmorel region names; all by default.</p></li>
+<li><p><strong>bands</strong> (<em>int</em><em>, </em><em>optional</em>) – Number of equal utilisation bands.</p></li>
+<li><p><strong>min_hours</strong> (<em>int</em><em>, </em><em>optional</em>) – Hours a band needs to be estimated.</p></li>
+<li><p><strong>min_capacity</strong> (<em>float</em><em>, </em><em>optional</em>) – Hydro capacity K (MW) a zone needs to pass.</p></li>
+<li><p><strong>min_rank_corr</strong> (<em>float</em><em>, </em><em>optional</em>) – Median within-week rank correlation a zone needs to pass.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p>the curves in nominal EUR/MWh of <cite>year</cite> above the lowest band,
+one row per zone and one column per band (0 = lowest
+utilisation);</p></li>
+<li><p>per zone, its diagnostics and whether it passes the quality
+gate. Diagnostic prices are nominal EUR/MWh too.</p></li>
+</ul>
+</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[pd.DataFrame, pd.DataFrame]</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../index.html" class="btn btn-neutral float-left" title="pybalmorel.entsoe" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../maps/index.html" class="btn btn-neutral float-right" title="pybalmorel.entsoe.maps" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Mathias Berg Rosendal, Théodore Le Nalinec, Polyneikis Kanellas.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

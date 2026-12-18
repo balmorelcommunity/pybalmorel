@@ -1,0 +1,107 @@
+pybalmorel.backcasting.pricelevel
+=================================
+
+.. py:module:: pybalmorel.backcasting.pricelevel
+
+.. autoapi-nested-parse::
+
+   Price Level
+
+   Convert nominal historical prices into the backcast Price Year (€2016, see
+   CONTEXT.md and docs/adr/0009): deflate with the euro-area HICP and convert USD
+   with the Eurostat annual-average exchange rate.
+
+   The tables are bundled rather than fetched, so backcast inputs are
+   reproducible offline. Extend them once a year from:
+   - HICP: Eurostat prc_hicp_aind, geo=EA20, coicop=CP00, unit=INX_A_AVG (annual
+     average index, 2015=100). The same index as Balmorel's base data. Eurostat
+     discontinued the dataset with 2025 as its last year, so later years must be
+     chained on from its successor.
+   - EUR/USD: Eurostat ert_bil_eur_a, currency=USD, statinfo=AVG (USD per EUR)
+   Eurostat's own site no longer gives years before 2016 for prc_hicp_aind. The
+   DBnomics mirror of both datasets still does (api.db.nomics.world, series
+   Eurostat/prc_hicp_aind/A.INX_A_AVG.CP00.EA20 and
+   Eurostat/ert_bil_eur_a/A.AVG.NAC.USD); its values for 2012-2025 equal the
+   ones below, so it is the same series and base year.
+
+   Created on 15.10.2026
+   @author: Claude, Anthropic
+            Mathias Berg Rosendal, PostDoc at DTU Wind and Energy Systems
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   pybalmorel.backcasting.pricelevel.PRICE_YEAR
+   pybalmorel.backcasting.pricelevel.hicp_euro_area
+   pybalmorel.backcasting.pricelevel.usd_per_eur
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   pybalmorel.backcasting.pricelevel._lookup
+   pybalmorel.backcasting.pricelevel.deflator
+   pybalmorel.backcasting.pricelevel.eur_per_usd
+   pybalmorel.backcasting.pricelevel.to_price_year
+
+
+Module Contents
+---------------
+
+.. py:data:: PRICE_YEAR
+   :value: 2016
+
+
+.. py:data:: hicp_euro_area
+
+.. py:data:: usd_per_eur
+
+.. py:function:: _lookup(table: dict[int, float], year: int, table_name: str) -> float
+
+.. py:function:: deflator(year: int, price_year: int = PRICE_YEAR) -> float
+
+   Factor converting nominal euros of `year` into euros of `price_year`.
+
+   :param year: The year the nominal price was observed in.
+   :type year: int
+   :param price_year: Target currency year. Defaults to PRICE_YEAR (2016).
+   :type price_year: int, optional
+
+   :returns: Multiply a nominal `year` price by this to get a `price_year` price.
+   :rtype: float
+
+
+.. py:function:: eur_per_usd(year: int) -> float
+
+   Annual-average EUR per USD for `year` (nominal, before deflation).
+
+   :param year: The year of the exchange rate.
+   :type year: int
+
+   :returns: Multiply a USD price by this to get a nominal EUR price.
+   :rtype: float
+
+
+.. py:function:: to_price_year(nominal: float | pandas.Series | pandas.DataFrame, year: int, currency: str = 'EUR', price_year: int = PRICE_YEAR) -> float | pandas.Series | pandas.DataFrame
+
+   Convert a nominal price (scalar or pandas object) into `price_year` euros.
+
+   :param nominal: Nominal price(s) observed in `year`.
+   :type nominal: float | pd.Series | pd.DataFrame
+   :param year: The year the price(s) were observed in.
+   :type year: int
+   :param currency: 'EUR' or 'USD'. Defaults to 'EUR'.
+   :type currency: str, optional
+   :param price_year: Target currency year. Defaults to PRICE_YEAR (2016).
+   :type price_year: int, optional
+
+   :returns: The price(s) in `price_year` euros.
+   :rtype: float | pd.Series | pd.DataFrame
+
+

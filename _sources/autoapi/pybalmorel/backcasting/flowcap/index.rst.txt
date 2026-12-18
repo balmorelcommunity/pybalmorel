@@ -1,0 +1,149 @@
+pybalmorel.backcasting.flowcap
+==============================
+
+.. py:module:: pybalmorel.backcasting.flowcap
+
+.. autoapi-nested-parse::
+
+   Weekly Flow Cap
+
+   Turn ENTSO-E's observed cross-border flows into a weekly energy cap per
+   Balmorel line (XFLOWCAP_S.inc, read by Balmorel's xflowcap addon): per
+   direction of a canonical border and Backcast Calendar week, the mean observed
+   flow as a share of the Observed Flow Limit. Balmorel may then move at most the
+   week's observed energy across the border, in whichever hours it likes, within
+   the hourly capacity (XKFX times Transmission Availability).
+
+   This calibrates on a Validation Metric: a week's cross-border energy is
+   observed, not knowable for a prospective year, so weekly flow energy stops
+   being evidence of the model's trade (see CONTEXT.md and docs/adr/0017).
+
+   Created on 01.12.2026
+   @author: Mathias Berg Rosendal
+            PostDoc at DTU Management (Energy Economics & Modelling)
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   pybalmorel.backcasting.flowcap.MIN_HOURS_SHARE
+   pybalmorel.backcasting.flowcap.XFLOWCAP_SWITCH
+   pybalmorel.backcasting.flowcap.CAP_COLUMNS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   pybalmorel.backcasting.flowcap.weekly_mean_flows
+   pybalmorel.backcasting.flowcap.weekly_flow_caps
+   pybalmorel.backcasting.flowcap.write_xflowcap
+   pybalmorel.backcasting.flowcap.check_xflowcap_switch
+   pybalmorel.backcasting.flowcap.generate_weekly_flow_cap
+
+
+Module Contents
+---------------
+
+.. py:data:: MIN_HOURS_SHARE
+   :value: 0.5
+
+
+.. py:data:: XFLOWCAP_SWITCH
+   :value: "$if EXIST '../data/XFLOWCAP_S.inc' $Setglobal XFLOWCAP yes"
+
+
+.. py:data:: CAP_COLUMNS
+   :value: ['From', 'To', 'Season', 'Hours', 'MeanFlow', 'Limit', 'Share']
+
+
+.. py:function:: weekly_mean_flows(flows: pandas.DataFrame, year: int, min_hours_share: float = MIN_HOURS_SHARE) -> pandas.DataFrame
+
+   The mean observed flow per direction and Backcast Calendar week.
+
+   Negative values are read as 0, since a direction's flow is its own
+   gross flow. The mean is over the hours with data.
+
+   :param flows: Output of flows.load_entsoe_flows.
+   :type flows: pd.DataFrame
+   :param year: The Backcast Year.
+   :type year: int
+   :param min_hours_share: Weeks with data in fewer than
+                           this share of their hours are left out. Defaults to MIN_HOURS_SHARE.
+   :type min_hours_share: float, optional
+
+   :returns:
+
+             Columns 'From', 'To', 'Season', 'Hours' (with data) and
+                 'MeanFlow' (MW).
+   :rtype: pd.DataFrame
+
+
+.. py:function:: weekly_flow_caps(weekly: pandas.DataFrame, limits: pandas.Series) -> pandas.DataFrame
+
+   The weekly flow cap of every direction with an Observed Flow Limit and observed flows.
+
+   :param weekly: Output of weekly_mean_flows.
+   :type weekly: pd.DataFrame
+   :param limits: Observed Flow Limit (MW) per canonical (From, To),
+                  the XKFX summed over a border's lines.
+   :type limits: pd.Series
+
+   :returns: CAP_COLUMNS; 'Share' is the mean flow as a share of the limit.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: write_xflowcap(caps: pandas.DataFrame, lines: pandas.DataFrame, scenario_data_path: str | pathlib.Path) -> pybalmorel.classes.IncFile
+
+   Write XFLOWCAP_S.inc with the weekly flow caps.
+
+   Every Balmorel line of a capped border direction gets the direction's
+   share, so the lines' caps add up to the observed weekly energy.
+
+   :param caps: Output of weekly_flow_caps.
+   :type caps: pd.DataFrame
+   :param lines: Output of transmission.border_lines.
+   :type lines: pd.DataFrame
+   :param scenario_data_path: The scenario's 'data' folder.
+   :type scenario_data_path: str | Path
+
+   :returns: The saved IncFile instance.
+   :rtype: IncFile
+
+
+.. py:function:: check_xflowcap_switch(balopt_path: str | pathlib.Path) -> None
+
+   Warn if the scenario's balopt.opt never switches the xflowcap addon on.
+
+   :param balopt_path: Path to the scenario's balopt.opt.
+   :type balopt_path: str | Path
+
+
+.. py:function:: generate_weekly_flow_cap(balmorel_model_folder: str | pathlib.Path, scenario: str, year: int, entsoe_data_path: str | pathlib.Path, gams_system_directory: str | None = None, reload_input: bool = False, min_hours_share: float = MIN_HOURS_SHARE) -> pybalmorel.classes.IncFile | None
+
+   Write XFLOWCAP_S.inc and backcastoutput/weekly_flow_cap.csv for a scenario.
+
+   :param balmorel_model_folder: Top-level Balmorel folder (contains 'base').
+   :type balmorel_model_folder: str | Path
+   :param scenario: The scenario to write the caps for.
+   :type scenario: str
+   :param year: The Backcast Year.
+   :type year: int
+   :param entsoe_data_path: Folder with the cross-border flows (from `download`).
+   :type entsoe_data_path: str | Path
+   :param gams_system_directory: GAMS system directory.
+   :type gams_system_directory: str | None, optional
+   :param reload_input: Run ReadData again instead of reusing
+                        the cached input GDX. Defaults to False.
+   :type reload_input: bool, optional
+   :param min_hours_share: See weekly_mean_flows.
+   :type min_hours_share: float, optional
+
+   :returns: The saved IncFile instance, or None without observed flows.
+   :rtype: IncFile | None
+
+

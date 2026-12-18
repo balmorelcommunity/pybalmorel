@@ -1,0 +1,277 @@
+pybalmorel.backcasting.hydrostorage
+===================================
+
+.. py:module:: pybalmorel.backcasting.hydrostorage
+
+.. autoapi-nested-parse::
+
+   Hydro Storage
+
+   Compare the seasonal storage of Balmorel's hydro reservoirs with ENTSO-E's
+   weekly reservoir filling (16.1.D, 'aggregate_water_reservoirs_and_hydro_storage'),
+   and Balmorel's monthly generation per category with ENTSO-E's.
+
+   MainResults has no reservoir level, so the Reservoir Trajectory is rebuilt
+   from what a run reports. A week's inflow is WTRRSFLH x WTRRSVAR_S share x
+   reservoir capacity, as Balmorel's IHYINF_S. The week's release is the run's
+   HYDRO-RESERVOIRS generation. Their difference moves the level from one week
+   start to the next, as in QHYRSSEQ:
+
+       level(s+1) = level(s) + inflow(s) - release(s) - spill(s)
+
+   The start level is not reported either. QHYRSSEQ is cyclic, so a full year
+   spills sum(inflow - release):
+   - Without spill, every start level that keeps the trajectory inside the
+     HYRSDATA band (HYRSMINVOL to HYRSMAXVOL times the reservoir volume) at each
+     week start fits the run. The trajectory is drawn at the middle of that
+     range, and the range is kept as Low and High. Where the trajectory spans the
+     whole band, as on the continent, the range is a single level.
+   - With spill, the reservoir spills only when full: the trajectory is clipped
+     at the band's top, and the start level is the one that closes the cycle.
+
+   A rolling run fixes each week's start level to its full-year run's
+   (HYRSBB123=cont), so its trajectory is the full-year run's too.
+
+   Created on 03.12.2026
+   @author: Mathias Berg Rosendal
+            PostDoc at DTU Management (Energy Economics & Modelling)
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   pybalmorel.backcasting.hydrostorage.RESERVOIR_QUERY
+   pybalmorel.backcasting.hydrostorage.RESERVOIR_TECH_TYPE
+   pybalmorel.backcasting.hydrostorage.RESERVOIR_GDTYPE
+   pybalmorel.backcasting.hydrostorage.SPILL_TOLERANCE
+   pybalmorel.backcasting.hydrostorage.LEVEL_COLUMNS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   pybalmorel.backcasting.hydrostorage.season_labels
+   pybalmorel.backcasting.hydrostorage.load_observed_filling
+   pybalmorel.backcasting.hydrostorage.reservoir_inputs
+   pybalmorel.backcasting.hydrostorage.weekly_release
+   pybalmorel.backcasting.hydrostorage.reservoir_trajectory
+   pybalmorel.backcasting.hydrostorage.reservoir_levels
+   pybalmorel.backcasting.hydrostorage.level_summary
+   pybalmorel.backcasting.hydrostorage.monthly_generation
+   pybalmorel.backcasting.hydrostorage._grid
+   pybalmorel.backcasting.hydrostorage.plot_reservoir_levels
+   pybalmorel.backcasting.hydrostorage.plot_monthly_generation
+
+
+Module Contents
+---------------
+
+.. py:data:: RESERVOIR_QUERY
+   :value: 'aggregate_water_reservoirs_and_hydro_storage'
+
+
+.. py:data:: RESERVOIR_TECH_TYPE
+   :value: 'HYDRO-RESERVOIRS'
+
+
+.. py:data:: RESERVOIR_GDTYPE
+   :value: 'GHYRS'
+
+
+.. py:data:: SPILL_TOLERANCE
+   :value: 0.001
+
+
+.. py:data:: LEVEL_COLUMNS
+   :value: ['Region', 'Season', 'Inflow', 'Release', 'Spill', 'Level', 'Low', 'High', 'Lower', 'Upper', 'Observed']
+
+
+.. py:function:: season_labels(n: int = N_SEASONS) -> list[str]
+
+   S01 .. S<n>.
+
+
+.. py:function:: load_observed_filling(entsoe_data_path: str | pathlib.Path, year: int) -> pandas.DataFrame
+
+   ENTSO-E's stored energy at the start of each Backcast Calendar week, per canonical region.
+
+   ENTSO-E stamps a week's filling at Monday 00:00 Brussels time, an hour or
+   two before the Backcast Calendar's UTC week start, so a stamp belongs to
+   the nearest week start. Zero values are read as missing. Zones of one
+   canonical region are summed.
+
+   :param entsoe_data_path: Folder with the
+                            <year>_<zone>_aggregate_water_reservoirs_and_hydro_storage.csv's.
+   :type entsoe_data_path: str | Path
+   :param year: The Backcast Year.
+   :type year: int
+
+   :returns:
+
+             Index 'Region', columns S01..S53 (S53 is the start of
+                 the week after S52), stored energy in MWh.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: reservoir_inputs(gkfx: pandas.DataFrame, gdata: pandas.DataFrame, names: dict[float, str], wtrrsflh: pandas.DataFrame, wtrrsvar_s: pandas.DataFrame, hyrsmaxvol_g: pandas.DataFrame, hyrsdata: pandas.DataFrame, rrraaa: pandas.DataFrame, year: int) -> pandas.DataFrame
+
+   Weekly inflow and level band of every Balmorel reservoir area.
+
+   Reservoir technologies are those of GDTYPE GHYRS. Columns of the inputs
+   are taken by position, as get_input may name them after the raw GAMS domains.
+
+   :param gkfx: GKFX from get_input, ending in (Y, AAA, G, Value).
+   :type gkfx: pd.DataFrame
+   :param gdata: GDATA from get_input, ending in (G, GDATASET, Value).
+   :type gdata: pd.DataFrame
+   :param names: Output of thermal.acronym_names.
+   :type names: dict[float, str]
+   :param wtrrsflh: WTRRSFLH, ending in (AAA, Value).
+   :type wtrrsflh: pd.DataFrame
+   :param wtrrsvar_s: WTRRSVAR_S, ending in (AAA, SSS, Value).
+   :type wtrrsvar_s: pd.DataFrame
+   :param hyrsmaxvol_g: HYRSMAXVOL_G, ending in (AAA, G, Value).
+   :type hyrsmaxvol_g: pd.DataFrame
+   :param hyrsdata: HYRSDATA, ending in (AAA, HYRSDATASET, SSS, Value).
+   :type hyrsdata: pd.DataFrame
+   :param rrraaa: RRRAAA, ending in (RRR, AAA).
+   :type rrraaa: pd.DataFrame
+   :param year: The Backcast Year, the Y of GKFX.
+   :type year: int
+
+   :returns:
+
+             Columns 'Area', 'BalmorelRegion', 'Season', 'Inflow'
+                 (MWh in the week), 'Lower' and 'Upper' (MWh, the level band at the
+                 week's start; 0 to the volume where HYRSDATA has no value) and
+                 'Volume' (MWh), for every area with reservoir capacity.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: weekly_release(generation: pandas.DataFrame) -> pandas.DataFrame
+
+   Reservoir generation per area and week (MWh), from PRO_YCRAGFST.
+
+   A run that represents a week by fewer than 168 time steps (a full-year
+   run) is scaled up by 168 over its number of time steps.
+
+   :param generation: PRO_YCRAGFST of electricity with columns
+                      'Area', 'Season', 'Time', 'Technology' (the technology type) and
+                      'Value' (MWh per time step), as in balmorel_generation.csv.
+   :type generation: pd.DataFrame
+
+   :returns: Columns 'Area', 'Season' and 'Release'.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: reservoir_trajectory(inflow: numpy.ndarray, release: numpy.ndarray, lower: numpy.ndarray, upper: numpy.ndarray) -> pandas.DataFrame
+
+   The Reservoir Trajectory of one reservoir over a cyclic year (see the module docstring).
+
+   :param inflow: Inflow per week (MWh), n weeks.
+   :type inflow: np.ndarray
+   :param release: Release per week (MWh), n weeks.
+   :type release: np.ndarray
+   :param lower: Lowest level at each week start (MWh), n weeks.
+   :type lower: np.ndarray
+   :param upper: Highest level at each week start (MWh), n weeks.
+   :type upper: np.ndarray
+
+   :returns:
+
+             n + 1 rows, the level at each week start and at the end
+                 of the year: 'Level' (MWh), 'Low' and 'High' (the range of
+                 levels that fit the run), and 'Spill' (MWh in the week, NaN in the
+                 last row).
+   :rtype: pd.DataFrame
+
+
+.. py:function:: reservoir_levels(inputs: pandas.DataFrame, release: pandas.DataFrame, observed: pandas.DataFrame | None = None) -> pandas.DataFrame
+
+   Reservoir Trajectories per canonical region, next to ENTSO-E's filling.
+
+   Areas are summed per canonical region before the trajectory is rebuilt,
+   so a region spills only when its reservoirs are full together.
+
+   :param inputs: Output of reservoir_inputs.
+   :type inputs: pd.DataFrame
+   :param release: Output of weekly_release.
+   :type release: pd.DataFrame
+   :param observed: Output of
+                    load_observed_filling. Defaults to None.
+   :type observed: pd.DataFrame | None, optional
+
+   :returns:
+
+             Columns LEVEL_COLUMNS, one row per region and week start
+                 S01..S53, in MWh. Inflow, Release and Spill are those of the week
+                 starting there.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: level_summary(levels: pandas.DataFrame) -> pandas.DataFrame
+
+   Annual figures per region in TWh: inflow, release, spill, volume (top of band), and the
+   seasonal swing (highest minus lowest level) of Balmorel and ENTSO-E.
+
+
+.. py:function:: monthly_generation(generation: pandas.DataFrame) -> pandas.DataFrame
+
+   Monthly generation per region and category (TWh), from generation.csv.
+
+   Months are UTC calendar months of the Backcast Calendar's hours, so the
+   first and last months may be short.
+
+   :param generation: Columns 'Region', 'Technology', 'Time',
+                      'ENTSOE' and 'BALMOREL' (MWh per hour), as written by `format`.
+   :type generation: pd.DataFrame
+
+   :returns:
+
+             Columns 'Region', 'Technology', 'Month' (1-12),
+                 'ENTSOE' and 'BALMOREL'.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: _grid(n: int, columns: int = 5, height: float = 2.6) -> tuple[matplotlib.figure.Figure, numpy.ndarray]
+
+.. py:function:: plot_reservoir_levels(levels: pandas.DataFrame, year: int, title: str = '', style: str = 'light') -> tuple[matplotlib.figure.Figure, numpy.ndarray]
+
+   Small multiples of the Reservoir Trajectory against ENTSO-E's filling, per region with filling data.
+
+   :param levels: Output of reservoir_levels.
+   :type levels: pd.DataFrame
+   :param year: The Backcast Year, for the week start dates.
+   :type year: int
+   :param title: Figure title. Defaults to ''.
+   :type title: str, optional
+   :param style: 'light' or 'dark', see plot_style. Defaults to 'light'.
+   :type style: str, optional
+
+   :returns: The figure and its axes.
+   :rtype: tuple[Figure, np.ndarray]
+
+
+.. py:function:: plot_monthly_generation(monthly: pandas.DataFrame, by: str = 'Technology', category: str | None = None, style: str = 'light') -> tuple[matplotlib.figure.Figure, numpy.ndarray]
+
+   Small multiples of monthly generation, Balmorel against ENTSO-E.
+
+   :param monthly: Output of monthly_generation.
+   :type monthly: pd.DataFrame
+   :param by: 'Technology' for one panel per category summed over
+              regions, 'Region' for one panel per region of `category`. Defaults to 'Technology'.
+   :type by: str, optional
+   :param category: The category of the per-region panels. Defaults to None.
+   :type category: str | None, optional
+   :param style: 'light' or 'dark', see plot_style. Defaults to 'light'.
+   :type style: str, optional
+
+   :returns: The figure and its axes.
+   :rtype: tuple[Figure, np.ndarray]
+
+

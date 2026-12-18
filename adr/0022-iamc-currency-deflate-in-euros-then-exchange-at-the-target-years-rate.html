@@ -1,0 +1,192 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IAMC currency: deflate in euros, then exchange at the target year’s rate &mdash; pybalmorel 1.6.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/css_options.css?v=313b1874" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=72d88caf"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="The Sankey classifies MainResults with the IAMC Mapping Rules" href="0023-sankey-classifies-mainresults-with-the-iamc-mapping-rules.html" />
+    <link rel="prev" title="Convert to IAMC through a reader, Mapping Rules as data, and a bundled Definitions Snapshot" href="0021-iamc-conversion-through-a-reader-mapping-rules-and-a-definitions-snapshot.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pybalmorel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">pybalmorel</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../get_started.html">Get Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../preprocessing.html">Pre-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../execution.html">Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../postprocessing.html">Post-Processing</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../developing.html">Developing pybalmorel</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../developing.html#installing-pixi">Installing pixi</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../developing.html#architecture-decisions">Architecture Decisions</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="0001-ground-source-heat-pump-cop-excluded-from-weatheryear.html">Ground-source heat pump COP is excluded from the weatheryear pipeline</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0002-vectorize-symbol-to-df-with-gams-transfer.html">Vectorize symbol_to_df via gams.transfer instead of per-record iteration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0003-canonical-technology-identity-for-weatheryear-name-building.html">Derive GGG_renewable/INVDATASET_renewable/AAA_renewable names from one shared technology identity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0004-strict-validation-for-unrecognized-weatheryear-technologies.html">Fail loudly on unrecognized technologies; keep silently dropping known-excluded ones</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0005-observed-max-flow-not-ntc-for-backcasting.html">Use observed max flow, not NTC, as the transmission constraint for backcasting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0006-xkfx-override-file-not-regeneration.html">Generate XKFX overrides as a separate, non-destructive include file rather than regenerating XKFX.inc</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0007-split-entsoe-and-backcasting-packages.html">Split entsoe (generic ENTSO-E client) and backcasting (Balmorel validation) into separate packages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0008-backcast-calendar-utc.html">Backcast calendar uses UTC, not local time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0009-price-year-bundled-deflator-table.html">Bundle the Price Year deflator and exchange-rate tables instead of fetching or passing them</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0010-observed-flow-limit-percentile.html">Cap backcast transmission at a percentile of observed flow, not its maximum</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0011-absolute-hydro-flh-with-observed-fallback.html">Take the hydro inflow level from CorRES, with an observed long-term fallback</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0012-vre-level-from-observed-output.html">Scale weather-year VRE full-load hours to the backcast year’s observed output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0013-nuclear-availability-from-weekly-maximum-output.html">Rate nuclear per week from its highest observed output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0014-thermal-availability-from-capacity-and-outages.html">Rate thermal capacity from installed capacity and outages, not observed output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0015-demand-level-net-of-the-models-own-heating.html">Take the Demand Level net of the model’s own electric heating, iterated over runs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0016-transmission-availability-from-outage-reports.html">Rate transmission weekly from outage reports, not observed flows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0017-weekly-flow-cap-from-observed-flows.html">Cap each direction’s weekly flow at the observed weekly flow</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0018-reservoir-volume-and-level-band-from-observed-filling.html">Fit five regions’ reservoir volume and level band to the year’s observed filling</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0019-demand-profile-iterated-net-of-the-models-own-heating.html">Iterate the demand profile net of the model’s own electric heating, hour by hour</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0020-reservoir-hydro-as-a-weather-year-step.html">Reservoir hydro as one weather-year step, written as absolute overrides</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0021-iamc-conversion-through-a-reader-mapping-rules-and-a-definitions-snapshot.html">Convert to IAMC through a reader, Mapping Rules as data, and a bundled Definitions Snapshot</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">IAMC currency: deflate in euros, then exchange at the target year’s rate</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#considered-options">Considered options</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#consequences">Consequences</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="0023-sankey-classifies-mainresults-with-the-iamc-mapping-rules.html">The Sankey classifies MainResults with the IAMC Mapping Rules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0024-a-passed-optiflow-mapping-replaces-the-base-as-a-whole.html">A passed OptiFlow Mapping replaces the base as a whole</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0025-optional-input-data-splits-exogenous-demand-by-demand-user.html">Optional Input Data splits exogenous demand by Demand User, matched strictly to the results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0026-new-plant-parameters-are-means-over-what-balmorel-built.html">New-Plant Parameters are means over what Balmorel built, from the Input Data</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../about.html">About this code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../autoapi/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pybalmorel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../developing.html">Developing pybalmorel</a></li>
+      <li class="breadcrumb-item active">IAMC currency: deflate in euros, then exchange at the target year’s rate</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/adr/0022-iamc-currency-deflate-in-euros-then-exchange-at-the-target-years-rate.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="iamc-currency-deflate-in-euros-then-exchange-at-the-target-year-s-rate">
+<span id="iamc-currency-deflate-in-euros-then-exchange-at-the-target-years-rate"></span><h1>IAMC currency: deflate in euros, then exchange at the target year’s rate<a class="headerlink" href="#iamc-currency-deflate-in-euros-then-exchange-at-the-target-year-s-rate" title="Link to this heading"></a></h1>
+<p>Balmorel’s money is EUR_2016. The common definitions report prices in USD_2010. When <code class="docutils literal notranslate"><span class="pre">to_iamc</span></code> gets no <code class="docutils literal notranslate"><span class="pre">currency</span></code> worth, it converts with pybalmorel’s own price-level tables (<code class="docutils literal notranslate"><span class="pre">backcasting/pricelevel.py</span></code>, ADR 0009):</p>
+<ol class="arabic simple">
+<li><p>Bring EUR_2016 to the target year with the euro-area HICP.</p></li>
+<li><p>For USD, exchange at that year’s mean EUR/USD rate.</p></li>
+</ol>
+<p>One EUR_2016 is then worth 93.13 / 100.23 × 1.3257 = <strong>1.2318 USD_2010</strong>. We extended the tables back to 2010 for this.</p>
+<p>We chose this method for three reasons:</p>
+<ul class="simple">
+<li><p><strong>Euro inflation for euro costs.</strong> Balmorel’s costs are European, so euro inflation is what changed them. Exchanging once, in the year the IAMC unit names, keeps US inflation out of them.</p></li>
+<li><p><strong>The usual convention.</strong> It is how the World Bank builds its constant-USD series: the constant local-currency series is converted at the base year’s market rate. AMPERE, an earlier IAMC model-comparison project, also asked for base-year market rates.</p></li>
+<li><p><strong>One source.</strong> It uses the same method and tables as the backcast prices. Every year has one source, bundled and traceable.</p></li>
+</ul>
+<section id="considered-options">
+<h2>Considered options<a class="headerlink" href="#considered-options" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>The IAMC’s <code class="docutils literal notranslate"><span class="pre">iam_units</span></code> package</strong> (pyam’s <code class="docutils literal notranslate"><span class="pre">convert_unit</span></code>) has no EUR_2016. It has EUR only for 2000, 2005, 2010, 2020 and 2024, using the World Bank euro-area deflator. It links EUR and USD only after <code class="docutils literal notranslate"><span class="pre">configure_currency(&quot;EXC&quot;,</span> <span class="pre">&lt;year&gt;)</span></code>, with one exchange-rate year of 2005, 2010, 2015, 2020 or 2024.</p>
+<ul>
+<li><p>With the 2010 rate and EUR_2016 interpolated in its deflator, it gives 1.2205. That is the same method, with the GDP deflator in place of the HICP.</p></li>
+<li><p>We would have had to define EUR_2016 by hand and add a dependency, for a result within 1% of ours.</p></li>
+</ul>
+</li>
+<li><p><strong>Exchange at the 2016 rate, then deflate with US inflation to 2010</strong> gives 1.0067, 18% less. The gap is the real change in EUR/USD from 2010 to 2016 (1.3257 → 1.1069). This route applies US inflation to European costs. Using <code class="docutils literal notranslate"><span class="pre">iam_units</span></code> with the 2020 rate gives almost the same, 1.0119.</p></li>
+<li><p><strong>Purchasing power parity</strong> was rejected: prices of traded energy are compared at market rates.</p></li>
+</ul>
+</section>
+<section id="consequences">
+<h2>Consequences<a class="headerlink" href="#consequences" title="Link to this heading"></a></h2>
+<p>The choice of exchange-rate year moves every reported price and cost by up to about 20%, so other teams’ numbers may differ for this reason alone.</p>
+<p>A Conversion Note in each scenario gives the worth used and how it was found. A study that must match another convention passes <code class="docutils literal notranslate"><span class="pre">currency={&quot;USD_2010&quot;:</span> <span class="pre">&lt;worth&gt;}</span></code>, which beats the tables, with no code change.</p>
+<p>Eurostat’s own site no longer gives HICP years before 2016. The 2010 and 2011 values come from the DBnomics mirror of the same Eurostat series (geo EA20, the index ADR 0009 settled on); its values for 2012-2025 equal those already in the tables.</p>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="0021-iamc-conversion-through-a-reader-mapping-rules-and-a-definitions-snapshot.html" class="btn btn-neutral float-left" title="Convert to IAMC through a reader, Mapping Rules as data, and a bundled Definitions Snapshot" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="0023-sankey-classifies-mainresults-with-the-iamc-mapping-rules.html" class="btn btn-neutral float-right" title="The Sankey classifies MainResults with the IAMC Mapping Rules" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Mathias Berg Rosendal, Théodore Le Nalinec, Polyneikis Kanellas.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

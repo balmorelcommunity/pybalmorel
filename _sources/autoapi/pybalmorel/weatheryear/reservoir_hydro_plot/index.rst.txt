@@ -1,0 +1,179 @@
+pybalmorel.weatheryear.reservoir_hydro_plot
+===========================================
+
+.. py:module:: pybalmorel.weatheryear.reservoir_hydro_plot
+
+.. autoapi-nested-parse::
+
+   Reservoir Hydro Plots
+
+   Diagnostic plots of the reservoir_hydro step (see reservoir_hydro.py, ADR
+   0020), from the tables it writes to <output>/<year>/reservoir_hydro:
+
+   1. reservoir_steps_<year>: the final Reservoir Steps. One panel per stepped
+      area: the GOMVCOSTO VOM of each step against the step's slice of the
+      area's reservoir capacity (steps.csv), with the median curve of the
+      passing zones in grey for reference. Areas that fall back to the median
+      are marked.
+
+   2. hydro_bid_curve_hours_<region>_<year> (with --region): the hours behind a
+      region's Hydro Bid Curve. The ENTSO-E hours of the region's zone are
+      recomputed with pybalmorel.entsoe.hydro_bid_curve's own functions:
+      - top: every hour of the year (week x hour of week), coloured by the
+        utilisation band that the comonotone pairing gives it. Grey hours are
+        in the data but not used: their band has fewer than --min-hours hours
+        (left out of the regression), or their week has a single band (no
+        within-week contrast, so the week effect absorbs them). Blank hours
+        have no hydro or no price.
+      - bottom left: one week (--week, default the week whose rank correlation
+        is closest to the zone's median). Each hour keeps its price and is
+        moved to the hydro output of the same rank in the week.
+      - bottom right: all used hours, price minus the hour's week effect (the
+        week's lowest-band price level), in Price Year EUR on the VOM scale.
+        The regression's band premia are their band means; the staircase is
+        the GOMVCOSTO steps written for the region's area.
+      The hours are also written to hours_<zone>.csv next to the tables.
+
+   Where the region's zone fails the quality gate, Balmorel uses the median
+   curve and the zone's hours are not used; the figure says so and draws the
+   zone's own (rejected) curve dashed. Regions whose zone has no data (e.g.
+   TR) have no hours to show.
+
+   The recomputed curve is checked against curves.csv. A mismatch means the
+   curves were written with other steps/min_hours or other data.
+
+   Run from the weatheryear folder, after the reservoir_hydro step:
+       python -m pybalmorel.weatheryear.reservoir_hydro_plot 2023 --entsoe-path ../entsoedata
+       python -m pybalmorel.weatheryear.reservoir_hydro_plot 2023 --entsoe-path ../entsoedata -r NO2 -r FIN
+
+   Created on 15.12.2026, from Balmorel's analysis/plot_hydro_mc_curves.py
+   @author: Mathias Berg Rosendal
+            PostDoc at DTU Management (Energy Economics & Modelling)
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   pybalmorel.weatheryear.reservoir_hydro_plot.FONT_DIR
+   pybalmorel.weatheryear.reservoir_hydro_plot.RAMP
+   pybalmorel.weatheryear.reservoir_hydro_plot.HOURS_PER_WEEK
+   pybalmorel.weatheryear.reservoir_hydro_plot.QUANTILE
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   pybalmorel.weatheryear.reservoir_hydro_plot.set_font
+   pybalmorel.weatheryear.reservoir_hydro_plot.band_colours
+   pybalmorel.weatheryear.reservoir_hydro_plot.tidy
+   pybalmorel.weatheryear.reservoir_hydro_plot.save
+   pybalmorel.weatheryear.reservoir_hydro_plot.read_outputs
+   pybalmorel.weatheryear.reservoir_hydro_plot.stairs
+   pybalmorel.weatheryear.reservoir_hydro_plot.area_order
+   pybalmorel.weatheryear.reservoir_hydro_plot.gate_reason
+   pybalmorel.weatheryear.reservoir_hydro_plot.draw_curves
+   pybalmorel.weatheryear.reservoir_hydro_plot.find_areas
+   pybalmorel.weatheryear.reservoir_hydro_plot.zone_hours
+   pybalmorel.weatheryear.reservoir_hydro_plot.pick_week
+   pybalmorel.weatheryear.reservoir_hydro_plot.heatmap
+   pybalmorel.weatheryear.reservoir_hydro_plot.week_panel
+   pybalmorel.weatheryear.reservoir_hydro_plot.residual_panel
+   pybalmorel.weatheryear.reservoir_hydro_plot.draw_hours
+   pybalmorel.weatheryear.reservoir_hydro_plot.check_curve
+   pybalmorel.weatheryear.reservoir_hydro_plot.main
+
+
+Module Contents
+---------------
+
+.. py:data:: FONT_DIR
+
+.. py:data:: RAMP
+
+.. py:data:: HOURS_PER_WEEK
+   :value: 168
+
+
+.. py:data:: QUANTILE
+   :value: 0.999
+
+
+.. py:function:: set_font()
+
+.. py:function:: band_colours(style: str, bands: int) -> list
+
+.. py:function:: tidy(ax, tokens, grid_axis='y')
+
+.. py:function:: save(fig, path: pathlib.Path)
+
+.. py:function:: read_outputs(mc_path: pathlib.Path)
+
+   curves.csv, diagnostics.csv and steps.csv of a reservoir_hydro run,
+   and the VOM of step 1 (the run's lowest_vom).
+
+
+.. py:function:: stairs(area_steps: pandas.DataFrame) -> tuple[numpy.ndarray, numpy.ndarray]
+
+   Edges (share of the area's step capacity) and VOM of an area's steps.
+
+
+.. py:function:: area_order(steps: pandas.DataFrame) -> list[str]
+
+   Areas in the house region order (PRICE_DURATION_REGION_ORDER), by
+   region, else zone, else the zone's country; unknown ones last.
+
+
+.. py:function:: gate_reason(zone: str, diagnostics: pandas.DataFrame) -> str
+
+.. py:function:: draw_curves(curves, diagnostics, steps, lowest_vom, year, style)
+
+.. py:function:: find_areas(name: str, steps: pandas.DataFrame) -> pandas.DataFrame
+
+   The Reservoir Steps of the areas a region, zone or area name picks.
+
+
+.. py:function:: zone_hours(entsoe_path: pathlib.Path, year: int, zone: str, bands: int, min_hours: int)
+
+   The hourly data of `zone` as hydro_bid_curve uses it: one row per hour
+   with its week, utilisation, comonotone band, whether the regression uses
+   it, and its price minus the week effect (nominal, relative to the
+   curve's lowest band). Also the band premia, hours per band and the
+   smoothed curve (nominal), and a note on hours dropped for missing data.
+
+
+.. py:function:: pick_week(rank_corr: pandas.Series, week: str | None) -> pandas.Timestamp
+
+   The Monday of the week holding date `week`, else the week whose rank
+   correlation is closest to the median.
+
+
+.. py:function:: heatmap(ax, hourly, bands, colours, tokens, year)
+
+   Week x hour-of-week map of the bands; grey = not used, blank = no data.
+
+
+.. py:function:: week_panel(ax, hourly, monday, bands, colours, tokens)
+
+   One week: each hour moves from its own output to the output of the
+   same rank in the week (comonotone pairing), at its own price.
+
+
+.. py:function:: residual_panel(ax, data, area_steps, own, to_price_year, lowest_vom, bands, colours, tokens)
+
+   All used hours over their week effect against the final steps.
+
+
+.. py:function:: draw_hours(data, area_steps, diagnostics, lowest_vom, year, monday, min_hours, style)
+
+.. py:function:: check_curve(data, curves, zone, to_price_year, bands, min_hours)
+
+   Warn if the recomputed curve isn't the one in curves.csv.
+
+
+.. py:function:: main(year, regions, week, min_hours, entsoe_path, mc_path, plot_path, style, no_overview)
+

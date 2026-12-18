@@ -1,0 +1,670 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IAMC Reporting &mdash; pybalmorel 1.6.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/css_options.css?v=313b1874" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=72d88caf"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Sankey Diagrams" href="sankey.html" />
+    <link rel="prev" title="Validating a Backcast" href="validating_backcast.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pybalmorel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">pybalmorel</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../get_started.html">Get Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../preprocessing.html">Pre-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../execution.html">Execution</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../postprocessing.html">Post-Processing</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="overview.html">Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="map_plotting.html">Pybalmorel for Map Plotting</a></li>
+<li class="toctree-l2"><a class="reference internal" href="validating_backcast.html">Validating a Backcast</a></li>
+<li class="toctree-l2 current"><a class="current reference internal" href="#">IAMC Reporting</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#quick-start">Quick start</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#what-is-reported">What is reported</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#how-to-guides">How-to guides</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#name-the-iamc-scenarios">Name the IAMC Scenarios</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#limit-the-output-to-a-template">Limit the output to a Template</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#add-fuels-units-or-areas-the-shipped-rules-don-t-know">Add fuels, units or areas the shipped rules don’t know</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#split-final-energy-by-sector-with-input-data">Split final energy by sector with Input Data</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#report-capital-costs-efficiencies-and-investment-with-input-data">Report capital costs, efficiencies and investment with Input Data</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#report-optiflow-results">Report OptiFlow results</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#report-prices-in-another-currency">Report prices in another currency</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#leave-out-backup-units">Leave out backup units</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#update-the-iamc-definitions">Update the IAMC definitions</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="#how-it-works">How it works</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="sankey.html">Sankey Diagrams</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="../developing.html">Developing pybalmorel</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../about.html">About this code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../autoapi/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pybalmorel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../postprocessing.html">Post-Processing</a></li>
+      <li class="breadcrumb-item active">IAMC Reporting</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/postprocessing/iamc.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="iamc-reporting">
+<h1>IAMC Reporting<a class="headerlink" href="#iamc-reporting" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">pybalmorel.iamc</span></code> converts Balmorel results to the IAMC format that model
+intercomparisons ask for. Each row holds one model, scenario, country and
+IAMC Variable, with one column per year. Names and units follow the
+<a class="reference external" href="https://github.com/IAMconsortium/common-definitions">IAMC common definitions</a>.
+It reads <code class="docutils literal notranslate"><span class="pre">MainResults</span></code>, so it needs a GAMS installation.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>Once in the IAMC format, Balmorel scenarios can take part in model
+intercomparison projects and be submitted to the scenario databases that
+IPCC assessment reports draw on, such as the AR7 Scenarios Database. A set
+of scenarios along different emission pathways is the most useful, e.g.
+net zero by 2050, a later target and current policies.</p>
+</div>
+<section id="quick-start">
+<h2>Quick start<a class="headerlink" href="#quick-start" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pybalmorel</span><span class="w"> </span><span class="kn">import</span> <span class="n">MainResults</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pybalmorel.iamc</span><span class="w"> </span><span class="kn">import</span> <span class="n">write_iamc</span>
+
+<span class="n">results</span> <span class="o">=</span> <span class="n">MainResults</span><span class="p">([</span><span class="s1">'MainResults_SC1.gdx'</span><span class="p">,</span> <span class="s1">'MainResults_SC2.gdx'</span><span class="p">],</span> <span class="n">paths</span><span class="o">=</span><span class="s1">'path/to/results'</span><span class="p">,</span>
+                      <span class="n">system_directory</span><span class="o">=</span><span class="s1">'/opt/gams/53'</span><span class="p">)</span>
+<span class="n">data</span><span class="p">,</span> <span class="n">notes</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">to_iamc</span><span class="p">(</span><span class="s1">'Balmorel-DTU'</span><span class="p">)</span>
+<span class="n">write_iamc</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">notes</span><span class="p">,</span> <span class="s1">'balmorel_iamc.xlsx'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">to_iamc</span></code> takes the IAMC Model label and returns two tables:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">data</span></code> holds the IAMC data. Its columns are <code class="docutils literal notranslate"><span class="pre">Model</span></code>, <code class="docutils literal notranslate"><span class="pre">Scenario</span></code>, <code class="docutils literal notranslate"><span class="pre">Region</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Variable</span></code>, <code class="docutils literal notranslate"><span class="pre">Unit</span></code> and one per modelled year. Regions are countries, and
+values are in the units of the common definitions: EJ/yr, GW, Mt CO2/yr
+or USD_2010/GJ.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">notes</span></code> holds the Conversion Notes, in columns <code class="docutils literal notranslate"><span class="pre">Scenario</span></code>, <code class="docutils literal notranslate"><span class="pre">Region</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Variable</span></code> and <code class="docutils literal notranslate"><span class="pre">Note</span></code>. They say how numbers were made and what was left
+out: what went under <code class="docutils literal notranslate"><span class="pre">…|Other</span></code>, what backup units supplied, which parts
+of a total Balmorel doesn’t model, and where a commodity’s supply and
+demand don’t add up. The first notes are also printed during
+conversion. Read them before you submit.</p></li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">write_iamc</span></code> writes an .xlsx file with a <code class="docutils literal notranslate"><span class="pre">Data</span></code> sheet, the name submissions
+require, and a <code class="docutils literal notranslate"><span class="pre">notes</span></code> sheet, or a .csv file plus <code class="docutils literal notranslate"><span class="pre">&lt;name&gt;_notes.csv</span></code>.</p>
+<p>The how-to guides below cover the other arguments of <code class="docutils literal notranslate"><span class="pre">to_iamc</span></code>. The
+<a class="reference internal" href="../autoapi/pybalmorel/iamc/index.html"><span class="doc">API reference</span></a> lists them all.</p>
+</section>
+<section id="what-is-reported">
+<h2>What is reported<a class="headerlink" href="#what-is-reported" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p>Capacity and Secondary Energy of electricity, district heat and hydrogen,
+by Source and with or without CCS. IAMC calls district heat <code class="docutils literal notranslate"><span class="pre">Heat</span></code>.</p></li>
+<li><p>Capacity Additions of electricity, district heat and hydrogen: new
+installations per year (see below).</p></li>
+<li><p>Final Energy by carrier and by sector, with each sector’s total over all
+carriers, e.g. <code class="docutils literal notranslate"><span class="pre">Final</span> <span class="pre">Energy|Industry</span></code>. Balmorel’s results give the sector
+of carbon capture, of transport and of the areas below. With Input Data,
+they also give that of exogenous demand (see
+<a class="reference internal" href="#split-final-energy-by-sector-with-input-data">below</a>). A Conversion Note
+on each sector’s total says what it counts, and gives the final demand
+that no sector got.
+Heat that individual and industry areas make where it is used is not
+reported as heat, because the common definitions count only centralized
+heat under <code class="docutils literal notranslate"><span class="pre">Heat</span></code>. What those areas take in is reported instead, as Final
+Energy of <code class="docutils literal notranslate"><span class="pre">Residential</span> <span class="pre">and</span> <span class="pre">Commercial</span></code> (individual areas) or <code class="docutils literal notranslate"><span class="pre">Industry</span></code>
+(industry areas): the fuel their heat units burn, the electricity those
+units use, and the district heat the areas get net from district heating.
+Their emissions count as demand-side emissions.
+The heat demand of district heating areas counts under
+<code class="docutils literal notranslate"><span class="pre">Final</span> <span class="pre">Energy|Residential</span> <span class="pre">and</span> <span class="pre">Commercial|Heat</span></code>, and exogenous hydrogen
+demand under <code class="docutils literal notranslate"><span class="pre">Final</span> <span class="pre">Energy|Industry|Hydrogen</span></code>. Both are assumptions from
+DTU’s data: its industry heat demand is in industry areas, and its
+preprocessing fills Balmorel’s hydrogen demand with industry’s. That
+hydrogen includes any used as feedstock, which isn’t split out to
+<code class="docutils literal notranslate"><span class="pre">Final</span> <span class="pre">Energy|Non-Energy</span> <span class="pre">Use</span></code>. Pass your own <code class="docutils literal notranslate"><span class="pre">demand_categories</span></code> rows if
+your data differ.
+The transport add-on’s electricity counts under
+<code class="docutils literal notranslate"><span class="pre">Final</span> <span class="pre">Energy|Transportation|Electricity</span></code>. The hydrogen that its synthetic
+fuels are made of counts as liquids, under <code class="docutils literal notranslate"><span class="pre">Final</span> <span class="pre">Energy|Liquids|Hydrogen</span></code>
+and <code class="docutils literal notranslate"><span class="pre">Final</span> <span class="pre">Energy|Transportation|Liquids|Hydrogen</span></code>, not under
+<code class="docutils literal notranslate"><span class="pre">Final</span> <span class="pre">Energy|Hydrogen</span></code>.</p></li>
+<li><p>Primary Energy by Source and use. Nuclear and the non-biomass renewables
+count by what they make (direct equivalent).</p></li>
+<li><p>Emissions|CO2, Carbon Capture and Carbon Removal. <code class="docutils literal notranslate"><span class="pre">Carbon</span> <span class="pre">Capture</span></code> sums
+the CO2 captured by units and by direct air capture, and so do its parts
+such as <code class="docutils literal notranslate"><span class="pre">Carbon</span> <span class="pre">Capture|Energy|Supply</span></code>. The stored CO2,
+<code class="docutils literal notranslate"><span class="pre">Carbon</span> <span class="pre">Capture|Geological</span> <span class="pre">Storage</span></code>, is part of that, so it isn’t added
+again. <code class="docutils literal notranslate"><span class="pre">Carbon</span> <span class="pre">Removal</span></code> has no total.</p></li>
+<li><p>The emission intensity of electricity: its emissions per electricity made,
+<code class="docutils literal notranslate"><span class="pre">Emission</span> <span class="pre">Intensity|CO2|Energy|Supply|Electricity</span></code>. An intensity can’t be
+summed. To aggregate regions, divide their summed emissions by their summed
+electricity.</p></li>
+<li><p>Net exports of electricity and hydrogen between countries, under Trade.</p></li>
+<li><p>Prices of electricity, hydrogen and district heat, and the carbon price.</p></li>
+<li><p>With Input Data, the capital cost, efficiency and lifetime of the plants
+Balmorel built, and investment in energy supply (see
+<a class="reference internal" href="#report-capital-costs-efficiencies-and-investment-with-input-data">below</a>).</p></li>
+</ul>
+<p>Totals such as <code class="docutils literal notranslate"><span class="pre">Final</span> <span class="pre">Energy</span></code>, <code class="docutils literal notranslate"><span class="pre">Primary</span> <span class="pre">Energy</span></code> and <code class="docutils literal notranslate"><span class="pre">Emissions|CO2</span></code> count
+only what Balmorel models, so they can be lower than a whole-economy
+model’s. A Conversion Note says so. Variables whose definition reaches
+beyond what Balmorel models are left out. Capital costs and investment
+need Input Data, because MainResults holds only their annuities. Only
+modelled years are reported.</p>
+<p>Capacity Additions follow IAMC’s definition: new installations per year, not
+the net change in capacity. pybalmorel takes the rise in the capacity that
+Balmorel invested in (category <code class="docutils literal notranslate"><span class="pre">ENDOGENOUS</span></code> of <code class="docutils literal notranslate"><span class="pre">G_CAP_YCRAF</span></code>) since the
+previous model year, and divides it by the years between them. An investment
+therefore counts once, spread over those years, and nothing accumulates.
+Retirements are not subtracted; <code class="docutils literal notranslate"><span class="pre">Capacity|…</span></code> holds the capacity in place.
+Exogenous capacity is input data, so it adds nothing. The first model year of
+a Balmorel scenario has no year before it, so its additions are left empty.</p>
+</section>
+<section id="how-to-guides">
+<h2>How-to guides<a class="headerlink" href="#how-to-guides" title="Link to this heading"></a></h2>
+<section id="name-the-iamc-scenarios">
+<h3>Name the IAMC Scenarios<a class="headerlink" href="#name-the-iamc-scenarios" title="Link to this heading"></a></h3>
+<p>Each IAMC Scenario takes its Balmorel scenario’s name unless you pass
+<code class="docutils literal notranslate"><span class="pre">scenarios</span></code>. Balmorel scenarios can share a name if their years don’t
+overlap, e.g. one run per year:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">data</span><span class="p">,</span> <span class="n">notes</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">to_iamc</span><span class="p">(</span><span class="s1">'Balmorel-DTU'</span><span class="p">,</span> <span class="n">scenarios</span><span class="o">=</span><span class="p">{</span><span class="s1">'LTS_2030'</span><span class="p">:</span> <span class="s1">'NMSF2-LTS'</span><span class="p">,</span>
+                                                         <span class="s1">'LTS_2050'</span><span class="p">:</span> <span class="s1">'NMSF2-LTS'</span><span class="p">})</span>
+</pre></div>
+</div>
+</section>
+<section id="limit-the-output-to-a-template">
+<h3>Limit the output to a Template<a class="headerlink" href="#limit-the-output-to-a-template" title="Link to this heading"></a></h3>
+<p>Intercomparisons send a variable list, the Template. Pass it to report only
+the variables on its <code class="docutils literal notranslate"><span class="pre">Data</span></code> sheet, the ones the intercomparison’s database
+accepts. A Template without a <code class="docutils literal notranslate"><span class="pre">Data</span></code> sheet is read from its <code class="docutils literal notranslate"><span class="pre">Extended</span> <span class="pre">List</span></code>
+sheet instead. If it also has a <code class="docutils literal notranslate"><span class="pre">Region</span></code> sheet, a Conversion Note lists the
+regions it doesn’t.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">data</span><span class="p">,</span> <span class="n">notes</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">to_iamc</span><span class="p">(</span><span class="s1">'Balmorel-DTU'</span><span class="p">,</span> <span class="n">template</span><span class="o">=</span><span class="s1">'varlist.xlsx'</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Without a Template, every variable the results cover is reported.</p>
+</section>
+<section id="add-fuels-units-or-areas-the-shipped-rules-don-t-know">
+<span id="add-fuels-units-or-areas-the-shipped-rules-dont-know"></span><h3>Add fuels, units or areas the shipped rules don’t know<a class="headerlink" href="#add-fuels-units-or-areas-the-shipped-rules-don-t-know" title="Link to this heading"></a></h3>
+<p>The <a class="reference internal" href="#how-it-works">rule tables</a> decide which IAMC Variable each Balmorel
+name goes under. A fuel without a rule goes under <code class="docutils literal notranslate"><span class="pre">…|Other</span></code>, and a warning
+names it. To fix that, pass your own rows with <code class="docutils literal notranslate"><span class="pre">rules</span></code>, as a DataFrame or a
+CSV file per table:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
+<span class="n">rules</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="c1"># Fuel Category, how it counts as Primary Energy, and its Final Energy carrier</span>
+    <span class="s1">'fuels'</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span><span class="s1">'fuel'</span><span class="p">:</span> <span class="s1">'AMMONIA'</span><span class="p">,</span> <span class="s1">'category'</span><span class="p">:</span> <span class="s1">'Hydrogen'</span><span class="p">,</span> <span class="s1">'primary'</span><span class="p">:</span> <span class="s1">'no'</span><span class="p">,</span>
+                            <span class="s1">'carrier'</span><span class="p">:</span> <span class="s1">'Liquids|Hydrogen'</span><span class="p">}]),</span>
+    <span class="c1"># Units with '_CC' in their name capture CO2 (by default, units with 'CCS' do)</span>
+    <span class="s1">'mapping'</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span><span class="s1">'tech_type'</span><span class="p">:</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">'fuel'</span><span class="p">:</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">'commodity'</span><span class="p">:</span> <span class="s1">''</span><span class="p">,</span>
+                              <span class="s1">'unit_pattern'</span><span class="p">:</span> <span class="s1">'_CC(_|$)'</span><span class="p">,</span> <span class="s1">'segments'</span><span class="p">:</span> <span class="s1">'</span><span class="si">{category}</span><span class="s1">|w/ CCS'</span><span class="p">}]),</span>
+    <span class="c1"># Areas ending in '_IND' are industry areas</span>
+    <span class="s1">'areas'</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([{</span><span class="s1">'pattern'</span><span class="p">:</span> <span class="s1">'_IND$'</span><span class="p">,</span> <span class="s1">'area_kind'</span><span class="p">:</span> <span class="s1">'industry'</span><span class="p">}]),</span>
+<span class="p">}</span>
+<span class="n">data</span><span class="p">,</span> <span class="n">notes</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">to_iamc</span><span class="p">(</span><span class="s1">'Balmorel-DTU'</span><span class="p">,</span> <span class="n">rules</span><span class="o">=</span><span class="n">rules</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Your row replaces the shipped row with the same key, e.g. the same <code class="docutils literal notranslate"><span class="pre">fuel</span></code>.
+<code class="docutils literal notranslate"><span class="pre">mapping</span></code> rows have no key: yours are added and tried first. <code class="docutils literal notranslate"><span class="pre">optiflow</span></code>
+rows are different: they replace the base OptiFlow Mapping as a whole (see
+below). Then run <code class="docutils literal notranslate"><span class="pre">check_rules(rules=rules)</span></code>. It lists the rows whose IAMC Variables
+are not in the Definitions Snapshot.</p>
+</section>
+<section id="split-final-energy-by-sector-with-input-data">
+<h3>Split final energy by sector with Input Data<a class="headerlink" href="#split-final-energy-by-sector-with-input-data" title="Link to this heading"></a></h3>
+<p>Balmorel’s results sum exogenous demand over the Demand Users of the Input
+Data, e.g. households, industry and data centres. To report that demand by
+Final Energy Sector, e.g. <code class="docutils literal notranslate"><span class="pre">Final</span> <span class="pre">Energy|Residential|Electricity</span></code>, pass the
+Input Data the scenarios ran with: the <code class="docutils literal notranslate"><span class="pre">&lt;scenario&gt;_input_data.gdx</span></code> that
+Balmorel compiles. <code class="docutils literal notranslate"><span class="pre">Balmorel.load_incfiles</span></code> writes one to
+<code class="docutils literal notranslate"><span class="pre">&lt;scenario&gt;/model/</span></code>.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">data</span><span class="p">,</span> <span class="n">notes</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">to_iamc</span><span class="p">(</span><span class="s1">'Balmorel-DTU'</span><span class="p">,</span> <span class="n">input_data</span><span class="o">=</span><span class="s1">'base/model/base_input_data.gdx'</span><span class="p">)</span>
+<span class="c1"># or one file per Balmorel scenario</span>
+<span class="n">data</span><span class="p">,</span> <span class="n">notes</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">to_iamc</span><span class="p">(</span><span class="s1">'Balmorel-DTU'</span><span class="p">,</span> <span class="n">input_data</span><span class="o">=</span><span class="p">{</span><span class="s1">'SC1'</span><span class="p">:</span> <span class="s1">'SC1_input_data.gdx'</span><span class="p">,</span>
+                                                          <span class="s1">'SC2'</span><span class="p">:</span> <span class="s1">'SC2_input_data.gdx'</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>For this split, pybalmorel reads <code class="docutils literal notranslate"><span class="pre">DE</span></code> and <code class="docutils literal notranslate"><span class="pre">DH</span></code> from it
+(<a class="reference internal" href="../adr/0025-optional-input-data-splits-exogenous-demand-by-demand-user.html"><span class="std std-doc">ADR 0025</span></a>):</p>
+<ul class="simple">
+<li><p>Each region’s exogenous electricity is split by its Demand Users
+(<code class="docutils literal notranslate"><span class="pre">DEUSER</span></code>). Each user’s part is also reported under that user’s sectors.
+For example, <code class="docutils literal notranslate"><span class="pre">RESE</span></code>’s part counts under
+<code class="docutils literal notranslate"><span class="pre">Final</span> <span class="pre">Energy|Residential|Electricity</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Final</span> <span class="pre">Energy|Residential</span> <span class="pre">and</span> <span class="pre">Commercial|Electricity</span></code>.</p></li>
+<li><p>Each individual area’s use is split between <code class="docutils literal notranslate"><span class="pre">Residential</span></code> and
+<code class="docutils literal notranslate"><span class="pre">Commercial</span></code> by its heat Demand Users’ (<code class="docutils literal notranslate"><span class="pre">DHUSER</span></code>) shares. That use is the
+fuel its heat units burn, the electricity they use and the district heat
+the area gets. The area’s demand-side emissions are split the same way.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Residential</span> <span class="pre">and</span> <span class="pre">Commercial</span></code> is reported too, since the common
+definitions make it a sibling of the two, not their parent. It holds both,
+and the heat demand of district heating areas, which isn’t split: in DTU’s
+data, those areas have one Demand User, <code class="docutils literal notranslate"><span class="pre">RESH</span></code>, which holds all of it.</p></li>
+<li><p>Exogenous hydrogen stays under <code class="docutils literal notranslate"><span class="pre">Industry</span></code>, since it has no Demand Users.</p></li>
+</ul>
+<p>A region or area is split only where its users’ demand adds up to the
+results’ exogenous demand within 0.1%. Elsewhere it is reported as without
+Input Data, and a Conversion Note names it. So one file can serve several
+scenarios without giving one of them another’s split. Where Balmorel’s
+INDIVUSERS group shift moves heat demand between a region’s individual
+areas, an area’s users rarely add up. Those areas stay under
+<code class="docutils literal notranslate"><span class="pre">Residential</span> <span class="pre">and</span> <span class="pre">Commercial</span></code>. An area whose split could add no sector gets
+no note when its users don’t add up, e.g. an industry area, whose users all
+count under <code class="docutils literal notranslate"><span class="pre">Industry</span></code>, which its rows have already.</p>
+<p>Some versions of Balmorel’s output code give the transport add-on’s Demand
+Users (<code class="docutils literal notranslate"><span class="pre">TRANS_TRAINS</span></code>, <code class="docutils literal notranslate"><span class="pre">TRANS_BUS</span></code>, <code class="docutils literal notranslate"><span class="pre">TRANS_EV</span></code>) apart from <code class="docutils literal notranslate"><span class="pre">EXOGENOUS</span></code>, as
+<code class="docutils literal notranslate"><span class="pre">EXO_TRANS</span></code>. Where the results have it, a region’s users are compared with
+<code class="docutils literal notranslate"><span class="pre">EXOGENOUS</span></code> plus <code class="docutils literal notranslate"><span class="pre">EXO_TRANS</span></code>, and both are split by user. <code class="docutils literal notranslate"><span class="pre">EXO_TRANS</span></code> then
+counts under <code class="docutils literal notranslate"><span class="pre">Transportation</span></code> only through its users, e.g. <code class="docutils literal notranslate"><span class="pre">TRANS_EV</span></code> under
+<code class="docutils literal notranslate"><span class="pre">Transportation|Road</span></code>. Where the users don’t add up, <code class="docutils literal notranslate"><span class="pre">EXO_TRANS</span></code> stays
+under <code class="docutils literal notranslate"><span class="pre">Transportation</span></code> as without Input Data. Those versions of the output
+code leave <code class="docutils literal notranslate"><span class="pre">EXO_TRANS</span></code>’s distribution losses out of every demand category,
+about 5% of it in DTU’s data. A Conversion Note says so, as nothing
+reported is wrong but the results’ electricity demand falls short of its
+supply by those losses.</p>
+<p>Each sector’s total over all carriers, e.g. <code class="docutils literal notranslate"><span class="pre">Final</span> <span class="pre">Energy|Residential</span></code>, is
+reported with or without Input Data. Its Conversion Note says what it
+counts and gives, per carrier and year, the final demand that no sector got.
+A sector’s total can therefore be lower than a whole-economy model’s.</p>
+<p>The ‘demand_users’ rule table gives each Demand User its Final Energy
+Sectors. Its shipped rows fit DTU’s Balmorel data, and rest on these
+assumptions about it:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Demand User</p></th>
+<th class="head"><p>Reported under</p></th>
+<th class="head"><p>Assumed to hold</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RESE</span></code></p></td>
+<td><p>Residential</p></td>
+<td><p>Households’ electricity, close to Eurostat’s households. Balmorel also puts here the exogenous electricity that no other user holds.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">PII</span></code></p></td>
+<td><p>Industry</p></td>
+<td><p>Power-intensive industry only</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">DATACENTER</span></code></p></td>
+<td><p>Commercial</p></td>
+<td><p>Data centres</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">OTHER</span></code></p></td>
+<td><p>Other Sector</p></td>
+<td><p>Services, the rest of industry and agriculture together, which the data don’t split</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TRANS_TRAINS</span></code></p></td>
+<td><p>Transportation|Rail</p></td>
+<td><p>Electric trains</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TRANS_BUS</span></code></p></td>
+<td><p>Transportation|Bus</p></td>
+<td><p>Electric buses</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">TRANS_EV</span></code></p></td>
+<td><p>Transportation|Road</p></td>
+<td><p>The transport add-on’s electric vehicles, which Balmorel calls simple EVs, of any kind on roads</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">EV_DUMB</span></code></p></td>
+<td><p>Transportation</p></td>
+<td><p>Electric vehicles that charge without regard to prices</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">RESIDENTIAL</span></code> (heat)</p></td>
+<td><p>Residential</p></td>
+<td><p>Dwellings</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">TERTIARY</span></code> (heat)</p></td>
+<td><p>Commercial</p></td>
+<td><p>Services, which statistics call commercial and public services</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">IND-PHH</span></code>, <code class="docutils literal notranslate"><span class="pre">IND-PHM</span></code>, <code class="docutils literal notranslate"><span class="pre">IND-PHL</span></code>, <code class="docutils literal notranslate"><span class="pre">IND-SH</span></code> (heat)</p></td>
+<td><p>Industry</p></td>
+<td><p>Industry’s process heat at high, medium and low temperature, and its space heating. Industry areas are under Industry already, so these rows add nothing. They only keep a Conversion Note from saying these users have no row.</p></td>
+</tr>
+</tbody>
+</table>
+<p>With DTU’s data, <code class="docutils literal notranslate"><span class="pre">Commercial</span></code> is therefore small and <code class="docutils literal notranslate"><span class="pre">Other</span> <span class="pre">Sector</span></code> large,
+because services’ own electricity is in <code class="docutils literal notranslate"><span class="pre">OTHER</span></code>. The rows’ Conversion Notes
+say so.</p>
+<p>A Demand User without a row counts under its carrier only, and a Conversion
+Note gives its amounts. An individual area with such a heat user isn’t
+split. For other data, pass your own rows. Each replaces the shipped row
+with the same <code class="docutils literal notranslate"><span class="pre">commodity</span></code> and <code class="docutils literal notranslate"><span class="pre">demand_user</span></code>:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">rules</span> <span class="o">=</span> <span class="p">{</span><span class="s1">'demand_users'</span><span class="p">:</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">([</span>
+    <span class="p">{</span><span class="s1">'commodity'</span><span class="p">:</span> <span class="s1">'ELECTRICITY'</span><span class="p">,</span> <span class="s1">'demand_user'</span><span class="p">:</span> <span class="s1">'OTHER'</span><span class="p">,</span> <span class="s1">'sector'</span><span class="p">:</span> <span class="s1">'Commercial;Residential and Commercial'</span><span class="p">,</span>
+     <span class="s1">'emissions'</span><span class="p">:</span> <span class="s1">''</span><span class="p">,</span> <span class="s1">'note'</span><span class="p">:</span> <span class="s1">'Demand User OTHER: services only, in our data.'</span><span class="p">},</span>
+<span class="p">])}</span>
+<span class="n">data</span><span class="p">,</span> <span class="n">notes</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">to_iamc</span><span class="p">(</span><span class="s1">'Balmorel-DTU'</span><span class="p">,</span> <span class="n">input_data</span><span class="o">=</span><span class="s1">'base/model/base_input_data.gdx'</span><span class="p">,</span> <span class="n">rules</span><span class="o">=</span><span class="n">rules</span><span class="p">)</span>
+</pre></div>
+</div>
+<p>Separate several sectors with <code class="docutils literal notranslate"><span class="pre">;</span></code>. The header of
+<a class="reference external" href="https://github.com/Mathias157/pybalmorel/blob/master/src/pybalmorel/iamc/rule_tables/demand_users.csv">demand_users.csv</a>
+explains every column.</p>
+</section>
+<section id="report-capital-costs-efficiencies-and-investment-with-input-data">
+<h3>Report capital costs, efficiencies and investment with Input Data<a class="headerlink" href="#report-capital-costs-efficiencies-and-investment-with-input-data" title="Link to this heading"></a></h3>
+<p>The same Input Data (see <a class="reference internal" href="#split-final-energy-by-sector-with-input-data">above</a>)
+also give, per country and model year
+(<a class="reference internal" href="../adr/0026-new-plant-parameters-are-means-over-what-balmorel-built.html"><span class="std std-doc">ADR 0026</span></a>):</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">Capital</span> <span class="pre">Cost|…</span></code> (per kW), <code class="docutils literal notranslate"><span class="pre">Efficiency|…</span></code> (%) and <code class="docutils literal notranslate"><span class="pre">Lifetime|…</span></code> (years) of
+electricity, district heat and hydrogen plants. Balmorel offers many units
+under one IAMC Variable, of several sizes and vintages, so each value is
+the mean over the units Balmorel built, weighted by their Capacity
+Additions. The first model year has no Capacity Additions, so there the
+weight is all the capacity Balmorel invested in by then. A parent, e.g.
+<code class="docutils literal notranslate"><span class="pre">Capital</span> <span class="pre">Cost|Heat</span></code>, is the mean over all its units. Where Balmorel built
+nothing under a variable, it is left empty.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Investment|Energy</span> <span class="pre">Supply|…</span></code>: Capacity Additions times their capital cost,
+per year, plus investment in electricity storage and transmission lines.
+<code class="docutils literal notranslate"><span class="pre">Investment|Energy</span> <span class="pre">Supply</span></code> is the sum of its electricity, heat and
+hydrogen parts. Plain <code class="docutils literal notranslate"><span class="pre">Investment</span></code> counts the whole economy, so it is not
+reported.</p></li>
+</ul>
+<p>pybalmorel reads GDATA’s <code class="docutils literal notranslate"><span class="pre">GDINVCOST0</span></code>, <code class="docutils literal notranslate"><span class="pre">GDFE</span></code>, <code class="docutils literal notranslate"><span class="pre">GDCB</span></code>, <code class="docutils literal notranslate"><span class="pre">GDLIFETIME</span></code> and
+<code class="docutils literal notranslate"><span class="pre">GDSTOHUNLD</span></code>, and <code class="docutils literal notranslate"><span class="pre">GINVCOST</span></code>, <code class="docutils literal notranslate"><span class="pre">GEFFRATE</span></code> and <code class="docutils literal notranslate"><span class="pre">XINVCOST</span></code> where the file has
+them. <code class="docutils literal notranslate"><span class="pre">GINVCOST</span></code> replaces a unit’s cost in an area where it is above 0, and
+<code class="docutils literal notranslate"><span class="pre">GEFFRATE</span></code> scales its efficiency, as in Balmorel.</p>
+<ul class="simple">
+<li><p>A unit that makes several commodities counts under one. Combined heat and
+power plants count under electricity, with their cost per kW of
+electricity. Electrolysers that also make heat count under hydrogen, with
+their cost per kW of hydrogen.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">Heat</span></code> is district heat, as for Capacity.</p></li>
+<li><p>A back-pressure plant’s efficiency is its electrical efficiency, GDFE
+times Cb/(1 + Cb). An extraction plant’s is GDFE, its electrical
+efficiency without heat.</p></li>
+<li><p>Heat pumps give their coefficient of performance, so above 100%. Wind,
+solar, hydro and waste heat have no efficiency.</p></li>
+<li><p>Storage counts its energy: its Capacity Additions times its hours of
+storage times its cost per MWh.</p></li>
+<li><p>Half of a transmission line’s investment counts for the country at each
+end, as Balmorel’s objective charges it.</p></li>
+<li><p>A unit without an investment cost counts as costing 0, and a Conversion
+Note names it. Investment in heat and hydrogen storage and in hydrogen
+pipelines is not reported, with a Conversion Note.</p></li>
+</ul>
+<p>Capital costs and lifetimes leave no trace in the results, so nothing shows
+whether they are the ones the results were made with. Efficiencies do:
+for each unit that makes one commodity, its output over its fuel input must
+match GDFE times GEFFRATE within 0.1%. Where one doesn’t, the four families
+are left empty in that model year, and a Conversion Note says why. GDATA is
+the same in every model year, so another run’s Input Data fail in every year
+where the units they differ in can be checked, while a year whose results
+don’t add up, such as a model year that wasn’t optimised, fails only there.
+Where GDATA lacks a unit Balmorel built, none of the four families is
+reported for that Balmorel scenario, in any model year. Otherwise a note
+names the file the values come from. Make sure it is the one the results
+were made with.</p>
+</section>
+<section id="report-optiflow-results">
+<h3>Report OptiFlow results<a class="headerlink" href="#report-optiflow-results" title="Link to this heading"></a></h3>
+<p>For a run linked to the OptiFlow add-on, <code class="docutils literal notranslate"><span class="pre">to_iamc</span></code> reads
+<code class="docutils literal notranslate"><span class="pre">Optiflow_&lt;MainResults</span> <span class="pre">file&gt;</span></code> from the folder of each MainResults file. To
+read another file, pass it per Balmorel scenario with <code class="docutils literal notranslate"><span class="pre">optiflow</span></code>.</p>
+<p>OptiFlow designs differ between studies. An <strong>OptiFlow Mapping</strong> says how
+the results of one design are reported. pybalmorel ships the Mapping of the
+newest design, that of Fristed (2027), as the <strong>base OptiFlow Mapping</strong>.
+<code class="docutils literal notranslate"><span class="pre">to_iamc</span></code> uses it when you pass none. A Conversion Note then says so, and
+lists what the rows that match no flow would have reported. Many unmatched
+rows mean your study has another design.</p>
+<p>The base Mapping reports the fuel that ships and aircraft take in under
+<code class="docutils literal notranslate"><span class="pre">Final</span> <span class="pre">Energy|Bunkers</span></code>, the CO2 that OptiFlow captures and stores, and the
+heat and electricity that direct air capture uses. It reports the electricity
+that OptiFlow uses to compress CO2 under
+<code class="docutils literal notranslate"><span class="pre">Final</span> <span class="pre">Energy|Carbon</span> <span class="pre">Management|Carbon</span> <span class="pre">Capture</span> <span class="pre">and</span> <span class="pre">Storage|Electricity</span></code>,
+beside what Balmorel’s CCS units use. This covers all the CO2 that OptiFlow
+collects, including CO2 that is made into fuel. It also counts Primary
+Energy:</p>
+<ul class="simple">
+<li><p>The biomass that OptiFlow’s biofuel plants and digesters take in, by what
+they make: <code class="docutils literal notranslate"><span class="pre">Primary</span> <span class="pre">Energy|Biomass|Liquids</span></code> and <code class="docutils literal notranslate"><span class="pre">Primary</span> <span class="pre">Energy|Biomass|Gases</span></code>.</p></li>
+<li><p>The fossil fuel that ships and aircraft burn, at the point where they burn
+it: <code class="docutils literal notranslate"><span class="pre">Primary</span> <span class="pre">Energy|Oil|Liquids</span></code> and <code class="docutils literal notranslate"><span class="pre">Primary</span> <span class="pre">Energy|Gas|Gases</span></code>. OptiFlow
+buys this fuel already refined, so what refining loses is not counted.</p></li>
+</ul>
+<p>These amounts count towards the totals too, such as
+<code class="docutils literal notranslate"><span class="pre">Primary</span> <span class="pre">Energy|Biomass|w/o</span> <span class="pre">CCS</span></code>, <code class="docutils literal notranslate"><span class="pre">Primary</span> <span class="pre">Energy|Fossil</span></code> and <code class="docutils literal notranslate"><span class="pre">Primary</span> <span class="pre">Energy</span></code>.</p>
+<p>It also reports the fuel that OptiFlow’s plants make, where it leaves the
+plants and before it is moved between countries:</p>
+<ul class="simple">
+<li><p>Liquid fuels under <code class="docutils literal notranslate"><span class="pre">Secondary</span> <span class="pre">Energy|Liquids</span></code>: from biomass (Fischer-Tropsch
+diesel and jet fuel, pyrolysis oil and methanol) under
+<code class="docutils literal notranslate"><span class="pre">Secondary</span> <span class="pre">Energy|Liquids|Biomass</span></code>, and from hydrogen (ammonia, methanol and
+Fischer-Tropsch fuel) under <code class="docutils literal notranslate"><span class="pre">Secondary</span> <span class="pre">Energy|Liquids|Hydrogen</span></code>.</p></li>
+<li><p>Biomethane under <code class="docutils literal notranslate"><span class="pre">Secondary</span> <span class="pre">Energy|Gases</span></code> and <code class="docutils literal notranslate"><span class="pre">Secondary</span> <span class="pre">Energy|Gases|Biomass</span></code>.</p></li>
+</ul>
+<p>A plant that adds hydrogen to biomass or biogas, such as methanation, counts
+as making all of its fuel from biomass.</p>
+<p>For another design, write your own Mapping. It replaces the base one as a
+whole: none of the base rows apply. Each row matches flows by
+<code class="docutils literal notranslate"><span class="pre">from_process</span></code>, <code class="docutils literal notranslate"><span class="pre">to_process</span></code> and <code class="docutils literal notranslate"><span class="pre">flow</span></code>, which are regular expressions, and
+gives them a <code class="docutils literal notranslate"><span class="pre">role</span></code>. For example, a CSV file <code class="docutils literal notranslate"><span class="pre">optiflow_mystudy.csv</span></code>:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>from_process,to_process,flow,role,pool,unit,factor,variable,removal,emissions,note,sector
+CO2_Source_Biogen,CO2,CO2_FLOW,balmorel,CO2,Mt CO2,,,,,,
+CO2_DAC_.*,CO2,CO2_FLOW,capture,CO2,Mt CO2,,Carbon Capture|Direct Air Capture,Carbon Removal|Geological Storage|Direct Air Capture,Emissions|CO2|Other Capture and Removal,,
+CO2,CO2_SEQUESTRATION,CO2_FLOW,store,CO2,Mt CO2,,,,,,
+CO2,CO2_SEQUESTRATION,CO2_FLOW,report,,Mt CO2,,Carbon Capture|Geological Storage,,,,
+.*_Eff,Sea_fuels_sum,,report,,PJ,,Final Energy|Bunkers|International Shipping,,,All shipping is counted as international.,
+HeatBuffer_GJ,CO2_DAC_.*,HEATFLOW_GJ,report,,PJ,,Final Energy|Heat,,,,Carbon Management|Direct Air Capture
+</pre></div>
+</div>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">data</span><span class="p">,</span> <span class="n">notes</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">to_iamc</span><span class="p">(</span><span class="s1">'Balmorel-DTU'</span><span class="p">,</span> <span class="n">rules</span><span class="o">=</span><span class="p">{</span><span class="s1">'optiflow'</span><span class="p">:</span> <span class="s1">'optiflow_mystudy.csv'</span><span class="p">},</span>
+                              <span class="n">optiflow</span><span class="o">=</span><span class="p">{</span><span class="s1">'SC1'</span><span class="p">:</span> <span class="s1">'other/folder/Optiflow_MainResults_SC1.gdx'</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>These rows do the following:</p>
+<ul class="simple">
+<li><p>They put two kinds of CO2 into one pool, <code class="docutils literal notranslate"><span class="pre">CO2</span></code>: the biogenic CO2 that
+Balmorel’s units capture (<code class="docutils literal notranslate"><span class="pre">balmorel</span></code>) and the CO2 that direct air capture
+takes in (<code class="docutils literal notranslate"><span class="pre">capture</span></code>).</p></li>
+<li><p>The flow to sequestration (<code class="docutils literal notranslate"><span class="pre">store</span></code>) gives the pool’s stored share. Only
+that share counts as Carbon Removal.</p></li>
+<li><p>Ship fuel is reported as bunkers.</p></li>
+<li><p>The heat that direct air capture uses is reported under
+<code class="docutils literal notranslate"><span class="pre">Final</span> <span class="pre">Energy|Heat</span></code>. The <code class="docutils literal notranslate"><span class="pre">sector</span></code> column also reports it under
+<code class="docutils literal notranslate"><span class="pre">Final</span> <span class="pre">Energy|Carbon</span> <span class="pre">Management|…</span></code>.</p></li>
+</ul>
+<p>To change a few rows of the base design, copy
+<a class="reference external" href="https://github.com/Mathias157/pybalmorel/blob/master/src/pybalmorel/iamc/rule_tables/optiflow_base.csv">optiflow_base.csv</a>,
+edit it and pass the copy.</p>
+<p>Some flows are the same in every design, because the add-on itself names
+them: the heat and electricity OptiFlow gives to Balmorel through its
+<code class="docutils literal notranslate"><span class="pre">HeatBuffer</span></code> and <code class="docutils literal notranslate"><span class="pre">ElecBuffer</span></code>. pybalmorel reports these with its own rows,
+whichever Mapping applies. Your Mapping must not report them again, since
+every row applies to every flow it matches.</p>
+<p>When OptiFlow makes the transport fuels, the transport add-on must not ask
+for the same fuels as hydrogen (<code class="docutils literal notranslate"><span class="pre">ENDO_OTHERTRANS</span></code>). Change the add-on’s
+settings for such runs. Otherwise the fuels count twice: once as the hydrogen
+under <code class="docutils literal notranslate"><span class="pre">Final</span> <span class="pre">Energy|Liquids|Hydrogen</span></code>, and once as what OptiFlow reports.
+<code class="docutils literal notranslate"><span class="pre">to_iamc</span></code> doesn’t check this.</p>
+<p>If no row of the Mapping brings the CO2 Balmorel’s units capture into a
+pool, that CO2 has no stored share. The emissions and removal that depend on
+it are then left empty. The header of
+<a class="reference external" href="https://github.com/Mathias157/pybalmorel/blob/master/src/pybalmorel/iamc/rule_tables/optiflow.csv">optiflow.csv</a>
+explains every role and column.</p>
+</section>
+<section id="report-prices-in-another-currency">
+<h3>Report prices in another currency<a class="headerlink" href="#report-prices-in-another-currency" title="Link to this heading"></a></h3>
+<p>Balmorel’s money is EUR_2016, and the common definitions use USD_2010.
+pybalmorel converts with its own price-level tables, which give
+1 EUR_2016 = 1.2318 USD_2010 (<a class="reference internal" href="../adr/0022-iamc-currency-deflate-in-euros-then-exchange-at-the-target-years-rate.html"><span class="std std-doc">ADR 0022</span></a>).
+To use another worth, pass it:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">data</span><span class="p">,</span> <span class="n">notes</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">to_iamc</span><span class="p">(</span><span class="s1">'Balmorel-DTU'</span><span class="p">,</span> <span class="n">currency</span><span class="o">=</span><span class="p">{</span><span class="s1">'USD_2010'</span><span class="p">:</span> <span class="mf">1.0067</span><span class="p">})</span>
+</pre></div>
+</div>
+</section>
+<section id="leave-out-backup-units">
+<h3>Leave out backup units<a class="headerlink" href="#leave-out-backup-units" title="Link to this heading"></a></h3>
+<p>Dispatch runs place <code class="docutils literal notranslate"><span class="pre">GNR_BACKUP…</span></code> units in every region so that demand is
+always met. By default, their output counts as supply under their fuel,
+with a Conversion Note giving the amounts. Their capacity is never
+reported. To leave them out, pass <code class="docutils literal notranslate"><span class="pre">backup_units='exclude'</span></code>. To match other
+names, pass a regular expression with <code class="docutils literal notranslate"><span class="pre">backup_pattern</span></code>.</p>
+</section>
+<section id="update-the-iamc-definitions">
+<h3>Update the IAMC definitions<a class="headerlink" href="#update-the-iamc-definitions" title="Link to this heading"></a></h3>
+<p>pybalmorel ships a copy of the common definitions, the Definitions
+Snapshot. To move to a newer version:</p>
+<ol class="arabic simple">
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">pixi</span> <span class="pre">run</span> <span class="pre">update-iamc-definitions</span></code> from a clone of pybalmorel.</p></li>
+<li><p>Review the diff of <code class="docutils literal notranslate"><span class="pre">src/pybalmorel/iamc/definitions/variables.csv</span></code>.</p></li>
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">pytest</span> <span class="pre">tests/test_iamc.py</span></code>, or <code class="docutils literal notranslate"><span class="pre">check_rules()</span></code>. Both list rule rows
+whose IAMC Variables the new snapshot lacks. Fix those rows.</p></li>
+</ol>
+<p>To try another copy without changing pybalmorel, pass a folder holding
+<code class="docutils literal notranslate"><span class="pre">variables.csv</span></code> and <code class="docutils literal notranslate"><span class="pre">regions.csv</span></code> with <code class="docutils literal notranslate"><span class="pre">definitions</span></code>.</p>
+</section>
+</section>
+<section id="how-it-works">
+<h2>How it works<a class="headerlink" href="#how-it-works" title="Link to this heading"></a></h2>
+<p>Conversion has three layers
+(<a class="reference internal" href="../adr/0021-iamc-conversion-through-a-reader-mapping-rules-and-a-definitions-snapshot.html"><span class="std std-doc">ADR 0021</span></a>):</p>
+<ol class="arabic simple">
+<li><p><strong>The reader</strong> (<code class="docutils literal notranslate"><span class="pre">read_mainresults</span></code>). It is the only part that knows
+Balmorel’s symbols. It returns one long table of what each unit and
+area does.</p></li>
+<li><p><strong>The Mapping Rules.</strong> These are CSV tables in
+<a class="reference external" href="https://github.com/Mathias157/pybalmorel/tree/master/src/pybalmorel/iamc/rule_tables"><code class="docutils literal notranslate"><span class="pre">iamc/rule_tables/</span></code></a>.
+They say which IAMC Variable each Balmorel name goes under. The header
+comments of each table explain its columns.</p></li>
+<li><p><strong>The Definitions Snapshot</strong>, in <code class="docutils literal notranslate"><span class="pre">iamc/definitions/</span></code>. Every IAMC Variable
+and IAMC Region is checked against it, and units come from it.
+pybalmorel never invents names.</p></li>
+</ol>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Table</p></th>
+<th class="head"><p>What its rows give</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">fuels</span></code></p></td>
+<td><p>Per Balmorel fuel: its Fuel Category (e.g. <code class="docutils literal notranslate"><span class="pre">Gas</span></code>), how it counts as Primary Energy, its Final Energy carrier, and whether its units have an efficiency</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">mapping</span></code></p></td>
+<td><p>Per technology type, fuel, commodity or unit-name pattern: the segments below the stem, e.g. <code class="docutils literal notranslate"><span class="pre">Wind|Offshore</span></code> or <code class="docutils literal notranslate"><span class="pre">{category}|w/</span> <span class="pre">CCS</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stems</span></code></p></td>
+<td><p>Per quantity, commodity and area kind: the stem, e.g. <code class="docutils literal notranslate"><span class="pre">Secondary</span> <span class="pre">Energy|Electricity</span></code>, and the total it counts towards, or <code class="docutils literal notranslate"><span class="pre">-</span></code> to leave it out on purpose, with a Conversion Note saying why</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">aggregates</span></code></p></td>
+<td><p>Which Sources sum to an aggregate, e.g. <code class="docutils literal notranslate"><span class="pre">Coal</span></code>, <code class="docutils literal notranslate"><span class="pre">Gas</span></code> and <code class="docutils literal notranslate"><span class="pre">Oil</span></code> to <code class="docutils literal notranslate"><span class="pre">Fossil</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">countries</span></code></p></td>
+<td><p>Balmorel country to ISO3 code, which gives the IAMC Region</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">areas</span></code></p></td>
+<td><p>Area-name patterns for individual and industry areas. Other areas are district heating</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">demand_categories</span></code></p></td>
+<td><p>Which demand categories are final energy, their Final Energy Sector, and the carrier they count as. A row can be for the area kind where the demand is used</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">demand_users</span></code></p></td>
+<td><p>Per Demand User of the Input Data: its Final Energy Sectors, and where its share of an individual area’s emissions goes. Read only with <code class="docutils literal notranslate"><span class="pre">input_data</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ratios</span></code></p></td>
+<td><p>IAMC Variables that divide one reported variable by another, e.g. an emission intensity</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">optiflow</span></code></p></td>
+<td><p>The OptiFlow Mapping: which OptiFlow flows to report, and how. The base one is in <code class="docutils literal notranslate"><span class="pre">optiflow_base.csv</span></code>; <code class="docutils literal notranslate"><span class="pre">optiflow.csv</span></code> has the rows for the add-on’s own flows</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="validating_backcast.html" class="btn btn-neutral float-left" title="Validating a Backcast" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="sankey.html" class="btn btn-neutral float-right" title="Sankey Diagrams" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Mathias Berg Rosendal, Théodore Le Nalinec, Polyneikis Kanellas.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

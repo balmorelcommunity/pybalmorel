@@ -1,0 +1,299 @@
+pybalmorel.iamc
+===============
+
+.. py:module:: pybalmorel.iamc
+
+.. autoapi-nested-parse::
+
+   IAMC Reporting
+
+   Converts Balmorel MainResults to the IAMC format that model intercomparisons
+   use, in three layers (see docs/adr/0021): a Reader that knows Balmorel
+   symbols, Mapping Rules as CSV tables in `rule_tables/`, and a Definitions Snapshot
+   of the IAMC common definitions in `definitions/`.
+
+       data, notes = MainResults(...).to_iamc(model='Balmorel-DTU')
+       write_iamc(data, notes, 'balmorel_iamc.xlsx')
+
+   Created on 23.11.2026
+   @author: Claude, Anthropic
+            Mathias Berg Rosendal, PostDoc at DTU Wind and Energy Systems
+
+
+
+Submodules
+----------
+
+.. toctree::
+   :maxdepth: 1
+
+   /autoapi/pybalmorel/iamc/convert/index
+   /autoapi/pybalmorel/iamc/reader/index
+   /autoapi/pybalmorel/iamc/rules/index
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   pybalmorel.iamc.convert
+   pybalmorel.iamc.to_iamc
+   pybalmorel.iamc.write_iamc
+   pybalmorel.iamc.read_mainresults
+   pybalmorel.iamc.check_rules
+   pybalmorel.iamc.load_definitions
+   pybalmorel.iamc.load_rules
+
+
+Package Contents
+----------------
+
+.. py:function:: convert(long: pandas.DataFrame, model: str, scenarios: dict[str, str] | None = None, template: str | pathlib.Path | None = None, definitions: str | pathlib.Path | None = None, rules: dict[str, str | pathlib.Path | pandas.DataFrame] | None = None, backup_units: str = 'supply', backup_pattern: str = 'GNR_BACKUP', currency: dict[str, float] | None = None, input_data: pandas.DataFrame | None = None, technology_data: dict[str, pandas.DataFrame] | None = None) -> tuple[pandas.DataFrame, pandas.DataFrame]
+
+   Convert the Reader's long table to IAMC data. See to_iamc for the arguments.
+
+   :param long: The long table from read_mainresults.
+   :type long: pd.DataFrame
+   :param input_data: The Demand Users' demand from
+                      read_input_data. Defaults to None.
+   :type input_data: pd.DataFrame | None, optional
+   :param technology_data: The tables of
+                           read_technology_data, for New-Plant Parameters and Investment. Defaults to None.
+   :type technology_data: dict[str, pd.DataFrame] | None, optional
+
+   :returns: The IAMC data and the Conversion Notes.
+   :rtype: tuple[pd.DataFrame, pd.DataFrame]
+
+
+.. py:function:: to_iamc(results: pybalmorel.classes.MainResults, model: str, scenarios: dict[str, str] | None = None, template: str | pathlib.Path | None = None, definitions: str | pathlib.Path | None = None, rules: dict[str, str | pathlib.Path | pandas.DataFrame] | None = None, backup_units: str = 'supply', backup_pattern: str = 'GNR_BACKUP', optiflow: dict[str, str | pathlib.Path | None] | None = None, currency: dict[str, float] | None = None, input_data: str | pathlib.Path | dict[str, str | pathlib.Path | None] | None = None) -> tuple[pandas.DataFrame, pandas.DataFrame]
+
+   Convert MainResults to IAMC data.
+
+   Reports the IAMC Variables that the rule tables cover (see pybalmorel/iamc/rule_tables/), in the
+   units of the Definitions Snapshot, per Balmorel country and modelled year. Transmission
+   between countries, and what import units bring in from outside the model, are reported as
+   Trade (net exports). Capacity is that of the commodity a unit makes, so electrolysers' is
+   their hydrogen output, as Balmorel states it. Capacity Additions are new installations per
+   year: the rise in the capacity Balmorel has invested in (G_CAP_YCRAF's ENDOGENOUS) since the
+   previous model year, divided by the years between them. Retirements are not subtracted, and
+   exogenous capacity adds nothing; a Balmorel scenario's first model year is left empty. The
+   electricity heat units in individual and
+   industry areas use counts as final energy, as their heat isn't centralized heat, and so does
+   the fuel they burn, by carrier (e.g. Final Energy|Gases|Gas) and under Residential and
+   Commercial (individual areas) or Industry; not for the share of their heat that Heat Exchange
+   sends to district heating. Demand categories with a Final Energy Sector are also reported
+   under that sector, e.g. what carbon capture uses under Final Energy|Carbon Management, and
+   the transport add-on's electricity (EXO_TRANS, ENDO_EV) under Final Energy|Transportation.
+   Each sector's total over all carriers, e.g. Final Energy|Industry, sums what is reported
+   under it, and a Conversion Note gives the final demand that has no sector. With Input Data,
+   Balmorel's exogenous electricity demand is also reported under the Final Energy Sectors of
+   its Demand Users ('demand_users' rules), e.g. RESE's under Final Energy|Residential|Electricity
+   and Final Energy|Residential and Commercial|Electricity, and what individual areas use for
+   heat under Residential and under Commercial, by their heat Demand Users' shares, as are their
+   emissions. Results that give the transport add-on's users apart (EXO_TRANS) have them split
+   with the exogenous demand, under Transportation|Bus, Rail and Road. Where a region's or
+   area's users don't add up to the results' exogenous demand within 0.1%, a Conversion Note
+   says so, and it isn't split.
+   The hydrogen its synthetic fuels are made of (ENDO_OTHERTRANS) counts as liquids made of
+   hydrogen, Final Energy|Liquids|Hydrogen and Final Energy|Transportation|Liquids|Hydrogen,
+   not as Final Energy|Hydrogen. Where OptiFlow makes those fuels, the transport add-on must
+   not ask for them too, or they count twice; the conversion doesn't check this. Emissions are
+   net of the stored part of the CO2 captured from biomass, which is also reported as Carbon
+   Removal. The emission intensity of electricity is its emissions per electricity made
+   (Emission Intensity|CO2|Energy|Supply|Electricity). Where the results
+   give no captured CO2, that of units marked w/ CCS is derived from their fuel input. Without
+   OptiFlow, all captured CO2 counts as stored. For scenarios linked to OptiFlow, OptiFlow's
+   results are reported as the 'optiflow' rules (the OptiFlow Mapping) say, which also give the
+   stored part: the study's, if passed, else the base one shipped for the newest OptiFlow
+   design. Primary Energy is units' fuel input, or what they make for nuclear and the
+   non-biomass renewables (direct equivalent), per Source and what it is used for; net imports
+   of electricity and hydrogen count as Secondary Energy Trade. Primary Energy and its totals
+   per Source (e.g. Primary Energy|Gas) sum all of that, with the fuel of heat units in
+   individual and industry areas, which has no variable by use. Final Energy and Emissions|CO2
+   sum the demand, on-site fuel use and emissions reported below them, with what the OptiFlow
+   Mapping reports there. These totals count only what Balmorel models, as a Conversion Note says, so they can
+   be lower than a whole-economy model's. The prices of electricity, hydrogen and district heat
+   are Balmorel's yearly means of hourly marginal prices, averaged over a country's regions or
+   district heating areas weighted by their annual demand; a country without demand has no
+   price. The carbon price is the CO2 tax per tonne that emitting units pay; an emission cap's
+   shadow price is not in MainResults. Prices are converted from Balmorel's money (EUR_2016) to
+   the IAMC unit's currency at the worth `currency` gives, else by pybalmorel's price-level
+   tables (backcasting/pricelevel.py) for EUR or USD of a year they cover, with a Conversion
+   Note giving the worth; otherwise they are left out. With Input Data, the capital cost,
+   efficiency and lifetime of the units Balmorel built (e.g. Capital Cost|Electricity|Wind|Onshore)
+   are means weighted by the capacity they added since the previous model year (all invested
+   capacity in the first), and Investment|Energy Supply is their capacity additions times their
+   cost, with electricity storage and transmission lines (docs/adr/0026). A unit counts under
+   the first of electricity, hydrogen and heat it has invested capacity of, so combined heat
+   and power plants count under electricity. Where the results' output over fuel input doesn't
+   match the Input Data's efficiencies within 0.1%, they aren't the Input Data the results were
+   made with, and a Conversion Note says why none of these are reported. Without Input Data,
+   MainResults holds only the annuities of capital costs, so none are reported. Conversion Notes say
+   what was put under Other, what was left out, how backup units, import units and Heat
+   Exchange were treated, and where a commodity's supply and demand don't add up; the first of
+   them are printed. Values that can't be known without missing rules are left empty.
+
+   :param results: The loaded result files.
+   :type results: MainResults
+   :param model: The IAMC Model label, e.g. 'Balmorel-DTU'.
+   :type model: str
+   :param scenarios: IAMC Scenario name per Balmorel scenario.
+                     Several Balmorel scenarios can share one, if their years don't overlap. Unmapped
+                     scenarios keep their own name. Defaults to None.
+   :type scenarios: dict[str, str] | None, optional
+   :param template: A Template .xlsx; output is limited to the IAMC
+                    Variables its 'Data' sheet lists (or its 'Extended List', without one). Defaults to None.
+   :type template: str | Path | None, optional
+   :param definitions: Folder with your own Definitions Snapshot
+                       (variables.csv, regions.csv). Defaults to the snapshot shipped with pybalmorel.
+   :type definitions: str | Path | None, optional
+   :param rules: Rule rows that take
+                 precedence over the shipped ones, keyed by table ('fuels', 'mapping', 'stems',
+                 'aggregates', 'countries', 'areas', 'demand_categories', 'ratios', 'optiflow',
+                 'demand_users'). 'optiflow' rows
+                 replace the base OptiFlow Mapping as a whole. Defaults to None.
+   :type rules: dict[str, str | Path | pd.DataFrame] | None, optional
+   :param backup_units: 'supply' counts backup units' output as supply under their
+                        fuel, and reports their emissions; 'exclude' leaves both out. Their capacity is never
+                        reported. Defaults to 'supply'.
+   :type backup_units: str, optional
+   :param backup_pattern: Regular expression that marks backup units by name.
+                          Defaults to 'GNR_BACKUP'.
+   :type backup_pattern: str, optional
+   :param optiflow: OptiFlow result file per
+                    Balmorel scenario, None to read none for it. Scenarios not listed use
+                    'Optiflow_<MainResults file>' next to their MainResults file, if there is one.
+                    A scenario is linked to OptiFlow if OptiFlow results are read for it, or if its
+                    MainResults carry OptiFlow's emissions (Mapping Rule 'optiflow'). Defaults to None.
+   :type optiflow: dict[str, str | Path | None] | None, optional
+   :param currency: What one unit of Balmorel's money,
+                    EUR_2016, is worth in the currencies the IAMC units are in, keyed as the units name
+                    them, e.g. {'USD_2010': 1.1} if it is worth 1.1 USD_2010. It beats pybalmorel's
+                    price-level tables, which give EUR and USD of the years they cover. Prices in other
+                    currencies are left out. Defaults to None.
+   :type currency: dict[str, float] | None, optional
+   :param input_data: The Input Data
+                      GDX holding DE, DH and GDATA of every Balmorel scenario, or one per scenario (None, or
+                      a scenario not listed, for none), to split exogenous demand by Demand User
+                      (read_input_data) and report New-Plant Parameters and Investment
+                      (read_technology_data). Defaults to None.
+   :type input_data: str | Path | dict[str, str | Path | None] | None, optional
+
+   :returns:
+
+             The IAMC data, and the Conversion Notes (columns
+                 Scenario, Region, Variable, Note).
+   :rtype: tuple[pd.DataFrame, pd.DataFrame]
+
+
+.. py:function:: write_iamc(data: pandas.DataFrame, notes: pandas.DataFrame, path: str | pathlib.Path) -> None
+
+   Write IAMC data and its Conversion Notes.
+
+   An .xlsx gets a 'Data' sheet, the name intercomparison submissions require, and a 'notes'
+   sheet. A .csv gets the data, with the notes in '<name>_notes.csv' next to it.
+
+   :param data: IAMC data from to_iamc.
+   :type data: pd.DataFrame
+   :param notes: Conversion Notes from to_iamc.
+   :type notes: pd.DataFrame
+   :param path: The file to write, ending in .xlsx or .csv.
+   :type path: str | Path
+
+
+.. py:function:: read_mainresults(results: pybalmorel.classes.MainResults, optiflow: dict[str, str | pathlib.Path | None] | None = None, by_region: bool = False, scenarios: str | list[str] | None = None) -> pandas.DataFrame
+
+   Read the long table of what each unit and area does from MainResults.
+
+   Capacity rows keep G_CAP_YCRAF's category ('demand_category'): exogenous, endogenous
+   (invested_category) and (negative) decommissioning, which sum to the net capacity. Demand (EL_DEMAND_YCR and H2_DEMAND_YCR per region, H_DEMAND_YCRA
+   per area) and exchange (X_FLOW_YCR and XH2_FLOW_YCR, electricity and hydrogen transmission
+   between regions; XH_FLOW_YCA, heat transmission from 'area' to 'to_area') are read where the
+   results have them; demand categories of opposite_sign_categories are taken with the opposite
+   sign of the results. Exchange rows say which country they go to. Emissions (EMI_YCRAG),
+   captured CO2 (CC_YCRAG), fuel input (F_CONS_YCRA) and CO2 tax (ECO_G_YCRAG) are per unit, with
+   no commodity. Prices (EL_PRICE_YCR, H2_PRICE_YCR, H_PRICE_YCRA) are per region or area, with
+   the commodity's annual demand there as weight. Where a scenario was linked to OptiFlow,
+   OptiFlow's flows between processes (VFLOW_Opti_C) are read too.
+
+   :param results: The loaded result files.
+   :type results: MainResults
+   :param optiflow: OptiFlow result file per
+                    scenario; None for a scenario without OptiFlow. Scenarios not listed use
+                    'Optiflow_<MainResults file>' next to their MainResults file, if it exists.
+                    Defaults to None.
+   :type optiflow: dict[str, str | Path | None] | None, optional
+   :param by_region: Keep the Balmorel region of each row ('balmorel_region'),
+                     and of where electricity and hydrogen exchange goes ('to_balmorel_region'), instead
+                     of summing over the regions of a country. Prices and OptiFlow's flows have none.
+                     Defaults to False.
+   :type by_region: bool, optional
+   :param scenarios: Read only these scenarios, e.g. the one a
+                     plot shows. OptiFlow results given for the others are left unread. Defaults to None,
+                     all scenarios.
+   :type scenarios: str | list[str] | None, optional
+
+   :returns:
+
+             One row per scenario, year, country, area, unit, fuel, commodity, demand
+                 category, receiving area and country, and quantity, with the columns of long_columns,
+                 extra_columns and 'quantity' ('capacity', 'output', 'demand', 'exchange',
+                 'emissions', 'captured', 'input', 'tax', 'price' or 'flow'). Columns a quantity
+                 doesn't have are ''. 'stated_unit' is the unit the results state where it isn't one
+                 the Reader expects. Price rows are one per region or area, so a country can have
+                 several with the same columns; their 'weight' is the demand they hold for, NaN for
+                 the other quantities.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: check_rules(definitions: str | pathlib.Path | None = None, rules: dict[str, str | pathlib.Path | pandas.DataFrame] | None = None) -> pandas.DataFrame
+
+   List rule rows that target names the Definitions Snapshot doesn't have.
+
+   Run after updating the snapshot: every row listed needs fixing, or its output silently
+   moves to a parent or to Other.
+
+   :param definitions: Snapshot folder. Defaults to the shipped one.
+   :type definitions: str | Path | None, optional
+   :param rules: Rule rows passed as in
+                 load_rules. Defaults to None.
+   :type rules: dict[str, str | Path | pd.DataFrame] | None, optional
+
+   :returns: One row per problem, with the columns 'table', 'value' and 'problem'.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: load_definitions(path: str | pathlib.Path | None = None) -> tuple[pandas.DataFrame, pandas.DataFrame]
+
+   Load a Definitions Snapshot: IAMC Variables with their units, and IAMC Regions.
+
+   :param path: Folder with 'variables.csv' (variable, unit, ...) and
+                'regions.csv' (region, iso3). Defaults to the snapshot shipped with pybalmorel.
+   :type path: str | Path | None, optional
+
+   :returns: The variables and regions tables.
+   :rtype: tuple[pd.DataFrame, pd.DataFrame]
+
+
+.. py:function:: load_rules(overrides: dict[str, str | pathlib.Path | pandas.DataFrame] | None = None) -> dict[str, pandas.DataFrame]
+
+   Load the shipped rule tables, with the caller's rows taking precedence.
+
+   :param overrides: Rows to add per table,
+                     keyed by table name ('fuels', 'mapping', 'stems', 'aggregates', 'countries', 'areas',
+                     'demand_categories', 'optiflow', 'ratios', 'demand_users'), as a CSV path or DataFrame with that table's
+                     columns. 'optiflow' rows replace the base OptiFlow Mapping. Defaults to None.
+   :type overrides: dict[str, str | Path | pd.DataFrame] | None, optional
+
+   :returns:
+
+             The tables by name. The 'mapping' table has a 'priority'
+                 column: 1 for the caller's rows, 0 for the shipped ones. The caller's 'optiflow' rows
+                 replace the base OptiFlow Mapping (optiflow_base.csv) as a whole; the shipped rows
+                 for the add-on's own flows (optiflow.csv) come after either. Its 'origin' column says
+                 which each row is (passed_origin, base_origin, addon_origin); every row applies to
+                 every flow it matches.
+   :rtype: dict[str, pd.DataFrame]
+
+

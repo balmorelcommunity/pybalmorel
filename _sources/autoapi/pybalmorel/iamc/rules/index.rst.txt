@@ -1,0 +1,515 @@
+pybalmorel.iamc.rules
+=====================
+
+.. py:module:: pybalmorel.iamc.rules
+
+.. autoapi-nested-parse::
+
+   IAMC Mapping Rules and Definitions Snapshot
+
+   Loads the rule tables in `rule_tables/` (with rows passed by whoever converts taking
+   precedence, or, for the OptiFlow Mapping, replacing the base one), the Definitions Snapshot in
+   `definitions/` (or one passed in),
+   and the IAMC Variables a Template accepts. Also applies the Mapping Rules to units and
+   checks that every rule targets names the snapshot still has.
+
+   Created on 23.11.2026
+   @author: Claude, Anthropic
+            Mathias Berg Rosendal, PostDoc at DTU Wind and Energy Systems
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   pybalmorel.iamc.rules.rules_dir
+   pybalmorel.iamc.rules.definitions_dir
+   pybalmorel.iamc.rules.rule_tables
+   pybalmorel.iamc.rules.mapping_keys
+   pybalmorel.iamc.rules.not_reported
+   pybalmorel.iamc.rules.import_unit
+   pybalmorel.iamc.rules.optiflow_unit
+   pybalmorel.iamc.rules.optiflow_roles
+   pybalmorel.iamc.rules.pool_roles
+   pybalmorel.iamc.rules.optiflow_patterns
+   pybalmorel.iamc.rules.optiflow_targets
+   pybalmorel.iamc.rules.passed_origin
+   pybalmorel.iamc.rules.base_origin
+   pybalmorel.iamc.rules.addon_origin
+   pybalmorel.iamc.rules.default_area_kind
+   pybalmorel.iamc.rules.on_site_final
+   pybalmorel.iamc.rules.final_choices
+   pybalmorel.iamc.rules.primary_choices
+   pybalmorel.iamc.rules.efficiency_choices
+   pybalmorel.iamc.rules.source_placeholder
+   pybalmorel.iamc.rules.carrier_placeholder
+   pybalmorel.iamc.rules.final_quantity
+   pybalmorel.iamc.rules.per_year
+   pybalmorel.iamc.rules.sector_separator
+   pybalmorel.iamc.rules.sector_sums
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   pybalmorel.iamc.rules.read_table
+   pybalmorel.iamc.rules.load_rules
+   pybalmorel.iamc.rules.has_children
+   pybalmorel.iamc.rules.reported_stems
+   pybalmorel.iamc.rules.sector_variables
+   pybalmorel.iamc.rules.sector_total
+   pybalmorel.iamc.rules.sector_other
+   pybalmorel.iamc.rules.user_sectors
+   pybalmorel.iamc.rules.fill_carrier
+   pybalmorel.iamc.rules.fill_demand_carrier
+   pybalmorel.iamc.rules.ratio_unit
+   pybalmorel.iamc.rules.check_optiflow_rules
+   pybalmorel.iamc.rules.is_number
+   pybalmorel.iamc.rules.match_optiflow_rules
+   pybalmorel.iamc.rules.match_area_kinds
+   pybalmorel.iamc.rules.match_demand_categories
+   pybalmorel.iamc.rules.match_mapping_rules
+   pybalmorel.iamc.rules.stem_top
+   pybalmorel.iamc.rules.fill_source
+   pybalmorel.iamc.rules.load_definitions
+   pybalmorel.iamc.rules.load_template
+   pybalmorel.iamc.rules.check_rules
+
+
+Module Contents
+---------------
+
+.. py:data:: rules_dir
+
+.. py:data:: definitions_dir
+
+.. py:data:: rule_tables
+
+.. py:data:: mapping_keys
+   :value: ['tech_type', 'fuel', 'commodity', 'unit_pattern']
+
+
+.. py:data:: not_reported
+   :value: '-'
+
+
+.. py:data:: import_unit
+   :value: 'import'
+
+
+.. py:data:: optiflow_unit
+   :value: 'optiflow'
+
+
+.. py:data:: optiflow_roles
+   :value: ('balmorel', 'capture', 'store', 'report', 'fuel')
+
+
+.. py:data:: pool_roles
+   :value: ('balmorel', 'capture', 'store')
+
+
+.. py:data:: optiflow_patterns
+   :value: ['from_process', 'to_process', 'flow']
+
+
+.. py:data:: optiflow_targets
+   :value: ['variable', 'removal', 'emissions']
+
+
+.. py:data:: passed_origin
+   :value: 'passed'
+
+
+.. py:data:: base_origin
+   :value: 'base'
+
+
+.. py:data:: addon_origin
+   :value: 'add-on'
+
+
+.. py:data:: default_area_kind
+   :value: 'district heating'
+
+
+.. py:data:: on_site_final
+   :value: 'on-site'
+
+
+.. py:data:: final_choices
+
+.. py:data:: primary_choices
+   :value: ('input', 'output', 'no')
+
+
+.. py:data:: efficiency_choices
+   :value: ('no',)
+
+
+.. py:data:: source_placeholder
+   :value: '{source}'
+
+
+.. py:data:: carrier_placeholder
+   :value: '{carrier}'
+
+
+.. py:data:: final_quantity
+   :value: 'final'
+
+
+.. py:data:: per_year
+   :value: '/yr'
+
+
+.. py:data:: sector_separator
+   :value: ';'
+
+
+.. py:data:: sector_sums
+
+.. py:function:: read_table(source: str | pathlib.Path | pandas.DataFrame, columns: list[str], name: str, optional: list[str] | None = None) -> pandas.DataFrame
+
+   Read a rule or definitions table as strings, with empty cells as ''.
+
+   :param source: A CSV file ('#' starts a comment line) or a DataFrame.
+   :type source: str | Path | pd.DataFrame
+   :param columns: Columns the table must have; others are dropped.
+   :type columns: list[str]
+   :param name: Name of the table, for error messages.
+   :type name: str
+   :param optional: Columns of `columns` the table may leave out;
+                    they are then empty. Defaults to None.
+   :type optional: list[str] | None, optional
+
+   :returns: The table with exactly `columns`, all strings, stripped.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: load_rules(overrides: dict[str, str | pathlib.Path | pandas.DataFrame] | None = None) -> dict[str, pandas.DataFrame]
+
+   Load the shipped rule tables, with the caller's rows taking precedence.
+
+   :param overrides: Rows to add per table,
+                     keyed by table name ('fuels', 'mapping', 'stems', 'aggregates', 'countries', 'areas',
+                     'demand_categories', 'optiflow', 'ratios', 'demand_users'), as a CSV path or DataFrame with that table's
+                     columns. 'optiflow' rows replace the base OptiFlow Mapping. Defaults to None.
+   :type overrides: dict[str, str | Path | pd.DataFrame] | None, optional
+
+   :returns:
+
+             The tables by name. The 'mapping' table has a 'priority'
+                 column: 1 for the caller's rows, 0 for the shipped ones. The caller's 'optiflow' rows
+                 replace the base OptiFlow Mapping (optiflow_base.csv) as a whole; the shipped rows
+                 for the add-on's own flows (optiflow.csv) come after either. Its 'origin' column says
+                 which each row is (passed_origin, base_origin, addon_origin); every row applies to
+                 every flow it matches.
+   :rtype: dict[str, pd.DataFrame]
+
+
+.. py:function:: has_children(stem: str, names: set[str]) -> bool
+
+   Whether the Definitions Snapshot has IAMC Variables below a stem.
+
+   A stem the snapshot lacks can still report what the Mapping Rules put below it, e.g.
+   'Capital Cost|Electricity', which the common definitions have only per technology.
+
+   :param stem: The stem, e.g. 'Capital Cost|Electricity'.
+   :type stem: str
+   :param names: IAMC Variables in the Definitions Snapshot.
+   :type names: set[str]
+
+   :returns: True if a variable starts with '<stem>|'.
+   :rtype: bool
+
+
+.. py:function:: reported_stems(stems: pandas.DataFrame) -> pandas.DataFrame
+
+   The rows of the 'stems' table that report something, without those that leave a quantity
+   and commodity out on purpose (stem not_reported).
+
+   :param stems: The 'stems' rule table.
+   :type stems: pd.DataFrame
+
+   :returns: Its rows whose stem is an IAMC Variable or a template of one.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: sector_variables(stem: str, sector: str) -> list[str]
+
+   Name the IAMC Variables that demand under a stem is also reported under, by its Final Energy Sector.
+
+   The sector goes after the stem's first segment, at each of its levels: demand under
+   'Final Energy|Electricity' in sector 'Carbon Management|Carbon Capture and Storage' is
+   also reported under 'Final Energy|Carbon Management|Electricity' and
+   'Final Energy|Carbon Management|Carbon Capture and Storage|Electricity'.
+
+   :param stem: The demand stem, e.g. 'Final Energy|Electricity'.
+   :type stem: str
+   :param sector: The Final Energy Sector, e.g. 'Carbon Management|Carbon Capture and Storage'.
+   :type sector: str
+
+   :returns: One IAMC Variable per level of the sector, the broadest first.
+   :rtype: list[str]
+
+
+.. py:function:: sector_total(variable: str, sector: str) -> str
+
+   Name the sector's total over all carriers that a sector variable (sector_variables) counts towards.
+
+   :param variable: A sector variable, e.g.
+                    'Final Energy|Carbon Management|Carbon Capture and Storage|Electricity'.
+   :type variable: str
+   :param sector: The Final Energy Sector it was made with, e.g.
+                  'Carbon Management|Carbon Capture and Storage'.
+   :type sector: str
+
+   :returns:
+
+             The variable cut back to the deepest level of the sector it holds, e.g.
+                 'Final Energy|Carbon Management|Carbon Capture and Storage'.
+   :rtype: str
+
+
+.. py:function:: sector_other(variable: str, sector: str) -> str
+
+   Name the sector's Other that a sector variable (sector_variables) falls back to.
+
+   :param variable: A sector variable, e.g. 'Final Energy|Residential and Commercial|Solar'.
+   :type variable: str
+   :param sector: The Final Energy Sector it was made with, e.g. 'Residential and Commercial'.
+   :type sector: str
+
+   :returns:
+
+             The variable cut back to the sector, with 'Other' below it, e.g.
+                 'Final Energy|Residential and Commercial|Other'.
+   :rtype: str
+
+
+.. py:function:: user_sectors(sectors: str) -> list[str]
+
+   Split the 'sector' cell of a 'demand_users' row into its Final Energy Sectors.
+
+   :param sectors: E.g. 'Residential;Residential and Commercial'.
+   :type sectors: str
+
+   :returns: E.g. ['Residential', 'Residential and Commercial']; empty for none.
+   :rtype: list[str]
+
+
+.. py:function:: fill_carrier(stem: str, carrier: str) -> tuple[str, str]
+
+   Fill a carrier into a stem of on-site fuel use.
+
+   :param stem: The stem, e.g. 'Final Energy|{carrier}'.
+   :type stem: str
+   :param carrier: The carrier, e.g. 'Gases|Gas'.
+   :type carrier: str
+
+   :returns:
+
+             The stem with the carrier's first segment for the placeholder, and the
+                 carrier's other segments, to go below it: ('Final Energy|Gases', 'Gas'). A stem
+                 without the placeholder is given back with the whole carrier.
+   :rtype: tuple[str, str]
+
+
+.. py:function:: fill_demand_carrier(stem: str, carrier: str) -> tuple[str, str]
+
+   Put demand under the carrier its demand category is reported as ('carrier' column of the 'demand_categories' table).
+
+   :param stem: The demand stem of the commodity, e.g. 'Final Energy|Hydrogen'.
+   :type stem: str
+   :param carrier: The category's carrier, e.g. 'Liquids|Hydrogen', or '' for none.
+   :type carrier: str
+
+   :returns:
+
+             The stem with the carrier's first segment in place of all after its
+                 own first segment, and the carrier's other segments, to go below it:
+                 ('Final Energy|Liquids', 'Hydrogen'). Without a carrier, the stem and ''.
+   :rtype: tuple[str, str]
+
+
+.. py:function:: ratio_unit(numerator: str, denominator: str) -> str
+
+   Give the unit of one IAMC Variable divided by another.
+
+   :param numerator: The numerator's unit, e.g. 'Mt CO2/yr'.
+   :type numerator: str
+   :param denominator: The denominator's unit, e.g. 'EJ/yr'.
+   :type denominator: str
+
+   :returns: E.g. 'Mt CO2/EJ', as the years cancel when both are per year.
+   :rtype: str
+
+
+.. py:function:: check_optiflow_rules(optiflow: pandas.DataFrame) -> None
+
+   Refuse 'optiflow' rules with an unknown role, a pattern that is no regular expression, a
+   factor that is no number, a missing pool, unit or variable, or targets or a sector their role
+   doesn't take.
+
+   :param optiflow: The 'optiflow' rule table.
+   :type optiflow: pd.DataFrame
+
+
+.. py:function:: is_number(text: str) -> bool
+
+   Tell whether a factor cell is empty or a number.
+
+   :param text: The cell.
+   :type text: str
+
+   :returns: True if it is empty or reads as a float.
+   :rtype: bool
+
+
+.. py:function:: match_optiflow_rules(flows: pandas.DataFrame, optiflow: pandas.DataFrame) -> pandas.DataFrame
+
+   Pair OptiFlow flows with every 'optiflow' rule they match.
+
+   :param flows: Rows with the columns 'from_process', 'to_process' and 'flow'.
+   :type flows: pd.DataFrame
+   :param optiflow: The 'optiflow' table from load_rules.
+   :type optiflow: pd.DataFrame
+
+   :returns:
+
+             One row per flow and rule it matches: the flow's columns, its value times
+                 the rule's factor (empty is 1), and the rule's columns under their own names, with
+                 'unit' as 'value_unit'. A flow matching no rule is left out.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: match_area_kinds(areas: pandas.Series, area_rules: pandas.DataFrame) -> pandas.Series
+
+   Find the Area Kind of each area: that of the first 'areas' rule whose pattern it contains.
+
+   :param areas: Balmorel area names.
+   :type areas: pd.Series
+   :param area_rules: The 'areas' table from load_rules.
+   :type area_rules: pd.DataFrame
+
+   :returns: The Area Kind per area, default_area_kind where no pattern matches.
+   :rtype: pd.Series
+
+
+.. py:function:: match_demand_categories(rows: pandas.DataFrame, demand_categories: pandas.DataFrame, kinds: pandas.Series) -> pandas.DataFrame
+
+   Find the 'demand_categories' rule of each demand row: that for the Area Kind where it is used, else that for any.
+
+   :param rows: Demand rows, with 'commodity' and 'demand_category'.
+   :type rows: pd.DataFrame
+   :param demand_categories: The 'demand_categories' table from load_rules.
+   :type demand_categories: pd.DataFrame
+   :param kinds: The Area Kind where each row's demand is used ('' for none), on the
+                 index of `rows`.
+   :type kinds: pd.Series
+
+   :returns:
+
+             The rule's other columns ('final', 'fuel_category', 'sector', 'carrier',
+                 'note') on the index of `rows`; NaN for rows no rule covers.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: match_mapping_rules(units: pandas.DataFrame, mapping: pandas.DataFrame, column: str = 'segments') -> pandas.Series
+
+   Find the segments template, or another column, of the Mapping Rule that wins for each unit.
+
+   :param units: Rows with the columns 'unit_name', 'tech_type', 'fuel' and 'commodity'.
+   :type units: pd.DataFrame
+   :param mapping: The 'mapping' table from load_rules.
+   :type mapping: pd.DataFrame
+   :param column: The rule column to give, e.g. 'primary'. Rules that leave it
+                  empty are passed over, so the next matching rule that fills it wins (segments are
+                  never empty). Defaults to 'segments'.
+   :type column: str, optional
+
+   :returns: The winning rule's value per row of `units`; '' where no rule matches.
+   :rtype: pd.Series
+
+
+.. py:function:: stem_top(stem: str) -> str
+
+   The part of a stem before the Source placeholder, or the whole stem if it has none.
+
+   :param stem: The stem, e.g. 'Primary Energy|{source}|Electricity'.
+   :type stem: str
+
+   :returns: E.g. 'Primary Energy'.
+   :rtype: str
+
+
+.. py:function:: fill_source(stem: str, source: str, names: set[str]) -> str
+
+   Fill the Source into a stem that has the '{source}' placeholder.
+
+   :param stem: The stem, e.g. 'Primary Energy|{source}|Electricity'.
+   :type stem: str
+   :param source: The Source, the first segment the Mapping Rules give, e.g. 'Gas'.
+   :type source: str
+   :param names: IAMC Variables in the Definitions Snapshot.
+   :type names: set[str]
+
+   :returns:
+
+             The filled stem if the snapshot has it, e.g. 'Primary Energy|Gas|Electricity'.
+                 Else the stem cut back to the Source, e.g. 'Primary Energy|Wind', if the snapshot has
+                 it without children, as for sources whose use the common definitions don't split.
+                 Else ''.
+   :rtype: str
+
+
+.. py:function:: load_definitions(path: str | pathlib.Path | None = None) -> tuple[pandas.DataFrame, pandas.DataFrame]
+
+   Load a Definitions Snapshot: IAMC Variables with their units, and IAMC Regions.
+
+   :param path: Folder with 'variables.csv' (variable, unit, ...) and
+                'regions.csv' (region, iso3). Defaults to the snapshot shipped with pybalmorel.
+   :type path: str | Path | None, optional
+
+   :returns: The variables and regions tables.
+   :rtype: tuple[pd.DataFrame, pd.DataFrame]
+
+
+.. py:function:: load_template(path: str | pathlib.Path) -> tuple[set[str], set[str]]
+
+   Read the names a Template accepts.
+
+   :param path: The Template, an .xlsx with a 'Data' sheet (column 'Variable'), or else an
+                'Extended List' sheet (column 'variable'), and optionally a 'Region' sheet (column
+                'region'), e.g. NMSF Study 2's variable list.
+   :type path: str | Path
+
+   :returns:
+
+             The accepted IAMC Variables, and IAMC Regions (empty if the
+                 Template has no Region sheet).
+   :rtype: tuple[set[str], set[str]]
+
+
+.. py:function:: check_rules(definitions: str | pathlib.Path | None = None, rules: dict[str, str | pathlib.Path | pandas.DataFrame] | None = None) -> pandas.DataFrame
+
+   List rule rows that target names the Definitions Snapshot doesn't have.
+
+   Run after updating the snapshot: every row listed needs fixing, or its output silently
+   moves to a parent or to Other.
+
+   :param definitions: Snapshot folder. Defaults to the shipped one.
+   :type definitions: str | Path | None, optional
+   :param rules: Rule rows passed as in
+                 load_rules. Defaults to None.
+   :type rules: dict[str, str | Path | pd.DataFrame] | None, optional
+
+   :returns: One row per problem, with the columns 'table', 'value' and 'problem'.
+   :rtype: pd.DataFrame
+
+

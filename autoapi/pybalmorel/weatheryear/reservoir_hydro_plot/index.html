@@ -1,0 +1,408 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pybalmorel.weatheryear.reservoir_hydro_plot &mdash; pybalmorel 1.6.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css_options.css?v=313b1874" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=72d88caf"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../../../../about.html" />
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="pybalmorel.weatheryear.scenario_data" href="../scenario_data/index.html" />
+    <link rel="prev" title="pybalmorel.weatheryear.reservoir_hydro" href="../reservoir_hydro/index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            pybalmorel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">pybalmorel</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../get_started.html">Get Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../preprocessing.html">Pre-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../execution.html">Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../postprocessing.html">Post-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../developing.html">Developing pybalmorel</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../about.html">About this code</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">pybalmorel</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../../index.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../../backcasting/index.html">pybalmorel.backcasting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../classes/index.html">pybalmorel.classes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../economics/index.html">pybalmorel.economics</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../entsoe/index.html">pybalmorel.entsoe</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../formatting/index.html">pybalmorel.formatting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../iamc/index.html">pybalmorel.iamc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../interactive/index.html">pybalmorel.interactive</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../plotting/index.html">pybalmorel.plotting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../timeagg/index.html">pybalmorel.timeagg</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../utils/index.html">pybalmorel.utils</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="../index.html">pybalmorel.weatheryear</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#classes">Classes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#package-contents">Package Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../eel_dashboard/index.html">eel_dashboard</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">pybalmorel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">pybalmorel</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">pybalmorel.weatheryear</a></li>
+      <li class="breadcrumb-item active">pybalmorel.weatheryear.reservoir_hydro_plot</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../_sources/autoapi/pybalmorel/weatheryear/reservoir_hydro_plot/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pybalmorel.weatheryear.reservoir_hydro_plot">
+<span id="pybalmorel-weatheryear-reservoir-hydro-plot"></span><h1>pybalmorel.weatheryear.reservoir_hydro_plot<a class="headerlink" href="#module-pybalmorel.weatheryear.reservoir_hydro_plot" title="Link to this heading"></a></h1>
+<p>Reservoir Hydro Plots</p>
+<p>Diagnostic plots of the reservoir_hydro step (see reservoir_hydro.py, ADR
+0020), from the tables it writes to &lt;output&gt;/&lt;year&gt;/reservoir_hydro:</p>
+<ol class="arabic">
+<li><p>reservoir_steps_&lt;year&gt;: the final Reservoir Steps. One panel per stepped
+area: the GOMVCOSTO VOM of each step against the step’s slice of the
+area’s reservoir capacity (steps.csv), with the median curve of the
+passing zones in grey for reference. Areas that fall back to the median
+are marked.</p></li>
+<li><p>hydro_bid_curve_hours_&lt;region&gt;_&lt;year&gt; (with –region): the hours behind a
+region’s Hydro Bid Curve. The ENTSO-E hours of the region’s zone are
+recomputed with pybalmorel.entsoe.hydro_bid_curve’s own functions:
+- top: every hour of the year (week x hour of week), coloured by the</p>
+<blockquote>
+<div><p>utilisation band that the comonotone pairing gives it. Grey hours are
+in the data but not used: their band has fewer than –min-hours hours
+(left out of the regression), or their week has a single band (no
+within-week contrast, so the week effect absorbs them). Blank hours
+have no hydro or no price.</p>
+</div></blockquote>
+<ul class="simple">
+<li><p>bottom left: one week (–week, default the week whose rank correlation
+is closest to the zone’s median). Each hour keeps its price and is
+moved to the hydro output of the same rank in the week.</p></li>
+<li><p>bottom right: all used hours, price minus the hour’s week effect (the
+week’s lowest-band price level), in Price Year EUR on the VOM scale.
+The regression’s band premia are their band means; the staircase is
+the GOMVCOSTO steps written for the region’s area.</p></li>
+</ul>
+<p>The hours are also written to hours_&lt;zone&gt;.csv next to the tables.</p>
+</li>
+</ol>
+<p>Where the region’s zone fails the quality gate, Balmorel uses the median
+curve and the zone’s hours are not used; the figure says so and draws the
+zone’s own (rejected) curve dashed. Regions whose zone has no data (e.g.
+TR) have no hours to show.</p>
+<p>The recomputed curve is checked against curves.csv. A mismatch means the
+curves were written with other steps/min_hours or other data.</p>
+<dl class="simple">
+<dt>Run from the weatheryear folder, after the reservoir_hydro step:</dt><dd><p>python -m pybalmorel.weatheryear.reservoir_hydro_plot 2023 –entsoe-path ../entsoedata
+python -m pybalmorel.weatheryear.reservoir_hydro_plot 2023 –entsoe-path ../entsoedata -r NO2 -r FIN</p>
+</dd>
+</dl>
+<p>Created on 15.12.2026, from Balmorel’s analysis/plot_hydro_mc_curves.py
+&#64;author: Mathias Berg Rosendal</p>
+<blockquote>
+<div><p>PostDoc at DTU Management (Energy Economics &amp; Modelling)</p>
+</div></blockquote>
+<section id="attributes">
+<h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.FONT_DIR" title="pybalmorel.weatheryear.reservoir_hydro_plot.FONT_DIR"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FONT_DIR</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.RAMP" title="pybalmorel.weatheryear.reservoir_hydro_plot.RAMP"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RAMP</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.HOURS_PER_WEEK" title="pybalmorel.weatheryear.reservoir_hydro_plot.HOURS_PER_WEEK"><code class="xref py py-obj docutils literal notranslate"><span class="pre">HOURS_PER_WEEK</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.QUANTILE" title="pybalmorel.weatheryear.reservoir_hydro_plot.QUANTILE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">QUANTILE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.set_font" title="pybalmorel.weatheryear.reservoir_hydro_plot.set_font"><code class="xref py py-obj docutils literal notranslate"><span class="pre">set_font</span></code></a>()</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.band_colours" title="pybalmorel.weatheryear.reservoir_hydro_plot.band_colours"><code class="xref py py-obj docutils literal notranslate"><span class="pre">band_colours</span></code></a>(style, bands) → list</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.tidy" title="pybalmorel.weatheryear.reservoir_hydro_plot.tidy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tidy</span></code></a>(ax, tokens[, grid_axis])</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.save" title="pybalmorel.weatheryear.reservoir_hydro_plot.save"><code class="xref py py-obj docutils literal notranslate"><span class="pre">save</span></code></a>(fig, path)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.read_outputs" title="pybalmorel.weatheryear.reservoir_hydro_plot.read_outputs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_outputs</span></code></a>(mc_path)</p></td>
+<td><p>curves.csv, diagnostics.csv and steps.csv of a reservoir_hydro run,</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.stairs" title="pybalmorel.weatheryear.reservoir_hydro_plot.stairs"><code class="xref py py-obj docutils literal notranslate"><span class="pre">stairs</span></code></a>(area_steps) → tuple[numpy.ndarray, numpy.ndarray]</p></td>
+<td><p>Edges (share of the area's step capacity) and VOM of an area's steps.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.area_order" title="pybalmorel.weatheryear.reservoir_hydro_plot.area_order"><code class="xref py py-obj docutils literal notranslate"><span class="pre">area_order</span></code></a>(steps) → list[str]</p></td>
+<td><p>Areas in the house region order (PRICE_DURATION_REGION_ORDER), by</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.gate_reason" title="pybalmorel.weatheryear.reservoir_hydro_plot.gate_reason"><code class="xref py py-obj docutils literal notranslate"><span class="pre">gate_reason</span></code></a>(zone, diagnostics) → str</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.draw_curves" title="pybalmorel.weatheryear.reservoir_hydro_plot.draw_curves"><code class="xref py py-obj docutils literal notranslate"><span class="pre">draw_curves</span></code></a>(curves, diagnostics, steps, lowest_vom, ...)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.find_areas" title="pybalmorel.weatheryear.reservoir_hydro_plot.find_areas"><code class="xref py py-obj docutils literal notranslate"><span class="pre">find_areas</span></code></a>(name, steps) → pandas.DataFrame</p></td>
+<td><p>The Reservoir Steps of the areas a region, zone or area name picks.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.zone_hours" title="pybalmorel.weatheryear.reservoir_hydro_plot.zone_hours"><code class="xref py py-obj docutils literal notranslate"><span class="pre">zone_hours</span></code></a>(entsoe_path, year, zone, bands, min_hours)</p></td>
+<td><p>The hourly data of <cite>zone</cite> as hydro_bid_curve uses it: one row per hour</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.pick_week" title="pybalmorel.weatheryear.reservoir_hydro_plot.pick_week"><code class="xref py py-obj docutils literal notranslate"><span class="pre">pick_week</span></code></a>(rank_corr, week) → pandas.Timestamp</p></td>
+<td><p>The Monday of the week holding date <cite>week</cite>, else the week whose rank</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.heatmap" title="pybalmorel.weatheryear.reservoir_hydro_plot.heatmap"><code class="xref py py-obj docutils literal notranslate"><span class="pre">heatmap</span></code></a>(ax, hourly, bands, colours, tokens, year)</p></td>
+<td><p>Week x hour-of-week map of the bands; grey = not used, blank = no data.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.week_panel" title="pybalmorel.weatheryear.reservoir_hydro_plot.week_panel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">week_panel</span></code></a>(ax, hourly, monday, bands, colours, tokens)</p></td>
+<td><p>One week: each hour moves from its own output to the output of the</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.residual_panel" title="pybalmorel.weatheryear.reservoir_hydro_plot.residual_panel"><code class="xref py py-obj docutils literal notranslate"><span class="pre">residual_panel</span></code></a>(ax, data, area_steps, own, ...)</p></td>
+<td><p>All used hours over their week effect against the final steps.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.draw_hours" title="pybalmorel.weatheryear.reservoir_hydro_plot.draw_hours"><code class="xref py py-obj docutils literal notranslate"><span class="pre">draw_hours</span></code></a>(data, area_steps, diagnostics, lowest_vom, ...)</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.check_curve" title="pybalmorel.weatheryear.reservoir_hydro_plot.check_curve"><code class="xref py py-obj docutils literal notranslate"><span class="pre">check_curve</span></code></a>(data, curves, zone, to_price_year, bands, ...)</p></td>
+<td><p>Warn if the recomputed curve isn't the one in curves.csv.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.weatheryear.reservoir_hydro_plot.main" title="pybalmorel.weatheryear.reservoir_hydro_plot.main"><code class="xref py py-obj docutils literal notranslate"><span class="pre">main</span></code></a>(year, regions, week, min_hours, entsoe_path, ...)</p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.FONT_DIR">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">FONT_DIR</span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.FONT_DIR" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.RAMP">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">RAMP</span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.RAMP" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.HOURS_PER_WEEK">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">HOURS_PER_WEEK</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">168</span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.HOURS_PER_WEEK" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.QUANTILE">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">QUANTILE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.999</span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.QUANTILE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.set_font">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">set_font</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.set_font" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.band_colours">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">band_colours</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">style</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.band_colours" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.tidy">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">tidy</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tokens</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">grid_axis</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'y'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.tidy" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.save">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">save</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">fig</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.save" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.read_outputs">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">read_outputs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mc_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.read_outputs" title="Link to this definition"></a></dt>
+<dd><p>curves.csv, diagnostics.csv and steps.csv of a reservoir_hydro run,
+and the VOM of step 1 (the run’s lowest_vom).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.stairs">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">stairs</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">area_steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">numpy.ndarray</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.stairs" title="Link to this definition"></a></dt>
+<dd><p>Edges (share of the area’s step capacity) and VOM of an area’s steps.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.area_order">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">area_order</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.area_order" title="Link to this definition"></a></dt>
+<dd><p>Areas in the house region order (PRICE_DURATION_REGION_ORDER), by
+region, else zone, else the zone’s country; unknown ones last.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.gate_reason">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">gate_reason</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">zone</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">diagnostics</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.gate_reason" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.draw_curves">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">draw_curves</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">curves</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">diagnostics</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steps</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lowest_vom</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">style</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.draw_curves" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.find_areas">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">find_areas</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">steps</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.DataFrame</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.find_areas" title="Link to this definition"></a></dt>
+<dd><p>The Reservoir Steps of the areas a region, zone or area name picks.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.zone_hours">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">zone_hours</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">entsoe_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zone</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bands</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_hours</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.zone_hours" title="Link to this definition"></a></dt>
+<dd><p>The hourly data of <cite>zone</cite> as hydro_bid_curve uses it: one row per hour
+with its week, utilisation, comonotone band, whether the regression uses
+it, and its price minus the week effect (nominal, relative to the
+curve’s lowest band). Also the band premia, hours per band and the
+smoothed curve (nominal), and a note on hours dropped for missing data.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.pick_week">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">pick_week</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rank_corr</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Series</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">week</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.Timestamp</span></span></span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.pick_week" title="Link to this definition"></a></dt>
+<dd><p>The Monday of the week holding date <cite>week</cite>, else the week whose rank
+correlation is closest to the median.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.heatmap">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">heatmap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hourly</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bands</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">colours</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tokens</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.heatmap" title="Link to this definition"></a></dt>
+<dd><p>Week x hour-of-week map of the bands; grey = not used, blank = no data.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.week_panel">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">week_panel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hourly</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monday</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bands</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">colours</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tokens</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.week_panel" title="Link to this definition"></a></dt>
+<dd><p>One week: each hour moves from its own output to the output of the
+same rank in the week (comonotone pairing), at its own price.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.residual_panel">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">residual_panel</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ax</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">area_steps</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">own</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">to_price_year</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lowest_vom</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bands</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">colours</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tokens</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.residual_panel" title="Link to this definition"></a></dt>
+<dd><p>All used hours over their week effect against the final steps.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.draw_hours">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">draw_hours</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">area_steps</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">diagnostics</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lowest_vom</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monday</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_hours</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">style</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.draw_hours" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.check_curve">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">check_curve</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">curves</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zone</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">to_price_year</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bands</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_hours</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.check_curve" title="Link to this definition"></a></dt>
+<dd><p>Warn if the recomputed curve isn’t the one in curves.csv.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.weatheryear.reservoir_hydro_plot.main">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.weatheryear.reservoir_hydro_plot.</span></span><span class="sig-name descname"><span class="pre">main</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">year</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">regions</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">week</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min_hours</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">entsoe_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mc_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">plot_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">style</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">no_overview</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#pybalmorel.weatheryear.reservoir_hydro_plot.main" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../reservoir_hydro/index.html" class="btn btn-neutral float-left" title="pybalmorel.weatheryear.reservoir_hydro" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../scenario_data/index.html" class="btn btn-neutral float-right" title="pybalmorel.weatheryear.scenario_data" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Mathias Berg Rosendal, Théodore Le Nalinec, Polyneikis Kanellas.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

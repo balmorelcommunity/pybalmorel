@@ -1,0 +1,259 @@
+pybalmorel.entsoe.hydro_bid_curve
+=================================
+
+.. py:module:: pybalmorel.entsoe.hydro_bid_curve
+
+.. autoapi-nested-parse::
+
+   Hydro Bid Curve
+
+   Estimates the Hydro Bid Curve of reservoir hydro per bidding zone from one
+   year of ENTSO-E hourly generation and day-ahead prices (see CONTEXT.md), and
+   reads the weekly Reservoir Filling (ENTSO-E 16.1.D). Nothing here knows
+   Balmorel; pybalmorel.weatheryear.reservoir_hydro turns the curves into
+   Reservoir Steps (see ADR 0020).
+
+   Method
+   ------
+   Within a week the water value is roughly constant. Around it, a reservoir
+   producer offers more water at higher prices, so within a week hydro output
+   and price rise together along the producer's bid curve. Per zone:
+
+   1. Hydro is 'Hydro Water Reservoir' where ENTSO-E reports it, else 'Hydro
+      Run-of-river and pondage' (FI reports its regulated hydro there). Pumped
+      storage is left out. Hours without hydro or price are dropped.
+   2. Utilisation u = hydro / K, where K is the 99.9th percentile of hourly
+      output.
+   3. Within each week (Monday to Sunday, Brussels time), the hours' hydro
+      outputs are paired with the prices by rank: the i-th lowest output with
+      the i-th lowest price (comonotone pairing). If output rises with price,
+      this gives the bid curve the week's hours trace out. It does so without
+      the noise of hours in which something else (wind, cables, outages) moved
+      the price. Where that assumption is weak, the pairing makes the curve
+      steeper, hence the quality gate in 6.
+   4. Price is regressed on week fixed effects plus dummies for N equal bands
+      of u. A band's coefficient is its price premium over the lowest band in
+      the same week; the week effects absorb the water value. Bands with fewer
+      than `min_hours` hours are left out.
+   5. The band premia are made non-decreasing by isotonic regression, weighted
+      by hours. Bands that were left out are then filled: linearly between
+      estimated bands, flat beyond them (no slope without data).
+   6. A zone passes if all three hold:
+      - K >= `min_capacity`;
+      - the median within-week rank correlation of hydro and price is
+        >= `min_rank_corr`;
+      - at least 3 bands are estimated.
+
+   The curve is in nominal EUR/MWh of the year, above the lowest band. Like the
+   rest of pybalmorel.entsoe it doesn't depend on pybalmorel.backcasting, so
+   converting it to the Price Year is left to the caller.
+
+   Created on 15.12.2026, from Balmorel's analysis/hydro_mc_curves.py
+   @author: Mathias Berg Rosendal
+            PostDoc at DTU Management (Energy Economics & Modelling)
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   pybalmorel.entsoe.hydro_bid_curve.RESERVOIR
+   pybalmorel.entsoe.hydro_bid_curve.PONDAGE
+   pybalmorel.entsoe.hydro_bid_curve.BID_CURVE_QUERIES
+   pybalmorel.entsoe.hydro_bid_curve.FILLING_QUERY
+   pybalmorel.entsoe.hydro_bid_curve.TIME_ZONE
+   pybalmorel.entsoe.hydro_bid_curve.FIRST_FILLING_YEAR
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   pybalmorel.entsoe.hydro_bid_curve.all_zones
+   pybalmorel.entsoe.hydro_bid_curve.entsoe_area
+   pybalmorel.entsoe.hydro_bid_curve.fetch_bid_curve_data
+   pybalmorel.entsoe.hydro_bid_curve.fetch_reservoir_filling
+   pybalmorel.entsoe.hydro_bid_curve.reservoir_filling
+   pybalmorel.entsoe.hydro_bid_curve.hydro_and_price
+   pybalmorel.entsoe.hydro_bid_curve._week_of
+   pybalmorel.entsoe.hydro_bid_curve._comonotone
+   pybalmorel.entsoe.hydro_bid_curve._band_premia
+   pybalmorel.entsoe.hydro_bid_curve._isotonic
+   pybalmorel.entsoe.hydro_bid_curve._smooth
+   pybalmorel.entsoe.hydro_bid_curve._mean_step
+   pybalmorel.entsoe.hydro_bid_curve._band_of
+   pybalmorel.entsoe.hydro_bid_curve.bid_curve
+   pybalmorel.entsoe.hydro_bid_curve.hydro_bid_curves
+
+
+Module Contents
+---------------
+
+.. py:data:: RESERVOIR
+   :value: 'Hydro Water Reservoir'
+
+
+.. py:data:: PONDAGE
+   :value: ('Hydro Run-of-river and pondage', 'Hydro Run-of-river and poundage')
+
+
+.. py:data:: BID_CURVE_QUERIES
+   :value: ('generation', 'day_ahead_prices')
+
+
+.. py:data:: FILLING_QUERY
+   :value: 'aggregate_water_reservoirs_and_hydro_storage'
+
+
+.. py:data:: TIME_ZONE
+   :value: 'Europe/Brussels'
+
+
+.. py:data:: FIRST_FILLING_YEAR
+   :value: 2015
+
+
+.. py:function:: all_zones() -> list[str]
+
+   Every pybalmorel bidding zone, as Balmorel region names (e.g. NO2, FIN).
+
+
+.. py:function:: entsoe_area(region: str) -> str
+
+   The ENTSO-E area to query a Balmorel region's Reservoir Filling for (DE4-S -> DE_LU).
+
+
+.. py:function:: fetch_bid_curve_data(path: str | pathlib.Path, year: int, zones: list[str]) -> None
+
+   Download the generation and day-ahead price csv's of `zones` that are
+   neither in `path` nor on its no-data list. Asks for the API key only if
+   something is missing.
+
+   :param path: Folder of the ENTSO-E csv's.
+   :type path: str | Path
+   :param year: The year.
+   :type year: int
+   :param zones: Zones as Balmorel region names.
+   :type zones: list[str]
+
+
+.. py:function:: fetch_reservoir_filling(path: str | pathlib.Path, years: list[int], codes: list[str]) -> None
+
+   Download the Reservoir Filling csv's of the ENTSO-E areas `codes` for
+   `years` that are neither in `path` nor on its no-data list.
+
+   :param path: Folder of the ENTSO-E csv's.
+   :type path: str | Path
+   :param years: The years.
+   :type years: list[int]
+   :param codes: ENTSO-E areas, e.g. from entsoe_area.
+   :type codes: list[str]
+
+
+.. py:function:: reservoir_filling(path: str | pathlib.Path, year: int, code: str) -> pandas.Series | None
+
+   Weekly Reservoir Filling (MWh) of ENTSO-E area `code` within `year`.
+
+   ENTSO-E stamps the week at Monday 00:00 Brussels time (Sunday 23:00 in the
+   csv's UTC), so the index is converted to Brussels time before anything
+   takes its date or ISO week.
+
+   :returns: The positive weekly values, None without data.
+   :rtype: pd.Series | None
+
+
+.. py:function:: hydro_and_price(path: str | pathlib.Path, year: int, zone: str) -> tuple[pandas.DataFrame | None, str]
+
+   Hourly hydro output (MW, column 'h') and day-ahead price (nominal
+   EUR/MWh, column 'p') of `zone`, indexed by UTC time, on the hours that
+   have both. Also returns the production type used as hydro: reservoir
+   where reported, else run-of-river and pondage. Returns (None, reason)
+   without data.
+
+
+.. py:function:: _week_of(index: pandas.DatetimeIndex) -> numpy.ndarray
+
+   Monday-start week (its first day, local time) of each UTC hour.
+
+
+.. py:function:: _comonotone(h: pandas.Series, p: pandas.Series, week: numpy.ndarray) -> pandas.Series
+
+   Hydro outputs re-paired with prices by rank within each week: each
+   hour gets the output of the same rank in the week as its price.
+
+
+.. py:function:: _band_premia(p: pandas.Series, band: pandas.Series, week: numpy.ndarray, bands: int, min_hours: int) -> tuple[pandas.Series, pandas.Series]
+
+   Price premium of each utilisation band over the lowest estimated band,
+   with week fixed effects, and the hours per band. Bands with fewer than
+   `min_hours` hours are NaN; their hours are left out.
+
+
+.. py:function:: _isotonic(y: numpy.ndarray, w: numpy.ndarray) -> numpy.ndarray
+
+   Weighted least-squares non-decreasing fit (pool adjacent violators).
+
+
+.. py:function:: _smooth(premia: pandas.Series, hours: pandas.Series) -> pandas.Series
+
+   Non-decreasing curve over all bands, starting at 0: isotonic over the
+   estimated bands, linear between them, flat beyond them.
+
+
+.. py:function:: _mean_step(premia: pandas.Series) -> float
+
+   Mean premium per band between the lowest and highest estimated band.
+
+
+.. py:function:: _band_of(h: pandas.Series, capacity: float, bands: int) -> pandas.Series
+
+   The utilisation band (0 = lowest) of each output.
+
+
+.. py:function:: bid_curve(df: pandas.DataFrame, bands: int, min_hours: int, quantile: float = 0.999) -> tuple[pandas.Series, dict]
+
+   The Hydro Bid Curve of one zone, in nominal EUR/MWh above the lowest of
+   `bands` equal utilisation bands, and its diagnostics.
+
+   :param df: Output of hydro_and_price.
+   :type df: pd.DataFrame
+   :param bands: Number of equal utilisation bands.
+   :type bands: int
+   :param min_hours: Hours a band needs to be estimated.
+   :type min_hours: int
+   :param quantile: Quantile of hourly output taken as capacity K.
+   :type quantile: float, optional
+
+
+.. py:function:: hydro_bid_curves(path: str | pathlib.Path, year: int, zones: list[str] | None = None, bands: int = 10, min_hours: int = 50, min_capacity: float = 200.0, min_rank_corr: float = 0.5) -> tuple[pandas.DataFrame, pandas.DataFrame]
+
+   Hydro Bid Curves of `zones` from the ENTSO-E data of `year` in `path`.
+
+   :param path: Folder of the ENTSO-E csv's (see fetch_bid_curve_data).
+   :type path: str | Path
+   :param year: The year of the hours.
+   :type year: int
+   :param zones: Zones as Balmorel region names; all by default.
+   :type zones: list[str] | None, optional
+   :param bands: Number of equal utilisation bands.
+   :type bands: int, optional
+   :param min_hours: Hours a band needs to be estimated.
+   :type min_hours: int, optional
+   :param min_capacity: Hydro capacity K (MW) a zone needs to pass.
+   :type min_capacity: float, optional
+   :param min_rank_corr: Median within-week rank correlation a zone needs to pass.
+   :type min_rank_corr: float, optional
+
+   :returns:
+
+                 - the curves in nominal EUR/MWh of `year` above the lowest band,
+                   one row per zone and one column per band (0 = lowest
+                   utilisation);
+                 - per zone, its diagnostics and whether it passes the quality
+                   gate. Diagnostic prices are nominal EUR/MWh too.
+   :rtype: tuple[pd.DataFrame, pd.DataFrame]
+
+

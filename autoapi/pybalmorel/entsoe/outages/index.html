@@ -1,0 +1,404 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pybalmorel.entsoe.outages &mdash; pybalmorel 1.6.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../../_static/css_options.css?v=313b1874" />
+
+  
+      <script src="../../../../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../../../../_static/documentation_options.js?v=72d88caf"></script>
+      <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../../../_static/copybutton.js?v=f281be69"></script>
+    <script src="../../../../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../../../../about.html" />
+    <link rel="index" title="Index" href="../../../../genindex.html" />
+    <link rel="search" title="Search" href="../../../../search.html" />
+    <link rel="next" title="pybalmorel.entsoe.profile" href="../profile/index.html" />
+    <link rel="prev" title="pybalmorel.entsoe.maps" href="../maps/index.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../../../index.html" class="icon icon-home">
+            pybalmorel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">pybalmorel</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../../../get_started.html">Get Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../preprocessing.html">Pre-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../execution.html">Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../postprocessing.html">Post-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../../../developing.html">Developing pybalmorel</a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../../../../about.html">About this code</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../index.html">API Reference</a><ul class="current">
+<li class="toctree-l2 current"><a class="reference internal" href="../../index.html">pybalmorel</a><ul class="current">
+<li class="toctree-l3 current"><a class="reference internal" href="../../index.html#submodules">Submodules</a><ul class="current">
+<li class="toctree-l4"><a class="reference internal" href="../../backcasting/index.html">pybalmorel.backcasting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../classes/index.html">pybalmorel.classes</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../economics/index.html">pybalmorel.economics</a></li>
+<li class="toctree-l4 current"><a class="reference internal" href="../index.html">pybalmorel.entsoe</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../formatting/index.html">pybalmorel.formatting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../iamc/index.html">pybalmorel.iamc</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../interactive/index.html">pybalmorel.interactive</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../plotting/index.html">pybalmorel.plotting</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../timeagg/index.html">pybalmorel.timeagg</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../utils/index.html">pybalmorel.utils</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../weatheryear/index.html">pybalmorel.weatheryear</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#classes">Classes</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../index.html#package-contents">Package Contents</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../../eel_dashboard/index.html">eel_dashboard</a></li>
+</ul>
+</li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../../../index.html">pybalmorel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../index.html">API Reference</a></li>
+          <li class="breadcrumb-item"><a href="../../index.html">pybalmorel</a></li>
+          <li class="breadcrumb-item"><a href="../index.html">pybalmorel.entsoe</a></li>
+      <li class="breadcrumb-item active">pybalmorel.entsoe.outages</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../../../../_sources/autoapi/pybalmorel/entsoe/outages/index.rst.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="module-pybalmorel.entsoe.outages">
+<span id="pybalmorel-entsoe-outages"></span><h1>pybalmorel.entsoe.outages<a class="headerlink" href="#module-pybalmorel.entsoe.outages" title="Link to this heading"></a></h1>
+<p>Transmission Outages</p>
+<p>Download and parse ENTSO-E’s transmission outage reports: document type A78,
+“Unavailability of transmission infrastructure” (Transparency Platform
+articles 10.1.A planned and 10.1.B forced). Each report gives, per direction
+of a border, the capacity (MW) that one or more assets leave in service while
+they are out.</p>
+<p>pybalmorel has its own client for these, because entsoe-py 0.8.1’s
+query_unavailability_transmission reads only the first 200 documents of a
+query (it pages by period, not by offset) and drops each report’s asset name
+and type. A border can have well over 200 reports in a year (DE_LU-NO2: 1,699
+in 2023), and the asset names are what tells a report on a whole border from
+one on a single line of it.</p>
+<p>Created on 16.11.2026
+&#64;author: Mathias Berg Rosendal</p>
+<blockquote>
+<div><p>PostDoc at DTU Management (Energy Economics &amp; Modelling)</p>
+</div></blockquote>
+<section id="attributes">
+<h2>Attributes<a class="headerlink" href="#attributes" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.outages.API_URL" title="pybalmorel.entsoe.outages.API_URL"><code class="xref py py-obj docutils literal notranslate"><span class="pre">API_URL</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.entsoe.outages.TRANSMISSION_OUTAGES" title="pybalmorel.entsoe.outages.TRANSMISSION_OUTAGES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">TRANSMISSION_OUTAGES</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.outages.PAGE_SIZE" title="pybalmorel.entsoe.outages.PAGE_SIZE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PAGE_SIZE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.entsoe.outages.MAX_OFFSET" title="pybalmorel.entsoe.outages.MAX_OFFSET"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MAX_OFFSET</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.outages.RETRY_STATUSES" title="pybalmorel.entsoe.outages.RETRY_STATUSES"><code class="xref py py-obj docutils literal notranslate"><span class="pre">RETRY_STATUSES</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.entsoe.outages.DOCSTATUS" title="pybalmorel.entsoe.outages.DOCSTATUS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DOCSTATUS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.outages.BUSINESSTYPE" title="pybalmorel.entsoe.outages.BUSINESSTYPE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">BUSINESSTYPE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.entsoe.outages.PSRTYPE" title="pybalmorel.entsoe.outages.PSRTYPE"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PSRTYPE</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.outages.COLUMNS" title="pybalmorel.entsoe.outages.COLUMNS"><code class="xref py py-obj docutils literal notranslate"><span class="pre">COLUMNS</span></code></a></p></td>
+<td><p></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="functions">
+<h2>Functions<a class="headerlink" href="#functions" title="Link to this heading"></a></h2>
+<table class="autosummary longtable docutils align-default">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.outages._local" title="pybalmorel.entsoe.outages._local"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_local</span></code></a>(tag) → str</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.entsoe.outages._children" title="pybalmorel.entsoe.outages._children"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_children</span></code></a>(element, name) → list[xml.etree.ElementTree.Element]</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.outages._text" title="pybalmorel.entsoe.outages._text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_text</span></code></a>(element, path) → str | None</p></td>
+<td><p></p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.entsoe.outages.parse_transmission_outage_document" title="pybalmorel.entsoe.outages.parse_transmission_outage_document"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_transmission_outage_document</span></code></a>(xml) → list[dict]</p></td>
+<td><p>The rows of one A78 Unavailability_MarketDocument.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.outages.parse_transmission_outage_response" title="pybalmorel.entsoe.outages.parse_transmission_outage_response"><code class="xref py py-obj docutils literal notranslate"><span class="pre">parse_transmission_outage_response</span></code></a>(content) → tuple[list[dict], int]</p></td>
+<td><p>The rows and the number of documents in one API response: a zip of documents or a single one.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.entsoe.outages._get" title="pybalmorel.entsoe.outages._get"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_get</span></code></a>(params, timeout, retries) → requests.Response</p></td>
+<td><p>GET from the API, retrying timeouts, rate limits and server errors with a growing wait.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.outages._acknowledgement_text" title="pybalmorel.entsoe.outages._acknowledgement_text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">_acknowledgement_text</span></code></a>(text) → str</p></td>
+<td><p>The reason text of an API Acknowledgement_MarketDocument, or the start of the body.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="#pybalmorel.entsoe.outages.query_transmission_outages" title="pybalmorel.entsoe.outages.query_transmission_outages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">query_transmission_outages</span></code></a>(zone_from, zone_to, start, ...) → pandas.DataFrame</p></td>
+<td><p>Every transmission outage report for one direction of a border that overlaps [start, end).</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#pybalmorel.entsoe.outages.fetch_annual_transmission_outages" title="pybalmorel.entsoe.outages.fetch_annual_transmission_outages"><code class="xref py py-obj docutils literal notranslate"><span class="pre">fetch_annual_transmission_outages</span></code></a>(from_to_list, year, ...) → None</p></td>
+<td><p>Download the transmission outage reports of every pair into '&lt;year&gt;_&lt;from&gt;-&lt;to&gt;_&lt;TRANSMISSION_OUTAGES&gt;.csv'.</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="module-contents">
+<h2>Module Contents<a class="headerlink" href="#module-contents" title="Link to this heading"></a></h2>
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.outages.API_URL">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.outages.</span></span><span class="sig-name descname"><span class="pre">API_URL</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'https://web-api.tp.entsoe.eu/api'</span></span><a class="headerlink" href="#pybalmorel.entsoe.outages.API_URL" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.outages.TRANSMISSION_OUTAGES">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.outages.</span></span><span class="sig-name descname"><span class="pre">TRANSMISSION_OUTAGES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">'unavailability_of_transmission'</span></span><a class="headerlink" href="#pybalmorel.entsoe.outages.TRANSMISSION_OUTAGES" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.outages.PAGE_SIZE">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.outages.</span></span><span class="sig-name descname"><span class="pre">PAGE_SIZE</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">200</span></span><a class="headerlink" href="#pybalmorel.entsoe.outages.PAGE_SIZE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.outages.MAX_OFFSET">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.outages.</span></span><span class="sig-name descname"><span class="pre">MAX_OFFSET</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">4800</span></span><a class="headerlink" href="#pybalmorel.entsoe.outages.MAX_OFFSET" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.outages.RETRY_STATUSES">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.outages.</span></span><span class="sig-name descname"><span class="pre">RETRY_STATUSES</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">(429,</span> <span class="pre">500,</span> <span class="pre">502,</span> <span class="pre">503,</span> <span class="pre">504,</span> <span class="pre">599)</span></span><a class="headerlink" href="#pybalmorel.entsoe.outages.RETRY_STATUSES" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.outages.DOCSTATUS">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.outages.</span></span><span class="sig-name descname"><span class="pre">DOCSTATUS</span></span><a class="headerlink" href="#pybalmorel.entsoe.outages.DOCSTATUS" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.outages.BUSINESSTYPE">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.outages.</span></span><span class="sig-name descname"><span class="pre">BUSINESSTYPE</span></span><a class="headerlink" href="#pybalmorel.entsoe.outages.BUSINESSTYPE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.outages.PSRTYPE">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.outages.</span></span><span class="sig-name descname"><span class="pre">PSRTYPE</span></span><a class="headerlink" href="#pybalmorel.entsoe.outages.PSRTYPE" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.outages.COLUMNS">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.outages.</span></span><span class="sig-name descname"><span class="pre">COLUMNS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">['mrid',</span> <span class="pre">'revision',</span> <span class="pre">'docstatus',</span> <span class="pre">'businesstype',</span> <span class="pre">'out_domain',</span> <span class="pre">'in_domain',</span> <span class="pre">'asset_mrid',...</span></span><a class="headerlink" href="#pybalmorel.entsoe.outages.COLUMNS" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.outages._local">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.outages.</span></span><span class="sig-name descname"><span class="pre">_local</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tag</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pybalmorel.entsoe.outages._local" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.outages._children">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.outages.</span></span><span class="sig-name descname"><span class="pre">_children</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">element</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">xml.etree.ElementTree.Element</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">xml.etree.ElementTree.Element</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.entsoe.outages._children" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.outages._text">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.outages.</span></span><span class="sig-name descname"><span class="pre">_text</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">element</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">xml.etree.ElementTree.Element</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.entsoe.outages._text" title="Link to this definition"></a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.outages.parse_transmission_outage_document">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.outages.</span></span><span class="sig-name descname"><span class="pre">parse_transmission_outage_document</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">xml</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.entsoe.outages.parse_transmission_outage_document" title="Link to this definition"></a></dt>
+<dd><p>The rows of one A78 Unavailability_MarketDocument.</p>
+<p>A period’s points hold from their position until the next point’s, the
+last until the period ends. Several assets of one time series are joined
+with ‘|’.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>xml</strong> (<em>bytes</em>) – The document.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>One dict per period point, with the keys of COLUMNS.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list[dict]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.outages.parse_transmission_outage_response">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.outages.</span></span><span class="sig-name descname"><span class="pre">parse_transmission_outage_response</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">content</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bytes</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">dict</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">int</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#pybalmorel.entsoe.outages.parse_transmission_outage_response" title="Link to this definition"></a></dt>
+<dd><p>The rows and the number of documents in one API response: a zip of documents or a single one.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>content</strong> (<em>bytes</em>) – The response body.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The rows of every document, and the document count.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>tuple[list[dict], int]</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.outages._get">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.outages.</span></span><span class="sig-name descname"><span class="pre">_get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retries</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">requests.Response</span></span></span><a class="headerlink" href="#pybalmorel.entsoe.outages._get" title="Link to this definition"></a></dt>
+<dd><p>GET from the API, retrying timeouts, rate limits and server errors with a growing wait.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.outages._acknowledgement_text">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.outages.</span></span><span class="sig-name descname"><span class="pre">_acknowledgement_text</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">text</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="headerlink" href="#pybalmorel.entsoe.outages._acknowledgement_text" title="Link to this definition"></a></dt>
+<dd><p>The reason text of an API Acknowledgement_MarketDocument, or the start of the body.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.outages.query_transmission_outages">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.outages.</span></span><span class="sig-name descname"><span class="pre">query_transmission_outages</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">zone_from</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">zone_to</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Timestamp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Timestamp</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">api_key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">180</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">retries</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">4</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">pandas.DataFrame</span></span></span><a class="headerlink" href="#pybalmorel.entsoe.outages.query_transmission_outages" title="Link to this definition"></a></dt>
+<dd><p>Every transmission outage report for one direction of a border that overlaps [start, end).</p>
+<p>Pages through the reports PAGE_SIZE at a time. Withdrawn reports are left
+out by the API; cancelled ones are not.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>zone_from</strong> (<em>str</em>) – The zone the direction starts in, in any spelling (see zone_eic_code).</p></li>
+<li><p><strong>zone_to</strong> (<em>str</em>) – The zone it ends in.</p></li>
+<li><p><strong>start</strong> (<em>pd.Timestamp</em>) – Timezone-aware start of the window.</p></li>
+<li><p><strong>end</strong> (<em>pd.Timestamp</em>) – Timezone-aware end; at most a year after start.</p></li>
+<li><p><strong>api_key</strong> (<em>str</em>) – ENTSO-E transparency platform API key.</p></li>
+<li><p><strong>timeout</strong> (<em>int</em><em>, </em><em>optional</em>) – Seconds to wait for one response. Defaults to 180.</p></li>
+<li><p><strong>retries</strong> (<em>int</em><em>, </em><em>optional</em>) – Retries of a request that timed out or met a
+server error. Defaults to 4.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>NoMatchingDataError</strong> – If there are no reports.</p></li>
+<li><p><strong>requests.exceptions.RequestException</strong> – If a request fails after its retries.</p></li>
+</ul>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The reports, with COLUMNS.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>pd.DataFrame</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="pybalmorel.entsoe.outages.fetch_annual_transmission_outages">
+<span class="sig-prename descclassname"><span class="pre">pybalmorel.entsoe.outages.</span></span><span class="sig-name descname"><span class="pre">fetch_annual_transmission_outages</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">from_to_list</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">year</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">pathlib.Path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">api_key</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Timestamp</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">pandas.Timestamp</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">180</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="headerlink" href="#pybalmorel.entsoe.outages.fetch_annual_transmission_outages" title="Link to this definition"></a></dt>
+<dd><p>Download the transmission outage reports of every pair into ‘&lt;year&gt;_&lt;from&gt;-&lt;to&gt;_&lt;TRANSMISSION_OUTAGES&gt;.csv’.</p>
+<p>Like fetch_annual_transmission_data: pairs already downloaded, under any
+spelling, and pairs ENTSO-E had no reports for on an earlier run are
+skipped, and a failed request doesn’t stop the loop, so rerun to retry.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>from_to_list</strong> (<em>list</em><em>[</em><em>tuple</em><em>[</em><em>str</em><em>, </em><em>str</em><em>]</em><em>]</em>) – Directed pairs of zones, e.g. neighbour_pairs(bidding_zones).</p></li>
+<li><p><strong>year</strong> (<em>int</em>) – The year in the file names.</p></li>
+<li><p><strong>path</strong> (<em>str</em><em> | </em><em>Path</em>) – The folder to save to.</p></li>
+<li><p><strong>api_key</strong> (<em>str</em>) – ENTSO-E transparency platform API key.</p></li>
+<li><p><strong>start</strong> (<em>pd.Timestamp</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – Start of the window. Defaults
+to the start of <cite>year</cite> in Brussels time.</p></li>
+<li><p><strong>end</strong> (<em>pd.Timestamp</em><em> | </em><em>None</em><em>, </em><em>optional</em>) – End of the window, at most a year
+after start. Defaults to the end of <cite>year</cite> in Brussels time.</p></li>
+<li><p><strong>timeout</strong> (<em>int</em><em>, </em><em>optional</em>) – Seconds to wait for one response. Defaults to 180.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../maps/index.html" class="btn btn-neutral float-left" title="pybalmorel.entsoe.maps" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="../profile/index.html" class="btn btn-neutral float-right" title="pybalmorel.entsoe.profile" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Mathias Berg Rosendal, Théodore Le Nalinec, Polyneikis Kanellas.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

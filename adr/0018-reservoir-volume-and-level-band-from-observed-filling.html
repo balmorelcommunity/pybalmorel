@@ -1,0 +1,319 @@
+
+
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fit five regions’ reservoir volume and level band to the year’s observed filling &mdash; pybalmorel 1.6.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=b86133f3" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css?v=9edc463e" />
+      <link rel="stylesheet" type="text/css" href="../_static/graphviz.css?v=4ae1632d" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../_static/css_options.css?v=313b1874" />
+
+  
+      <script src="../_static/jquery.js?v=5d32c60e"></script>
+      <script src="../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+      <script src="../_static/documentation_options.js?v=72d88caf"></script>
+      <script src="../_static/doctools.js?v=fd6eb6e6"></script>
+      <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
+      <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../_static/copybutton.js?v=f281be69"></script>
+    <script src="../_static/js/theme.js"></script>
+    <link rel="author" title="About these documents" href="../about.html" />
+    <link rel="index" title="Index" href="../genindex.html" />
+    <link rel="search" title="Search" href="../search.html" />
+    <link rel="next" title="Iterate the demand profile net of the model’s own electric heating, hour by hour" href="0019-demand-profile-iterated-net-of-the-models-own-heating.html" />
+    <link rel="prev" title="Cap each direction’s weekly flow at the observed weekly flow" href="0017-weekly-flow-cap-from-observed-flows.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../index.html" class="icon icon-home">
+            pybalmorel
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">pybalmorel</span></p>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="../get_started.html">Get Started</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../preprocessing.html">Pre-Processing</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../execution.html">Execution</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../postprocessing.html">Post-Processing</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../developing.html">Developing pybalmorel</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../developing.html#installing-pixi">Installing pixi</a></li>
+<li class="toctree-l2 current"><a class="reference internal" href="../developing.html#architecture-decisions">Architecture Decisions</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="0001-ground-source-heat-pump-cop-excluded-from-weatheryear.html">Ground-source heat pump COP is excluded from the weatheryear pipeline</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0002-vectorize-symbol-to-df-with-gams-transfer.html">Vectorize symbol_to_df via gams.transfer instead of per-record iteration</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0003-canonical-technology-identity-for-weatheryear-name-building.html">Derive GGG_renewable/INVDATASET_renewable/AAA_renewable names from one shared technology identity</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0004-strict-validation-for-unrecognized-weatheryear-technologies.html">Fail loudly on unrecognized technologies; keep silently dropping known-excluded ones</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0005-observed-max-flow-not-ntc-for-backcasting.html">Use observed max flow, not NTC, as the transmission constraint for backcasting</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0006-xkfx-override-file-not-regeneration.html">Generate XKFX overrides as a separate, non-destructive include file rather than regenerating XKFX.inc</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0007-split-entsoe-and-backcasting-packages.html">Split entsoe (generic ENTSO-E client) and backcasting (Balmorel validation) into separate packages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0008-backcast-calendar-utc.html">Backcast calendar uses UTC, not local time</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0009-price-year-bundled-deflator-table.html">Bundle the Price Year deflator and exchange-rate tables instead of fetching or passing them</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0010-observed-flow-limit-percentile.html">Cap backcast transmission at a percentile of observed flow, not its maximum</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0011-absolute-hydro-flh-with-observed-fallback.html">Take the hydro inflow level from CorRES, with an observed long-term fallback</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0012-vre-level-from-observed-output.html">Scale weather-year VRE full-load hours to the backcast year’s observed output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0013-nuclear-availability-from-weekly-maximum-output.html">Rate nuclear per week from its highest observed output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0014-thermal-availability-from-capacity-and-outages.html">Rate thermal capacity from installed capacity and outages, not observed output</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0015-demand-level-net-of-the-models-own-heating.html">Take the Demand Level net of the model’s own electric heating, iterated over runs</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0016-transmission-availability-from-outage-reports.html">Rate transmission weekly from outage reports, not observed flows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0017-weekly-flow-cap-from-observed-flows.html">Cap each direction’s weekly flow at the observed weekly flow</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Fit five regions’ reservoir volume and level band to the year’s observed filling</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#calibrating-on-a-validation-metric-again">Calibrating on a Validation Metric, again</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#considered-options">Considered options</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#consequences">Consequences</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="0019-demand-profile-iterated-net-of-the-models-own-heating.html">Iterate the demand profile net of the model’s own electric heating, hour by hour</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0020-reservoir-hydro-as-a-weather-year-step.html">Reservoir hydro as one weather-year step, written as absolute overrides</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0021-iamc-conversion-through-a-reader-mapping-rules-and-a-definitions-snapshot.html">Convert to IAMC through a reader, Mapping Rules as data, and a bundled Definitions Snapshot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0022-iamc-currency-deflate-in-euros-then-exchange-at-the-target-years-rate.html">IAMC currency: deflate in euros, then exchange at the target year’s rate</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0023-sankey-classifies-mainresults-with-the-iamc-mapping-rules.html">The Sankey classifies MainResults with the IAMC Mapping Rules</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0024-a-passed-optiflow-mapping-replaces-the-base-as-a-whole.html">A passed OptiFlow Mapping replaces the base as a whole</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0025-optional-input-data-splits-exogenous-demand-by-demand-user.html">Optional Input Data splits exogenous demand by Demand User, matched strictly to the results</a></li>
+<li class="toctree-l3"><a class="reference internal" href="0026-new-plant-parameters-are-means-over-what-balmorel-built.html">New-Plant Parameters are means over what Balmorel built, from the Input Data</a></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Reference</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../about.html">About this code</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../autoapi/index.html">API Reference</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">pybalmorel</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../developing.html">Developing pybalmorel</a></li>
+      <li class="breadcrumb-item active">Fit five regions’ reservoir volume and level band to the year’s observed filling</li>
+      <li class="wy-breadcrumbs-aside">
+            <a href="../_sources/adr/0018-reservoir-volume-and-level-band-from-observed-filling.md.txt" rel="nofollow"> View page source</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <section id="fit-five-regions-reservoir-volume-and-level-band-to-the-year-s-observed-filling">
+<span id="fit-five-regions-reservoir-volume-and-level-band-to-the-years-observed-filling"></span><h1>Fit five regions’ reservoir volume and level band to the year’s observed filling<a class="headerlink" href="#fit-five-regions-reservoir-volume-and-level-band-to-the-year-s-observed-filling" title="Link to this heading"></a></h1>
+<blockquote>
+<div><p>Amended by <a class="reference internal" href="0020-reservoir-hydro-as-a-weather-year-step.html"><span class="std std-doc">ADR 0020</span></a>:
+the fit is now the <code class="docutils literal notranslate"><span class="pre">fit_band</span></code> key of the weatheryear <code class="docutils literal notranslate"><span class="pre">reservoir_hydro</span></code>
+step, which writes absolute overrides instead of the factors in
+<code class="docutils literal notranslate"><span class="pre">backcast/data/HYRSMAXVOL_G.inc</span></code> and <code class="docutils literal notranslate"><span class="pre">HYRSDATA.inc</span></code> described below.</p>
+</div></blockquote>
+<p>The hydro-storage comparison of 2026-12-03 (<code class="docutils literal notranslate"><span class="pre">hydro-storage</span></code>, runs
+<code class="docutils literal notranslate"><span class="pre">PABFHMTP</span></code> and <code class="docutils literal notranslate"><span class="pre">PABFHMTPXM</span></code>, 2023) rebuilt each region’s Reservoir
+Trajectory and set it against its Reservoir Filling (ENTSO-E 16.1.D). The
+user accepted every region except five:</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Region</p></th>
+<th class="head"><p>Reachable top in Balmorel</p></th>
+<th class="head"><p>Observed filling</p></th>
+<th class="head"><p>Problem</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>BG</p></td>
+<td><p>1.13 TWh</p></td>
+<td><p>1.35–1.94 TWh</p></td>
+<td><p>Volume below the observed level all year</p></td>
+</tr>
+<tr class="row-odd"><td><p>ME</p></td>
+<td><p>0.18 TWh</p></td>
+<td><p>0.23–0.51 TWh</p></td>
+<td><p>Volume below the observed level all year</p></td>
+</tr>
+<tr class="row-even"><td><p>PT</p></td>
+<td><p>1.00 TWh</p></td>
+<td><p>2.10–2.62 TWh</p></td>
+<td><p>Volume below the observed level all year</p></td>
+</tr>
+<tr class="row-odd"><td><p>SE4</p></td>
+<td><p>0.12 TWh</p></td>
+<td><p>0.10–0.19 TWh</p></td>
+<td><p>Volume too small; Level Band copied from Norway</p></td>
+</tr>
+<tr class="row-even"><td><p>RO</p></td>
+<td><p>2.75 TWh</p></td>
+<td><p>2.14–2.75 TWh</p></td>
+<td><p>The F run drains it in winter (Jan–Feb release 2.05 vs 0.81 TWh); it swings 2.2 TWh against 0.6 observed</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">analysis/hydro_reservoir_volumes.py</span></code> (Balmorel) already cut nine regions’
+volumes so that the highest level Balmorel can reach equals the year’s
+observed maximum. It only cut, and left every Level Band as base has it:
+flat 0.05–0.95 on the continent, a seasonal envelope in the Nordics.</p>
+<p>For the five regions, <code class="docutils literal notranslate"><span class="pre">--fit-band</span> <span class="pre">BG,ME,PT,RO,SE4</span></code> now fits both:</p>
+<ul class="simple">
+<li><p><strong>Reservoir Volume</strong>: scaled up or down so that the reachable top equals
+the year’s observed maximum. RO’s is unchanged, since it was already cut.</p></li>
+<li><p><strong>Level Band</strong>: flat. Its floor is the year’s observed minimum, and its
+top stays the region’s highest base share (0.95, SE4 0.96). For SE4 this
+replaces the seasonal envelope that was copied from Norway.</p></li>
+</ul>
+<p>Both are written to the backcast’s own data
+(<code class="docutils literal notranslate"><span class="pre">backcast/data/HYRSMAXVOL_G.inc</span></code>, <code class="docutils literal notranslate"><span class="pre">backcast/data/HYRSDATA.inc</span></code>); base is
+untouched. The regions are listed explicitly, so nothing is fitted
+automatically.</p>
+<table class="docutils align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Region</p></th>
+<th class="head"><p>Volume (GWh)</p></th>
+<th class="head"><p>Band (share of volume)</p></th>
+<th class="head"><p>Observed min–max (GWh)</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>BG</p></td>
+<td><p>1191 → 2040</p></td>
+<td><p>0.661–0.95</p></td>
+<td><p>1349–1938</p></td>
+</tr>
+<tr class="row-odd"><td><p>ME</p></td>
+<td><p>188 → 532</p></td>
+<td><p>0.437–0.95</p></td>
+<td><p>233–505</p></td>
+</tr>
+<tr class="row-even"><td><p>PT</p></td>
+<td><p>1048 → 2753</p></td>
+<td><p>0.762–0.95</p></td>
+<td><p>2098–2616</p></td>
+</tr>
+<tr class="row-odd"><td><p>RO</p></td>
+<td><p>2900</p></td>
+<td><p>0.738–0.95</p></td>
+<td><p>2141–2755</p></td>
+</tr>
+<tr class="row-even"><td><p>SE4</p></td>
+<td><p>123 → 196</p></td>
+<td><p>0.526–0.96</p></td>
+<td><p>103–188</p></td>
+</tr>
+</tbody>
+</table>
+<p>Neither can make the model infeasible. <code class="docutils literal notranslate"><span class="pre">QHYRSSEQ</span></code> spills inflow that
+doesn’t fit, and the level can always stay above the floor by not
+releasing.</p>
+<section id="calibrating-on-a-validation-metric-again">
+<h2>Calibrating on a Validation Metric, again<a class="headerlink" href="#calibrating-on-a-validation-metric-again" title="Link to this heading"></a></h2>
+<p>This is the second Calibration Input taken from a Validation Metric, after
+the Weekly Flow Cap (ADR 0017). The Reservoir Filling’s annual extremes
+become a Calibration Input; its weekly course stays a Validation Metric
+(CONTEXT.md). The user chose this on 2026-12-03 and asked why the backcast
+year itself shouldn’t be used. Nothing rules it out for the top: the
+earlier cut already uses the observed maximum. For the floor, there are
+costs:</p>
+<ul class="simple">
+<li><p><strong>The bottom and top of these five trajectories are no evidence.</strong> By
+construction they can’t leave the observed range. What remains to
+validate is the timing within the band, and which weeks reach its edges.</p></li>
+<li><p><strong>The floor is an operating choice, not a physical limit.</strong> It is where
+operators chose to stop in 2023. That is tighter than the physical or
+regulatory minimum, so Balmorel may be kept from a drawdown another year
+would have allowed.</p></li>
+<li><p><strong>A prospective run can’t be given it.</strong> It would need multi-year
+extremes (see below).</p></li>
+<li><p><strong>Pumped storage may be counted twice.</strong> Some countries include
+pumped-storage basins in their filling. PT and BG also have Balmorel
+pumped storage (GNR_ES_WTR_PMP, 2.95 and 0.86 GW), whose storage is
+modelled separately. The user chose not to scale the observed maximum for
+this.</p></li>
+</ul>
+</section>
+<section id="considered-options">
+<h2>Considered options<a class="headerlink" href="#considered-options" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><strong>Multi-year extremes (2015–2022)</strong>: they would be knowable before the
+backcast year, and give a looser floor. Not chosen for now: the data
+isn’t downloaded, and the backcast is of 2023. They are the candidate for
+a prospective run.</p></li>
+<li><p><strong>A weekly envelope from the backcast year</strong>: rejected. It would be the
+observed trajectory itself, leaving nothing to validate.</p></li>
+<li><p><strong>The volume alone, without a floor</strong>: rejected. It doesn’t stop RO’s
+winter drain, since RO’s volume already matched.</p></li>
+<li><p><strong>Fitting every region whose observed maximum exceeds its reachable
+top</strong>: rejected. The other regions’ trajectories were accepted as they
+are.</p></li>
+</ul>
+</section>
+<section id="consequences">
+<h2>Consequences<a class="headerlink" href="#consequences" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">hydro_reservoir_volumes.py</span></code> must be rerun with the same <code class="docutils literal notranslate"><span class="pre">--fit-band</span></code>
+whenever base’s <code class="docutils literal notranslate"><span class="pre">GKFX.inc</span></code>, <code class="docutils literal notranslate"><span class="pre">HYRSMAXVOL_G.inc</span></code> or <code class="docutils literal notranslate"><span class="pre">HYRSDATA.inc</span></code> change.
+Without <code class="docutils literal notranslate"><span class="pre">--fit-band</span></code>, it leaves <code class="docutils literal notranslate"><span class="pre">HYRSDATA.inc</span></code> in place and warns.</p></li>
+<li><p>Base’s <code class="docutils literal notranslate"><span class="pre">RELAX_HYDROSTORAGE</span></code> rule (fewer than 26 seasons) runs before the
+override, so it no longer applies to the five regions. The backcast’s 52
+seasons never trigger it.</p></li>
+<li><p>At the same time, the Hydro Inflow Fallback changed from SE4A’s profile
+to the nearest region’s (ME now borrows HR’s). The first run with both
+changes can’t tell their effects on ME apart.</p></li>
+</ul>
+</section>
+</section>
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="0017-weekly-flow-cap-from-observed-flows.html" class="btn btn-neutral float-left" title="Cap each direction’s weekly flow at the observed weekly flow" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> Previous</a>
+        <a href="0019-demand-profile-iterated-net-of-the-models-own-heating.html" class="btn btn-neutral float-right" title="Iterate the demand profile net of the model’s own electric heating, hour by hour" accesskey="n" rel="next">Next <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2024, Mathias Berg Rosendal, Théodore Le Nalinec, Polyneikis Kanellas.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>

@@ -1,0 +1,2102 @@
+pybalmorel.iamc.convert
+=======================
+
+.. py:module:: pybalmorel.iamc.convert
+
+.. autoapi-nested-parse::
+
+   IAMC Conversion
+
+   Turns the Reader's long table into IAMC data (Model, Scenario, Region,
+   Variable, Unit, then one column per year) and Conversion Notes, using the
+   Mapping Rules and the Definitions Snapshot. Knows no Balmorel symbols, so it
+   runs without GAMS.
+
+   Created on 23.11.2026
+   @author: Claude, Anthropic
+            Mathias Berg Rosendal, PostDoc at DTU Wind and Energy Systems
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   pybalmorel.iamc.convert.unit_factors
+   pybalmorel.iamc.convert.money
+   pybalmorel.iamc.convert.carbon
+   pybalmorel.iamc.convert.rate_tolerance
+   pybalmorel.iamc.convert.price_bound
+   pybalmorel.iamc.convert.balmorel_price_year
+   pybalmorel.iamc.convert.balmorel_currency
+   pybalmorel.iamc.convert.table_currency
+   pybalmorel.iamc.convert.carbon_unit
+   pybalmorel.iamc.convert.backup_choices
+   pybalmorel.iamc.convert.noise
+   pybalmorel.iamc.convert.relative_noise
+   pybalmorel.iamc.convert.note_columns
+   pybalmorel.iamc.convert.print_limit
+   pybalmorel.iamc.convert.optional_columns
+   pybalmorel.iamc.convert.unit_columns
+   pybalmorel.iamc.convert.carbon_quantities
+   pybalmorel.iamc.convert.per_unit_quantities
+   pybalmorel.iamc.convert.shared_separator
+   pybalmorel.iamc.convert.biogenic_category
+   pybalmorel.iamc.convert.plant_means
+   pybalmorel.iamc.convert.plant_amounts
+   pybalmorel.iamc.convert.mean_quantities
+   pybalmorel.iamc.convert.optiflow_quantity
+   pybalmorel.iamc.convert.additions_quantity
+   pybalmorel.iamc.convert.quantity_labels
+   pybalmorel.iamc.convert.heat_commodity
+   pybalmorel.iamc.convert.net_exchange
+   pybalmorel.iamc.convert.on_site
+   pybalmorel.iamc.convert.balance_tolerance
+   pybalmorel.iamc.convert.sign_tolerance
+   pybalmorel.iamc.convert.user_tolerance
+   pybalmorel.iamc.convert.efficiency_tolerance
+   pybalmorel.iamc.convert.capacity_to_mw
+   pybalmorel.iamc.convert.counting_order
+   pybalmorel.iamc.convert.back_pressure_type
+   pybalmorel.iamc.convert.investment_unit
+   pybalmorel.iamc.convert.line_commodity
+   pybalmorel.iamc.convert.line_share
+   pybalmorel.iamc.convert.totals_tail
+   pybalmorel.iamc.convert.investment_tail
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   pybalmorel.iamc.convert.to_iamc
+   pybalmorel.iamc.convert.convert
+   pybalmorel.iamc.convert.write_iamc
+   pybalmorel.iamc.convert.name_scenarios
+   pybalmorel.iamc.convert.derive_additions
+   pybalmorel.iamc.convert.count_trade
+   pybalmorel.iamc.convert.name_regions
+   pybalmorel.iamc.convert.name_users
+   pybalmorel.iamc.convert.attach_area_kinds
+   pybalmorel.iamc.convert.used_in
+   pybalmorel.iamc.convert.exchange_heat
+   pybalmorel.iamc.convert.net_flows
+   pybalmorel.iamc.convert.trace_heat
+   pybalmorel.iamc.convert.deduct_sent
+   pybalmorel.iamc.convert.carve_on_site
+   pybalmorel.iamc.convert.select_demand
+   pybalmorel.iamc.convert.check_balances
+   pybalmorel.iamc.convert.drop_optiflow_units
+   pybalmorel.iamc.convert.note_stated_units
+   pybalmorel.iamc.convert.derive_capture
+   pybalmorel.iamc.convert.derive_primary
+   pybalmorel.iamc.convert.derive_final
+   pybalmorel.iamc.convert.split_by_output
+   pybalmorel.iamc.convert.commodities_elsewhere
+   pybalmorel.iamc.convert.pool_shares
+   pybalmorel.iamc.convert.check_fuel_rules
+   pybalmorel.iamc.convert.net_emissions
+   pybalmorel.iamc.convert.report_optiflow
+   pybalmorel.iamc.convert.note_base_mapping
+   pybalmorel.iamc.convert.place_reported
+   pybalmorel.iamc.convert.attach_stems
+   pybalmorel.iamc.convert.match_stems
+   pybalmorel.iamc.convert.reportable_stems
+   pybalmorel.iamc.convert.share_stems
+   pybalmorel.iamc.convert.common_stem
+   pybalmorel.iamc.convert.attach_sectors
+   pybalmorel.iamc.convert.check_users
+   pybalmorel.iamc.convert.release_apart
+   pybalmorel.iamc.convert.split_regions
+   pybalmorel.iamc.convert.split_areas
+   pybalmorel.iamc.convert.attach_segments
+   pybalmorel.iamc.convert.fill_sources
+   pybalmorel.iamc.convert.resolve
+   pybalmorel.iamc.convert.drop_backup_capacity
+   pybalmorel.iamc.convert.treat_backup_units
+   pybalmorel.iamc.convert.report_prices
+   pybalmorel.iamc.convert.convert_currency
+   pybalmorel.iamc.convert.derive_carbon_price
+   pybalmorel.iamc.convert.money_factor
+   pybalmorel.iamc.convert.name_money
+   pybalmorel.iamc.convert.table_worth
+   pybalmorel.iamc.convert.derive_plants
+   pybalmorel.iamc.convert.weigh_plants
+   pybalmorel.iamc.convert.check_efficiency
+   pybalmorel.iamc.convert.derive_transmission
+   pybalmorel.iamc.convert.report_plants
+   pybalmorel.iamc.convert.note_totals
+   pybalmorel.iamc.convert.count_stems
+   pybalmorel.iamc.convert.count_sector
+   pybalmorel.iamc.convert.count_unsectored
+   pybalmorel.iamc.convert.copy_to_aggregates
+   pybalmorel.iamc.convert.source_aggregates
+   pybalmorel.iamc.convert.parents
+   pybalmorel.iamc.convert.sum_to_variables
+   pybalmorel.iamc.convert.aggregates_of
+   pybalmorel.iamc.convert.factor
+   pybalmorel.iamc.convert.derive_ratios
+   pybalmorel.iamc.convert.limit_to_template
+   pybalmorel.iamc.convert.to_wide
+   pybalmorel.iamc.convert.note
+   pybalmorel.iamc.convert.per_region
+   pybalmorel.iamc.convert.list_regions
+   pybalmorel.iamc.convert.list_names
+   pybalmorel.iamc.convert.quantity_label
+   pybalmorel.iamc.convert.amounts
+   pybalmorel.iamc.convert.print_notes
+
+
+Module Contents
+---------------
+
+.. py:data:: unit_factors
+
+.. py:data:: money
+   :value: 'money'
+
+
+.. py:data:: carbon
+   :value: 'CO2'
+
+
+.. py:data:: rate_tolerance
+   :value: 0.01
+
+
+.. py:data:: price_bound
+   :value: 500.0
+
+
+.. py:data:: balmorel_price_year
+   :value: 2016
+
+
+.. py:data:: balmorel_currency
+   :value: 'EUR_2016'
+
+
+.. py:data:: table_currency
+   :value: '(?<!\\w)(EUR|USD)_(\\d{4})(?!\\w)'
+
+
+.. py:data:: carbon_unit
+   :value: 'Mt CO2/yr'
+
+
+.. py:data:: backup_choices
+   :value: ('supply', 'exclude')
+
+
+.. py:data:: noise
+   :value: 1e-09
+
+
+.. py:data:: relative_noise
+   :value: 1e-06
+
+
+.. py:data:: note_columns
+   :value: ['Scenario', 'Region', 'Variable', 'Note']
+
+
+.. py:data:: print_limit
+   :value: 30
+
+
+.. py:data:: optional_columns
+   :value: ['demand_category', 'to_area', 'to_country', 'stated_unit', 'from_process', 'to_process',...
+
+
+.. py:data:: unit_columns
+   :value: ['unit_name', 'tech_type', 'fuel', 'commodity']
+
+
+.. py:data:: carbon_quantities
+   :value: ('emissions', 'captured')
+
+
+.. py:data:: per_unit_quantities
+
+.. py:data:: shared_separator
+   :value: '+'
+
+
+.. py:data:: biogenic_category
+   :value: 'Biomass'
+
+
+.. py:data:: plant_means
+   :value: ('capital_cost', 'efficiency', 'lifetime')
+
+
+.. py:data:: plant_amounts
+   :value: ('investment', 'storage_investment', 'transmission_investment')
+
+
+.. py:data:: mean_quantities
+   :value: ('price', 'capital_cost', 'efficiency', 'lifetime')
+
+
+.. py:data:: optiflow_quantity
+   :value: 'optiflow'
+
+
+.. py:data:: additions_quantity
+   :value: 'additions'
+
+
+.. py:data:: quantity_labels
+
+.. py:data:: heat_commodity
+   :value: 'HEAT'
+
+
+.. py:data:: net_exchange
+   :value: 'NET_EXCHANGE'
+
+
+.. py:data:: on_site
+   :value: 'ON_SITE'
+
+
+.. py:data:: balance_tolerance
+   :value: 0.01
+
+
+.. py:data:: sign_tolerance
+   :value: 0.001
+
+
+.. py:data:: user_tolerance
+   :value: 0.001
+
+
+.. py:data:: efficiency_tolerance
+   :value: 0.001
+
+
+.. py:data:: capacity_to_mw
+
+.. py:data:: counting_order
+   :value: ['ELECTRICITY', 'HYDROGEN', 'HEAT']
+
+
+.. py:data:: back_pressure_type
+   :value: 'CHP-BACK-PRESSURE'
+
+
+.. py:data:: investment_unit
+   :value: 'Mmoney/yr'
+
+
+.. py:data:: line_commodity
+   :value: 'ELECTRICITY'
+
+
+.. py:data:: line_share
+   :value: 0.5
+
+
+.. py:data:: totals_tail
+   :value: ". What Balmorel doesn't model, such as the energy use and emissions of sectors it leaves out,...
+
+
+.. py:data:: investment_tail
+   :value: ". Investment in what Balmorel doesn't model, such as fuel extraction, liquids, gases, solids or...
+
+
+.. py:function:: to_iamc(results: pybalmorel.classes.MainResults, model: str, scenarios: dict[str, str] | None = None, template: str | pathlib.Path | None = None, definitions: str | pathlib.Path | None = None, rules: dict[str, str | pathlib.Path | pandas.DataFrame] | None = None, backup_units: str = 'supply', backup_pattern: str = 'GNR_BACKUP', optiflow: dict[str, str | pathlib.Path | None] | None = None, currency: dict[str, float] | None = None, input_data: str | pathlib.Path | dict[str, str | pathlib.Path | None] | None = None) -> tuple[pandas.DataFrame, pandas.DataFrame]
+
+   Convert MainResults to IAMC data.
+
+   Reports the IAMC Variables that the rule tables cover (see pybalmorel/iamc/rule_tables/), in the
+   units of the Definitions Snapshot, per Balmorel country and modelled year. Transmission
+   between countries, and what import units bring in from outside the model, are reported as
+   Trade (net exports). Capacity is that of the commodity a unit makes, so electrolysers' is
+   their hydrogen output, as Balmorel states it. Capacity Additions are new installations per
+   year: the rise in the capacity Balmorel has invested in (G_CAP_YCRAF's ENDOGENOUS) since the
+   previous model year, divided by the years between them. Retirements are not subtracted, and
+   exogenous capacity adds nothing; a Balmorel scenario's first model year is left empty. The
+   electricity heat units in individual and
+   industry areas use counts as final energy, as their heat isn't centralized heat, and so does
+   the fuel they burn, by carrier (e.g. Final Energy|Gases|Gas) and under Residential and
+   Commercial (individual areas) or Industry; not for the share of their heat that Heat Exchange
+   sends to district heating. Demand categories with a Final Energy Sector are also reported
+   under that sector, e.g. what carbon capture uses under Final Energy|Carbon Management, and
+   the transport add-on's electricity (EXO_TRANS, ENDO_EV) under Final Energy|Transportation.
+   Each sector's total over all carriers, e.g. Final Energy|Industry, sums what is reported
+   under it, and a Conversion Note gives the final demand that has no sector. With Input Data,
+   Balmorel's exogenous electricity demand is also reported under the Final Energy Sectors of
+   its Demand Users ('demand_users' rules), e.g. RESE's under Final Energy|Residential|Electricity
+   and Final Energy|Residential and Commercial|Electricity, and what individual areas use for
+   heat under Residential and under Commercial, by their heat Demand Users' shares, as are their
+   emissions. Results that give the transport add-on's users apart (EXO_TRANS) have them split
+   with the exogenous demand, under Transportation|Bus, Rail and Road. Where a region's or
+   area's users don't add up to the results' exogenous demand within 0.1%, a Conversion Note
+   says so, and it isn't split.
+   The hydrogen its synthetic fuels are made of (ENDO_OTHERTRANS) counts as liquids made of
+   hydrogen, Final Energy|Liquids|Hydrogen and Final Energy|Transportation|Liquids|Hydrogen,
+   not as Final Energy|Hydrogen. Where OptiFlow makes those fuels, the transport add-on must
+   not ask for them too, or they count twice; the conversion doesn't check this. Emissions are
+   net of the stored part of the CO2 captured from biomass, which is also reported as Carbon
+   Removal. The emission intensity of electricity is its emissions per electricity made
+   (Emission Intensity|CO2|Energy|Supply|Electricity). Where the results
+   give no captured CO2, that of units marked w/ CCS is derived from their fuel input. Without
+   OptiFlow, all captured CO2 counts as stored. For scenarios linked to OptiFlow, OptiFlow's
+   results are reported as the 'optiflow' rules (the OptiFlow Mapping) say, which also give the
+   stored part: the study's, if passed, else the base one shipped for the newest OptiFlow
+   design. Primary Energy is units' fuel input, or what they make for nuclear and the
+   non-biomass renewables (direct equivalent), per Source and what it is used for; net imports
+   of electricity and hydrogen count as Secondary Energy Trade. Primary Energy and its totals
+   per Source (e.g. Primary Energy|Gas) sum all of that, with the fuel of heat units in
+   individual and industry areas, which has no variable by use. Final Energy and Emissions|CO2
+   sum the demand, on-site fuel use and emissions reported below them, with what the OptiFlow
+   Mapping reports there. These totals count only what Balmorel models, as a Conversion Note says, so they can
+   be lower than a whole-economy model's. The prices of electricity, hydrogen and district heat
+   are Balmorel's yearly means of hourly marginal prices, averaged over a country's regions or
+   district heating areas weighted by their annual demand; a country without demand has no
+   price. The carbon price is the CO2 tax per tonne that emitting units pay; an emission cap's
+   shadow price is not in MainResults. Prices are converted from Balmorel's money (EUR_2016) to
+   the IAMC unit's currency at the worth `currency` gives, else by pybalmorel's price-level
+   tables (backcasting/pricelevel.py) for EUR or USD of a year they cover, with a Conversion
+   Note giving the worth; otherwise they are left out. With Input Data, the capital cost,
+   efficiency and lifetime of the units Balmorel built (e.g. Capital Cost|Electricity|Wind|Onshore)
+   are means weighted by the capacity they added since the previous model year (all invested
+   capacity in the first), and Investment|Energy Supply is their capacity additions times their
+   cost, with electricity storage and transmission lines (docs/adr/0026). A unit counts under
+   the first of electricity, hydrogen and heat it has invested capacity of, so combined heat
+   and power plants count under electricity. Where the results' output over fuel input doesn't
+   match the Input Data's efficiencies within 0.1%, they aren't the Input Data the results were
+   made with, and a Conversion Note says why none of these are reported. Without Input Data,
+   MainResults holds only the annuities of capital costs, so none are reported. Conversion Notes say
+   what was put under Other, what was left out, how backup units, import units and Heat
+   Exchange were treated, and where a commodity's supply and demand don't add up; the first of
+   them are printed. Values that can't be known without missing rules are left empty.
+
+   :param results: The loaded result files.
+   :type results: MainResults
+   :param model: The IAMC Model label, e.g. 'Balmorel-DTU'.
+   :type model: str
+   :param scenarios: IAMC Scenario name per Balmorel scenario.
+                     Several Balmorel scenarios can share one, if their years don't overlap. Unmapped
+                     scenarios keep their own name. Defaults to None.
+   :type scenarios: dict[str, str] | None, optional
+   :param template: A Template .xlsx; output is limited to the IAMC
+                    Variables its 'Data' sheet lists (or its 'Extended List', without one). Defaults to None.
+   :type template: str | Path | None, optional
+   :param definitions: Folder with your own Definitions Snapshot
+                       (variables.csv, regions.csv). Defaults to the snapshot shipped with pybalmorel.
+   :type definitions: str | Path | None, optional
+   :param rules: Rule rows that take
+                 precedence over the shipped ones, keyed by table ('fuels', 'mapping', 'stems',
+                 'aggregates', 'countries', 'areas', 'demand_categories', 'ratios', 'optiflow',
+                 'demand_users'). 'optiflow' rows
+                 replace the base OptiFlow Mapping as a whole. Defaults to None.
+   :type rules: dict[str, str | Path | pd.DataFrame] | None, optional
+   :param backup_units: 'supply' counts backup units' output as supply under their
+                        fuel, and reports their emissions; 'exclude' leaves both out. Their capacity is never
+                        reported. Defaults to 'supply'.
+   :type backup_units: str, optional
+   :param backup_pattern: Regular expression that marks backup units by name.
+                          Defaults to 'GNR_BACKUP'.
+   :type backup_pattern: str, optional
+   :param optiflow: OptiFlow result file per
+                    Balmorel scenario, None to read none for it. Scenarios not listed use
+                    'Optiflow_<MainResults file>' next to their MainResults file, if there is one.
+                    A scenario is linked to OptiFlow if OptiFlow results are read for it, or if its
+                    MainResults carry OptiFlow's emissions (Mapping Rule 'optiflow'). Defaults to None.
+   :type optiflow: dict[str, str | Path | None] | None, optional
+   :param currency: What one unit of Balmorel's money,
+                    EUR_2016, is worth in the currencies the IAMC units are in, keyed as the units name
+                    them, e.g. {'USD_2010': 1.1} if it is worth 1.1 USD_2010. It beats pybalmorel's
+                    price-level tables, which give EUR and USD of the years they cover. Prices in other
+                    currencies are left out. Defaults to None.
+   :type currency: dict[str, float] | None, optional
+   :param input_data: The Input Data
+                      GDX holding DE, DH and GDATA of every Balmorel scenario, or one per scenario (None, or
+                      a scenario not listed, for none), to split exogenous demand by Demand User
+                      (read_input_data) and report New-Plant Parameters and Investment
+                      (read_technology_data). Defaults to None.
+   :type input_data: str | Path | dict[str, str | Path | None] | None, optional
+
+   :returns:
+
+             The IAMC data, and the Conversion Notes (columns
+                 Scenario, Region, Variable, Note).
+   :rtype: tuple[pd.DataFrame, pd.DataFrame]
+
+
+.. py:function:: convert(long: pandas.DataFrame, model: str, scenarios: dict[str, str] | None = None, template: str | pathlib.Path | None = None, definitions: str | pathlib.Path | None = None, rules: dict[str, str | pathlib.Path | pandas.DataFrame] | None = None, backup_units: str = 'supply', backup_pattern: str = 'GNR_BACKUP', currency: dict[str, float] | None = None, input_data: pandas.DataFrame | None = None, technology_data: dict[str, pandas.DataFrame] | None = None) -> tuple[pandas.DataFrame, pandas.DataFrame]
+
+   Convert the Reader's long table to IAMC data. See to_iamc for the arguments.
+
+   :param long: The long table from read_mainresults.
+   :type long: pd.DataFrame
+   :param input_data: The Demand Users' demand from
+                      read_input_data. Defaults to None.
+   :type input_data: pd.DataFrame | None, optional
+   :param technology_data: The tables of
+                           read_technology_data, for New-Plant Parameters and Investment. Defaults to None.
+   :type technology_data: dict[str, pd.DataFrame] | None, optional
+
+   :returns: The IAMC data and the Conversion Notes.
+   :rtype: tuple[pd.DataFrame, pd.DataFrame]
+
+
+.. py:function:: write_iamc(data: pandas.DataFrame, notes: pandas.DataFrame, path: str | pathlib.Path) -> None
+
+   Write IAMC data and its Conversion Notes.
+
+   An .xlsx gets a 'Data' sheet, the name intercomparison submissions require, and a 'notes'
+   sheet. A .csv gets the data, with the notes in '<name>_notes.csv' next to it.
+
+   :param data: IAMC data from to_iamc.
+   :type data: pd.DataFrame
+   :param notes: Conversion Notes from to_iamc.
+   :type notes: pd.DataFrame
+   :param path: The file to write, ending in .xlsx or .csv.
+   :type path: str | Path
+
+
+.. py:function:: name_scenarios(long: pandas.DataFrame, scenarios: dict[str, str] | None) -> pandas.DataFrame
+
+   Add the IAMC Scenario of each row, refusing scenarios whose years overlap.
+
+   :param long: The long table.
+   :type long: pd.DataFrame
+   :param scenarios: IAMC Scenario per Balmorel scenario.
+   :type scenarios: dict[str, str] | None
+
+   :returns: The long table with an 'iamc_scenario' column.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: derive_additions(long: pandas.DataFrame, notes: list[dict]) -> tuple[pandas.DataFrame, pandas.Series]
+
+   Derive capacity additions from the rise in each unit's invested capacity.
+
+   A unit's invested capacity (invested_category) is all Balmorel has invested in up to a
+   model year, so what it adds in a model year is the rise since the previous model year of
+   its Balmorel scenario, per year between them: new installations, as IAMC's Capacity
+   Additions count them. A fall, such as a vintage reaching the end of its lifetime, is a
+   retirement, not a negative addition, so it adds 0. Exogenous capacity, which the input
+   data set, adds nothing. A Balmorel scenario's first model year has no year before it, so
+   its additions are unknown, and a Conversion Note says so.
+
+   :param long: The long table with IAMC Scenarios.
+   :type long: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The long table with rows of quantity 'additions', in
+                 the capacity's unit per year (e.g. 'GW/yr'), for every unit with invested capacity and
+                 every model year of its Balmorel scenario after the first; and the first model years
+                 of the Balmorel scenarios, as lists per IAMC Scenario.
+   :rtype: tuple[pd.DataFrame, pd.Series]
+
+
+.. py:function:: count_trade(long: pandas.DataFrame, mapping: pandas.DataFrame, notes: list[dict]) -> pandas.DataFrame
+
+   Turn transmission between countries, and what import units bring in, into trade.
+
+   Trade is net exports. Transmission from one country to another counts for the sender, and
+   negative for the receiver; transmission within a country nets out and is dropped. Import units
+   (Mapping Rule 'import') bring the commodity in from outside the model: their output counts as
+   negative trade, and the rest of what they do is left out. Exchange of heat is Heat Exchange,
+   which exchange_heat treats. Net imports, trade with the opposite sign, count as Primary
+   Energy (quantity 'imports').
+
+   :param long: The long table with IAMC Scenarios.
+   :type long: pd.DataFrame
+   :param mapping: The 'mapping' rule table.
+   :type mapping: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The long table with trade and imports rows, which have no area or unit, in
+                 place of transmission and import units' rows.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: name_regions(long: pandas.DataFrame, countries: pandas.DataFrame, regions: pandas.DataFrame, notes: list[dict]) -> pandas.DataFrame
+
+   Add the IAMC Region of each row, leaving out countries without one.
+
+   :param long: The long table.
+   :type long: pd.DataFrame
+   :param countries: The 'countries' rule table (country, iso3).
+   :type countries: pd.DataFrame
+   :param regions: The snapshot's regions (region, iso3).
+   :type regions: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns: The rows with an IAMC Region, with a 'region' column.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: name_users(users: pandas.DataFrame | None, scenarios: dict[str, str] | None, countries: pandas.DataFrame, regions: pandas.DataFrame, notes: list[dict]) -> pandas.DataFrame
+
+   Add the IAMC Scenario and IAMC Region of the Demand Users' rows from the Input Data.
+
+   :param users: The Demand Users' demand from read_input_data; None for none.
+   :type users: pd.DataFrame | None
+   :param scenarios: IAMC Scenario per Balmorel scenario.
+   :type scenarios: dict[str, str] | None
+   :param countries: The 'countries' rule table (country, iso3).
+   :type countries: pd.DataFrame
+   :param regions: The snapshot's regions (region, iso3).
+   :type regions: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The rows with an IAMC Region, with 'iamc_scenario' and 'region' columns;
+                 no rows without Input Data.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: attach_area_kinds(long: pandas.DataFrame, area_rules: pandas.DataFrame) -> pandas.DataFrame
+
+   Add the Area Kind of each row's area, and of the receiving area of exchange rows.
+
+   :param long: The long table.
+   :type long: pd.DataFrame
+   :param area_rules: The 'areas' rule table.
+   :type area_rules: pd.DataFrame
+
+   :returns:
+
+             The long table with 'area_kind' ('' for rows per region, without an area)
+                 and 'to_area_kind' ('' without a receiving area) columns. Later on, 'to_area_kind' of
+                 demand rows is the Area Kind where the demand is used, if not its own (used_in).
+   :rtype: pd.DataFrame
+
+
+.. py:function:: used_in(rows: pandas.DataFrame) -> pandas.Series
+
+   Give the Area Kind where each demand row's energy is used: 'to_area_kind' if it has one, else its own.
+
+   Heat that district heating sends to an individual or industry area (NET_EXCHANGE) is
+   demand of the district heating area, used in the receiving one; electricity used on site
+   (ON_SITE) is demand per region, used in the areas of the units that take it in.
+
+   :param rows: Rows with 'area_kind' and 'to_area_kind'.
+   :type rows: pd.DataFrame
+
+   :returns: The Area Kind per row, '' for demand per region used in no particular kind of area.
+   :rtype: pd.Series
+
+
+.. py:function:: exchange_heat(long: pandas.DataFrame, mapping: pandas.DataFrame, notes: list[dict]) -> pandas.DataFrame
+
+   Turn Heat Exchange between district heating and other areas into demand and output.
+
+   Heat transmission is netted per pair of areas and year. Heat district heating sends net to
+   an individual or industry area becomes demand of the district heating area, in the category
+   NET_EXCHANGE, with the receiving area as 'to_area' and its kind as 'to_area_kind' (used_in).
+   Heat it receives net becomes output of the district heating area, split over
+   the units that made it: the sending area's units, and those of the individual and industry
+   areas that sent heat to it, in proportion to the heat each area had (Output-Share Split).
+   Units whose output the Mapping Rules don't report (storage) make no heat for this. Heat
+   transmission between district heating areas stays inside centralized heat. The fuel input
+   and on-site fuel use of the units for the heat district heating gets from them shrink by
+   its share of what they make, so that neither counts as final energy where they are.
+
+   :param long: The long table with Area Kinds.
+   :type long: pd.DataFrame
+   :param mapping: The 'mapping' rule table.
+   :type mapping: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The long table without exchange rows, with the demand and output rows
+                 Heat Exchange gives.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: net_flows(exchange: pandas.DataFrame) -> pandas.DataFrame
+
+   Net heat transmission per pair of areas and year, leaving out flows between district heating areas.
+
+   :param exchange: The exchange rows, from 'area' to 'to_area'.
+   :type exchange: pd.DataFrame
+
+   :returns:
+
+             One row per pair of areas and year with a net flow, from 'area' to
+                 'to_area', with their Area Kinds and the (positive) value.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: trace_heat(long: pandas.DataFrame, into_dh: pandas.DataFrame, among: pandas.DataFrame, out_of_dh: pandas.DataFrame, mapping: pandas.DataFrame) -> pandas.DataFrame
+
+   Split heat that individual and industry areas send into district heating over the units that made it.
+
+   The heat an area has is what its units make, plus what other individual and industry
+   areas and district heating send it; whatever it sends carries the mix of all of it. With
+   A[s, t] the share of area t's heat that t sends to area s, and D the heat each area gets
+   from outside the individual and industry areas, by origin, the heat each area has by origin
+   is X = (I - A)^-1 D. An area that sends more than it has gets the gap as untraced heat.
+
+   :param long: The long table, without exchange rows.
+   :type long: pd.DataFrame
+   :param into_dh: Net flows from individual and industry areas into district heating.
+   :type into_dh: pd.DataFrame
+   :param among: Net flows between individual and industry areas.
+   :type among: pd.DataFrame
+   :param out_of_dh: Net flows from district heating to individual and industry areas.
+   :type out_of_dh: pd.DataFrame
+   :param mapping: The 'mapping' rule table.
+   :type mapping: pd.DataFrame
+
+   :returns:
+
+             Output rows on the receiving district heating areas, with the units that
+                 made the heat and the area they are in ('origin_area'). Heat that came from district
+                 heating or no unit could be traced to has no unit nor origin area, and 'district
+                 heating' or 'untraced' as fuel.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: deduct_sent(long: pandas.DataFrame, supplied: pandas.DataFrame) -> pandas.DataFrame
+
+   Take the heat units send into district heating out of their fuel input and on-site fuel use.
+
+   A unit whose heat Heat Exchange brings into district heating made it for centralized heat,
+   so its fuel input shrinks by that heat's share of all it makes, and its on-site fuel use for
+   heat by that heat's share of the heat it makes. Its emissions, captured CO2 and primary
+   energy stay as they are.
+
+   :param long: The long table, without exchange rows.
+   :type long: pd.DataFrame
+   :param supplied: Output rows trace_heat gives, with 'origin_area'.
+   :type supplied: pd.DataFrame
+
+   :returns: The long table with fuel input and on-site fuel use less what the sent heat took.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: carve_on_site(long: pandas.DataFrame, stems: pandas.DataFrame, demand_categories: pandas.DataFrame, fuels: pandas.DataFrame, notes: list[dict]) -> pandas.DataFrame
+
+   Move the part of 'on-site' demand categories that is used where what it makes isn't reported, and drop fuel input.
+
+   A demand category the 'demand_categories' rules mark 'on-site', such as
+   ENDOGENOUS_ELECT2HEAT (the electricity heat units take in), is split. Units none of whose
+   output has an 'output' stem for their Area Kind, such as heat pumps in individual and
+   industry areas, whose heat isn't centralized heat, are where the energy ends up: their
+   fuel input of the row's Fuel Category moves from the category to category ON_SITE, per
+   IAMC Region, year and the units' area, which ON_SITE rows keep as 'to_area', with its Area
+   Kind as 'to_area_kind' (used_in). Totals don't change, so the Commodity Balance is checked
+   as before.
+
+   :param long: The long table with Area Kinds, with fuel input.
+   :type long: pd.DataFrame
+   :param stems: The 'stems' rule table.
+   :type stems: pd.DataFrame
+   :param demand_categories: The 'demand_categories' rule table.
+   :type demand_categories: pd.DataFrame
+   :param fuels: The 'fuels' rule table.
+   :type fuels: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The long table without fuel input, with demand rows moving the part used
+                 on site from each 'on-site' category to ON_SITE.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: select_demand(long: pandas.DataFrame, demand_categories: pandas.DataFrame, notes: list[dict]) -> pandas.DataFrame
+
+   Keep the demand in categories that count as final demand, with the carrier the rules report it as.
+
+   :param long: The long table.
+   :type long: pd.DataFrame
+   :param demand_categories: The 'demand_categories' rule table.
+   :type demand_categories: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The long table without demand in other categories, and the category's
+                 carrier ('' for none) in the 'carrier' column of demand rows.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: check_balances(long: pandas.DataFrame, stems: pandas.DataFrame, mapping: pandas.DataFrame, demand_categories: pandas.DataFrame, notes: list[dict]) -> None
+
+   Note where a commodity's supply and demand don't add up in a region.
+
+   Checked for every commodity with a stem for demand, in the Area Kinds of those stems (all of
+   them, for a stem of any Area Kind). A commodity balances when the output of its units, without
+   those whose output the Mapping Rules don't report (storage), less its trade (net exports),
+   equals its demand in the categories the 'demand_categories' rules know, final or not. Heat
+   Exchange is output and demand by now. What the results make, use or move where the Reader
+   doesn't look, such as transmission they don't list or a model add-on's, breaks this, and then
+   the reported supply and demand don't add up either. A category given with the wrong sign
+   makes a gap of twice its size, with the opposite sign: regions where taking one category with
+   the opposite sign closes the gap in every year, to within sign_tolerance, get one note per
+   scenario and category, so the
+   gaps that remain stand out; for a category the Reader already takes with the opposite sign of
+   the results (opposite_sign_categories), the note says the results likely give it right. A
+   scenario whose results give output of the commodity but no
+   demand of it gets one note instead.
+
+   :param long: The long table after trade and Heat Exchange, with all demand categories.
+   :type long: pd.DataFrame
+   :param stems: The 'stems' rule table.
+   :type stems: pd.DataFrame
+   :param mapping: The 'mapping' rule table.
+   :type mapping: pd.DataFrame
+   :param demand_categories: The 'demand_categories' rule table.
+   :type demand_categories: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+
+.. py:function:: drop_optiflow_units(long: pandas.DataFrame, mapping: pandas.DataFrame, notes: list[dict]) -> tuple[pandas.DataFrame, pandas.DataFrame, set[str]]
+
+   Drop the rows by which Balmorel carries OptiFlow's own results, and find the scenarios linked to OptiFlow.
+
+   Mapping Rule 'optiflow' marks the units by which a Balmorel run linked to OptiFlow carries
+   OptiFlow's emissions and fuel use. They are not Balmorel's, so they are not reported, not even
+   as Primary Energy; the OptiFlow Mapping ('optiflow' rules) reports OptiFlow's results.
+
+   :param long: The long table with IAMC Scenarios.
+   :type long: pd.DataFrame
+   :param mapping: The 'mapping' rule table.
+   :type mapping: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The long table without those rows, those
+                 rows, and the Balmorel scenarios linked to OptiFlow: those with such rows or with
+                 OptiFlow flows.
+   :rtype: tuple[pd.DataFrame, pd.DataFrame, set[str]]
+
+
+.. py:function:: note_stated_units(long: pandas.DataFrame, notes: list[dict]) -> None
+
+   Note where the results state another unit than the one the Reader takes a quantity in.
+
+   :param long: The long table with IAMC Scenarios.
+   :type long: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+
+.. py:function:: derive_capture(long: pandas.DataFrame, mapping: pandas.DataFrame, notes: list[dict]) -> pandas.DataFrame
+
+   Derive the CO2 that units marked w/ CCS capture where the results don't give it.
+
+   For Balmorel scenarios whose results give no captured CO2, a unit the Mapping Rules mark
+   w/ CCS captures what it would emit without CCS, less what it emits: its fuel input times
+   the emission factor of its fuel, less its emissions. The emission factor is fitted to the
+   units without CCS that burn the fuel in the same IAMC Scenario (their emissions over their
+   fuel input), and only used if it fits each of them to within balance_tolerance.
+
+   :param long: The long table with IAMC Scenarios, without OptiFlow's flows.
+   :type long: pd.DataFrame
+   :param mapping: The 'mapping' rule table.
+   :type mapping: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns: The long table with the derived captured CO2.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: derive_primary(long: pandas.DataFrame, tables: dict[str, pandas.DataFrame], notes: list[dict]) -> pandas.DataFrame
+
+   Add the primary energy of each unit, as its fuel's or its Mapping Rule's 'primary' says.
+
+   A unit counts by its fuel input ('input', the default), by what it makes ('output', the
+   direct equivalent, as the common definitions count nuclear and the non-biomass
+   renewables), or not at all ('no', for carriers other units make, so nothing counts twice).
+   The winning Mapping Rule that sets 'primary' beats the fuel's. Primary energy is per unit,
+   and split_by_output splits it over the commodities the unit makes.
+
+   :param long: The long table with IAMC Scenarios, with fuel input.
+   :type long: pd.DataFrame
+   :param tables: The rule tables.
+   :type tables: dict[str, pd.DataFrame]
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns: The long table with 'primary' rows, which have no commodity.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: derive_final(long: pandas.DataFrame, tables: dict[str, pandas.DataFrame]) -> pandas.DataFrame
+
+   Add the fuel input of each unit with a final energy carrier as on-site fuel use.
+
+   A unit's carrier is that of the winning Mapping Rule that sets one, else its fuel's ('-' or
+   empty for none). On-site fuel use is per unit, and split_by_output splits it over the
+   commodities the unit makes. It counts as final energy only where a 'final' stem rule
+   covers the commodity and Area Kind, such as heat in individual and industry areas, whose
+   output isn't reported; elsewhere the fuel is turned into reported energy, and the rows are
+   dropped without a Conversion Note.
+
+   :param long: The long table with IAMC Scenarios, with fuel input.
+   :type long: pd.DataFrame
+   :param tables: The rule tables.
+   :type tables: dict[str, pd.DataFrame]
+
+   :returns:
+
+             The long table with rows of quantity 'final', which have no commodity and
+                 have the carrier, e.g. 'Gases|Gas'.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: split_by_output(long: pandas.DataFrame, notes: list[dict]) -> pandas.DataFrame
+
+   Split emissions, captured CO2, primary energy and on-site fuel use over the commodities each unit makes, by its output.
+
+   Emissions, captured CO2, primary energy and on-site fuel use are per unit but not per
+   commodity. A unit that
+   makes several commodities, such as a CHP unit, gets them split by its output of each
+   (Output-Share Split). The unit's output is looked up by its fuel, else without it.
+
+   A unit with no output in its area and year gets the commodities it makes in the results'
+   other years and areas, or, if it makes nothing anywhere, those it has capacity for. Where
+   that is one commodity, all of it goes to that commodity. Where it is several, the row is
+   shared over them: its commodity joins them with shared_separator, e.g. 'ELECTRICITY+HEAT',
+   and share_stems finds the IAMC Variable it counts towards. What units with neither have is
+   left out. Before that, a unit with no output whose amounts are all solver residue (below
+   noise + relative_noise × the scenario's total of each quantity that year) is dropped; one
+   amount above residue keeps all of the unit's that are above noise.
+
+   :param long: The long table with IAMC Scenarios.
+   :type long: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The long table with emissions, captured CO2, primary energy and on-site fuel use
+                 per commodity, or shared over several.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: commodities_elsewhere(rows: pandas.DataFrame, long: pandas.DataFrame) -> pandas.Series
+
+   Find the commodities units make in any year or area of the results, or else have capacity for.
+
+   A unit's name, type and fuel tell what it makes, wherever it is. It is looked up by its
+   fuel, else without it, as in split_by_output.
+
+   :param rows: Rows of units, with 'unit_name', 'tech_type' and 'fuel'.
+   :type rows: pd.DataFrame
+   :param long: The long table, with output and capacity.
+   :type long: pd.DataFrame
+
+   :returns:
+
+             Per row of `rows`, the commodities joined by shared_separator in alphabetical
+                 order, e.g. 'ELECTRICITY+HEAT'; '' where the unit makes nothing and has no capacity.
+   :rtype: pd.Series
+
+
+.. py:function:: pool_shares(flows: pandas.DataFrame, optiflow: pandas.DataFrame, notes: list[dict]) -> pandas.DataFrame
+
+   Find the Stored Share of each CO2 pool of the OptiFlow Mapping.
+
+   A pool's Stored Share is the CO2 its 'store' rules take out of it over the CO2 its 'balmorel'
+   and 'capture' rules bring in, summed over all countries, per IAMC Scenario and year. A share
+   above 1 is taken as 1.
+
+   :param flows: OptiFlow flows (quantity 'flow') with IAMC Scenarios.
+   :type flows: pd.DataFrame
+   :param optiflow: The 'optiflow' rule table.
+   :type optiflow: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             Columns iamc_scenario, year, pool, share (NaN where nothing enters the
+                 pool) and balmorel (the CO2 'balmorel' rules bring in, in Mt CO2/yr).
+   :rtype: pd.DataFrame
+
+
+.. py:function:: check_fuel_rules(carried: pandas.DataFrame, flows: pandas.DataFrame, optiflow: pandas.DataFrame, notes: list[dict]) -> None
+
+   Compare the CO2 the 'fuel' rules give with the emissions the results carry for OptiFlow.
+
+   A 'fuel' rule gives the CO2 of a fossil fuel OptiFlow burns, as the fuel's flow times the
+   rule's factor. Balmorel's results carry the CO2 of those fuels on the units Mapping Rule
+   'optiflow' marks, so per IAMC Scenario and year, summed over all countries, the two should
+   match. Only done if there are 'fuel' rules.
+
+   :param carried: The rows drop_optiflow_units dropped.
+   :type carried: pd.DataFrame
+   :param flows: OptiFlow flows (quantity 'flow') with IAMC Scenarios.
+   :type flows: pd.DataFrame
+   :param optiflow: The 'optiflow' rule table.
+   :type optiflow: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+
+.. py:function:: net_emissions(long: pandas.DataFrame, shares: pandas.DataFrame, linked: set[str], tables: dict[str, pandas.DataFrame], notes: list[dict]) -> pandas.DataFrame
+
+   Count the stored part of the CO2 that units capture from biomass as negative emissions and as removal.
+
+   Emissions are kept as the results give them, but for negative emissions of biomass (Fuel
+   Category Biomass) on units that capture CO2: the stored part of the CO2 they capture from
+   biomass takes their place, as negative emissions and as removal ('removal' rows). For
+   scenarios not linked to OptiFlow, all CO2 units capture counts as stored ('stored' rows,
+   and 'removal' rows for biomass); the OptiFlow Mapping reports storage for the linked ones,
+   whose 'report' rules can give it. For linked ones, the Stored
+   Share of the pools its 'balmorel' rules bring it into does, weighed by how much they bring
+   into each. Where the OptiFlow Mapping gives no share, those rows are withheld, and the
+   IAMC Variables they count towards are left empty.
+
+   :param long: The long table after demand is selected, with Area Kinds.
+   :type long: pd.DataFrame
+   :param shares: The pools' Stored Shares, from pool_shares.
+   :type shares: pd.DataFrame
+   :param linked: Balmorel scenarios linked to OptiFlow.
+   :type linked: set[str]
+   :param tables: The rule tables.
+   :type tables: dict[str, pd.DataFrame]
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns: The long table with a 'withheld' column and the rows for stored CO2.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: report_optiflow(flows: pandas.DataFrame, optiflow: pandas.DataFrame, shares: pandas.DataFrame, stems: pandas.DataFrame, names: set[str], notes: list[dict]) -> pandas.DataFrame
+
+   Report OptiFlow's results as the OptiFlow Mapping says.
+
+   'capture' rules report the CO2 OptiFlow captures under their variable, and the stored part
+   of it, by its pool's Stored Share, under removal and, negative, under emissions. 'fuel'
+   rules report the CO2 of a fossil fuel under emissions. 'report' rules report the flow as it
+   is under their variable. Flows are times the rule's factor. Each counts towards the IAMC
+   Variables place_reported says, e.g. 'Final Energy|Bunkers|Hydrogen' towards Final Energy,
+   unless the Mapping reports 'Final Energy|Bunkers' too. A 'report' rule with a Final Energy
+   Sector also reports the flow under the sector's variables (sector_variables), e.g.
+   'Final Energy|Heat' in sector 'Carbon Management|Direct Air Capture' under
+   'Final Energy|Carbon Management|Heat' and 'Final Energy|Carbon Management|Direct Air Capture|Heat';
+   those copies count towards themselves and the sector's total at their level (sector_total)
+   only, e.g. 'Final Energy|Carbon Management', so the flow counts towards Final Energy once. A
+   rule's note becomes a Conversion Note on each IAMC Variable it reports values under.
+
+   :param flows: OptiFlow flows with IAMC Regions.
+   :type flows: pd.DataFrame
+   :param optiflow: The 'optiflow' rule table.
+   :type optiflow: pd.DataFrame
+   :param shares: The pools' Stored Shares, from pool_shares.
+   :type shares: pd.DataFrame
+   :param stems: The 'stems' rule table.
+   :type stems: pd.DataFrame
+   :param names: IAMC Variables in the Definitions Snapshot.
+   :type names: set[str]
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             Reported rows (quantity optiflow_quantity) with the columns
+                 copy_to_aggregates and sum_to_variables need.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: note_base_mapping(flows: pandas.DataFrame, optiflow: pandas.DataFrame, notes: list[dict]) -> None
+
+   Note which OptiFlow Mapping reports OptiFlow's results where the caller passed none.
+
+   The base OptiFlow Mapping is then used, which is made for one OptiFlow design. Its rows that
+   match no flow of an IAMC Scenario are named, as a sign that the scenario's design differs.
+   Where the caller passed an empty Mapping, only the rows for the add-on's own flows are left.
+
+   :param flows: OptiFlow flows with IAMC Scenarios.
+   :type flows: pd.DataFrame
+   :param optiflow: The 'optiflow' table from load_rules.
+   :type optiflow: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+
+.. py:function:: place_reported(variable: str, reported: set[str], stems: pandas.DataFrame, names: set[str]) -> tuple[str, str, str, str, str, str]
+
+   Say which IAMC Variables a variable the OptiFlow Mapping reports counts towards.
+
+   Below a variable the Mapping reports itself in the same IAMC Scenario (the nearest one, its
+   parent here), it counts towards the variables below that one only, as that one has it
+   already: e.g. 'Final Energy|Bunkers|Liquids' when 'Final Energy|Bunkers' is reported too.
+   Else it sums up to the longest stem of the 'stems' rules it starts with, or is its own stem,
+   and counts towards the broadest total of the 'stems' rules that is it or above it, unless
+   that stem's rows have no total: e.g. 'Carbon Capture|Geological Storage|Fossil' doesn't count
+   towards Carbon Capture, as its stem holds stored CO2, which is counted where it is captured,
+   while 'Carbon Capture|Direct Air Capture' does. Under the
+   part of a stem with the Source placeholder before it (e.g. 'Primary Energy'), it takes that
+   stem, the one with its use where its segments after the Source start with one (e.g.
+   'Primary Energy|{source}|Electricity'), else '<top>|{source}', so that copy_to_aggregates
+   counts it towards the Source's aggregates too, e.g. 'Primary Energy|Biomass|Liquids' towards
+   'Primary Energy|Biomass|Modern'. A segment right after the Source that the stems have no use
+   for is its use where the Source has a variable for the segments after it, so that those
+   count towards the Source too, as under a stem with the use: e.g.
+   'Primary Energy|Biomass|Liquids|w/o CCS' towards 'Primary Energy|Biomass|w/o CCS'.
+
+   :param variable: The IAMC Variable the Mapping reports, e.g. 'Final Energy|Bunkers|Liquids'.
+   :type variable: str
+   :param reported: Every IAMC Variable the Mapping reports in the IAMC Scenario.
+   :type reported: set[str]
+   :param stems: The 'stems' rule table.
+   :type stems: pd.DataFrame
+   :param names: IAMC Variables in the Definitions Snapshot.
+   :type names: set[str]
+
+   :returns:
+
+             The parent ('' for none), stem, path, stem_total,
+                 template_stem and source_path, as copy_to_aggregates and sum_to_variables take them.
+   :rtype: tuple[str, str, str, str, str, str]
+
+
+.. py:function:: attach_stems(long: pandas.DataFrame, stems: pandas.DataFrame, names: set[str], notes: list[dict]) -> pandas.DataFrame
+
+   Add the stem of each row, leaving out quantities and commodities without one.
+
+   A stem row's note becomes a Conversion Note in every IAMC Scenario with values under its
+   stem. A stem with the Source placeholder, e.g. 'Primary Energy|{source}|Electricity', is
+   filled in by attach_segments, which also gives its note. A stem that isn't an IAMC Variable
+   but has some below it, e.g. 'Capital Cost|Electricity', is kept: its rows are reported under
+   those, as the segments give them. The carrier is filled into a stem with the carrier
+   placeholder (match_stems). A stem row's sector is left for attach_sectors,
+   which also gives its note under the sector.
+
+   :param long: The long table with Area Kinds.
+   :type long: pd.DataFrame
+   :param stems: The 'stems' rule table.
+   :type stems: pd.DataFrame
+   :param names: IAMC Variables in the Definitions Snapshot.
+   :type names: set[str]
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The rows with a stem, with 'stem', 'stem_note' (kept for stems with the
+                 Source placeholder or a sector), 'stem_total' and 'stem_sector' columns.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: match_stems(long: pandas.DataFrame, stems: pandas.DataFrame, names: set[str], notes: list[dict]) -> pandas.DataFrame
+
+   Find the stem of each row, and note rows without one and stems the snapshot lacks.
+
+   A stem row for the row's Area Kind beats one for any Area Kind. In a stem ending in the
+   carrier placeholder, the carrier's first segment fills it in, and the rest stays as the
+   row's carrier (fill_carrier). Demand in a category with a carrier goes under that carrier
+   instead of the commodity, e.g. 'Final Energy|Liquids' with 'Hydrogen' as the rest
+   (fill_demand_carrier). On-site fuel use without a stem is not final energy, so it goes
+   unnoted. Rows whose stem row says not_reported are left out on purpose: its note, with
+   their amounts, becomes one Conversion Note per IAMC Scenario. Rows shared over several
+   commodities (split_by_output) get their stem from share_stems.
+
+   :param long: The long table with Area Kinds.
+   :type long: pd.DataFrame
+   :param stems: The 'stems' rule table.
+   :type stems: pd.DataFrame
+   :param names: IAMC Variables in the Definitions Snapshot.
+   :type names: set[str]
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The long table with 'stem' ('' for none), 'stem_note', 'stem_total',
+                 'stem_sector' and 'shared' (see share_stems) columns.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: reportable_stems(stems: pandas.Series, names: set[str]) -> set[str]
+
+   Find the stems rows can be reported under: IAMC Variables, and stems with some below them.
+
+   :param stems: Stems of the long table.
+   :type stems: pd.Series
+   :param names: IAMC Variables in the Definitions Snapshot.
+   :type names: set[str]
+
+   :returns:
+
+             The stems in `names`, or with an IAMC Variable below them, e.g.
+                 'Capital Cost|Electricity', which the snapshot has only per technology.
+   :rtype: set[str]
+
+
+.. py:function:: share_stems(long: pandas.DataFrame, stems: pandas.DataFrame, names: set[str], notes: list[dict]) -> pandas.DataFrame
+
+   Find the stem of rows that split_by_output shares over several commodities.
+
+   What a unit whose output the results don't give, but which makes several commodities
+   elsewhere, has per unit can't be split over them. It counts towards the deepest IAMC
+   Variable that the stems of all of them count towards anyway (common_stem): their common
+   parent, where it lies on the way to the total they share (stems.csv), e.g.
+   'Emissions|CO2|Energy|Supply' for emissions of units that make electricity and heat. Such a
+   row has no segments below its stem. Under stems with the Source placeholder the common
+   parent keeps it, e.g. 'Primary Energy|{source}', so the row counts towards the Source's own
+   variable and the totals. Commodities with one stem, e.g. 'Carbon Capture|Geological
+   Storage', need no parent. Rows of a commodity without a stem, or whose stems share no total
+   (e.g. captured CO2), are left out. Conversion Notes say which.
+
+   :param long: Rows whose commodity joins several with shared_separator.
+   :type long: pd.DataFrame
+   :param stems: The 'stems' rule table.
+   :type stems: pd.DataFrame
+   :param names: IAMC Variables in the Definitions Snapshot.
+   :type names: set[str]
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The rows with a stem, with 'stem', 'stem_note', 'stem_total', 'stem_sector'
+                 and 'shared' (True where the stem is a common parent without the Source placeholder,
+                 so the row has no segments below it).
+   :rtype: pd.DataFrame
+
+
+.. py:function:: common_stem(parts: list[pandas.Series | None], names: set[str]) -> tuple[str, str, str, str, str]
+
+   Find the stem that rows shared over several commodities count towards (share_stems).
+
+   :param parts: The stem row of each commodity for the rows' quantity and
+                 Area Kind, with 'stem', 'note', 'total' and 'sector'; None where there is none.
+   :type parts: list[pd.Series | None]
+   :param names: IAMC Variables in the Definitions Snapshot.
+   :type names: set[str]
+
+   :returns:
+
+             The stem ('' for none), its note, total and sector, and
+                 how it was found: 'same' (all commodities have this stem), 'parent' (their common
+                 parent), 'source' (their common parent, which has the Source placeholder) or ''
+                 (none).
+   :rtype: tuple[str, str, str, str, str]
+
+
+.. py:function:: attach_sectors(long: pandas.DataFrame, demand_categories: pandas.DataFrame, demand_users: pandas.DataFrame, users: pandas.DataFrame, names: set[str], notes: list[dict]) -> tuple[pandas.DataFrame, pandas.DataFrame]
+
+   Copy final demand in categories with a Final Energy Sector, and rows of stems with one, to the sector's IAMC Variables.
+
+   Each copy takes one of the sector's variables (sector_variables) as its stem, so it counts
+   towards that variable only, while the row still counts under its own stem, e.g.
+   'Final Energy|Electricity', and towards the stem's total (e.g. Final Energy) once. Each copy
+   also counts towards the sector's total over all carriers at its level (sector_total), e.g.
+   'Final Energy|Carbon Management'. Demand in a category with a carrier goes under the carrier
+   there too, e.g. 'Final Energy|Transportation|Liquids|Hydrogen'. A category's rule is that
+   for the Area Kind where the demand is used (used_in), else that for any: heat district
+   heating sends to individual areas (NET_EXCHANGE) is also reported under
+   'Final Energy|Residential and Commercial|Heat'. A category's note becomes a Conversion Note
+   on each sector variable with values under it, and on the variable its carrier puts it under
+   (with or without a sector). The sector of a stem row (stems.csv), e.g. Industry for on-site
+   fuel use in industry areas, copies 'Final Energy|Gases' rows to
+   'Final Energy|Industry|Gases'; where the snapshot lacks a sector variable, the copies go to
+   the sector's Other (sector_other) without their carrier, e.g. solar heating in individual
+   areas to 'Final Energy|Residential and Commercial|Other'. The stem row's note becomes a
+   Conversion Note on the copies' variables too.
+
+   With Input Data, the Demand Users split demand too (check_users): those of demand per region
+   the commodity's exogenous demand (split_regions), with what the results give of it apart
+   from exogenous_category (release_apart), those of demand per area the rows with a sector used
+   in the area (split_areas), each part copied to the user's sectors like a row with a sector,
+   with the user's note.
+
+   :param long: The long table with stems.
+   :type long: pd.DataFrame
+   :param demand_categories: The 'demand_categories' rule table.
+   :type demand_categories: pd.DataFrame
+   :param demand_users: The 'demand_users' rule table.
+   :type demand_users: pd.DataFrame
+   :param users: The Demand Users' demand from the Input Data (name_users); no
+                 rows without.
+   :type users: pd.DataFrame
+   :param names: IAMC Variables in the Definitions Snapshot.
+   :type names: set[str]
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The long table with the copies added, without the
+                 'stem_sector' column, and with 'stem_note' kept only for stems with the Source
+                 placeholder; and the final demand without a Final Energy Sector per IAMC Scenario,
+                 IAMC Region, commodity, year, value unit and 'stem_total', for note_totals.
+   :rtype: tuple[pd.DataFrame, pd.DataFrame]
+
+
+.. py:function:: check_users(users: pandas.DataFrame, demand_users: pandas.DataFrame, area_sectors: dict[str, set[str]], notes: list[dict]) -> pandas.DataFrame
+
+   Keep the Demand Users of the places where their demand adds up to the results' exogenous demand.
+
+   A place is a Balmorel region for demand per region, an area for demand per area. It passes
+   where its users' demand in the Input Data is within user_tolerance of the results' exogenous
+   demand there, in exogenous_category and exogenous_apart. A Conversion Note names the others
+   per IAMC Scenario and commodity: every region, and the areas with rows with a Final Energy
+   Sector, as only those would be split; not an area whose rows all have one sector that is
+   the only one of its users with demand, e.g. Industry in an industry area, as splitting it
+   would change nothing.
+
+   :param users: The Demand Users' demand from the Input Data (name_users).
+   :type users: pd.DataFrame
+   :param demand_users: The 'demand_users' rule table.
+   :type demand_users: pd.DataFrame
+   :param area_sectors: The Final Energy Sectors of the rows with one used
+                        in each area.
+   :type area_sectors: dict[str, set[str]]
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The users with demand at the places that pass, with their 'share' of the
+                 place's users' demand, 'value' scaled to the results' exogenous demand, the
+                 place's 'results_apart', and their rule's 'user_sector', 'user_emissions' and
+                 'user_note' ('' without a rule).
+   :rtype: pd.DataFrame
+
+
+.. py:function:: release_apart(sectored: pandas.DataFrame, users: pandas.DataFrame, names: set[str], notes: list[dict]) -> tuple[pandas.DataFrame, pandas.DataFrame]
+
+   Release the exogenous demand the results give apart from its sector where Demand Users split it.
+
+   Some versions of Balmorel's output code give the demand of some Demand Users in a category
+   of exogenous_apart, e.g. the transport add-on's in EXO_TRANS, instead of exogenous_category.
+   Where a region's users add up to both (check_users), split_regions splits both by user, so
+   that part no longer counts under its category's sector, e.g. Transportation: it is demand
+   without a sector, which the users' rows put under their own, e.g. Transportation|Bus. A
+   country's rows in those categories lose the passing regions' part by their share of the
+   country's demand in them. The category's note becomes a Conversion Note on the variable the
+   part is reported under, e.g. Final Energy|Electricity.
+
+   :param sectored: The rows with a sector, with a 'fallback' column.
+   :type sectored: pd.DataFrame
+   :param users: The users of demand per region (check_users).
+   :type users: pd.DataFrame
+   :param names: IAMC Variables in the Definitions Snapshot.
+   :type names: set[str]
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The rows with a sector less that part, and that part,
+                 as demand without a sector.
+   :rtype: tuple[pd.DataFrame, pd.DataFrame]
+
+
+.. py:function:: split_regions(long: pandas.DataFrame, users: pandas.DataFrame, notes: list[dict]) -> tuple[pandas.DataFrame, pandas.DataFrame]
+
+   Split the exogenous demand per region by its Demand Users, e.g. electricity by DE's users.
+
+   Each user's part of the commodity's demand in category exogenous_category, and in
+   exogenous_apart where the results give it (release_apart), becomes a row
+   with a sector for each sector of its rule (user_sectors), with the rule's note, e.g.
+   RESE's under Residential and under Residential and Commercial. A Conversion Note gives the
+   demand of users without a rule, which counts under no sector.
+
+   :param long: The long table with stems.
+   :type long: pd.DataFrame
+   :param users: The users of demand per region (check_users).
+   :type users: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The users' rows with a sector, with 'sector', 'note',
+                 'fallback' and 'demand_user' columns; and the part of each user with a rule once,
+                 which no longer is demand without a sector.
+   :rtype: tuple[pd.DataFrame, pd.DataFrame]
+
+
+.. py:function:: split_areas(long: pandas.DataFrame, sectored: pandas.DataFrame, users: pandas.DataFrame, notes: list[dict]) -> tuple[pandas.DataFrame, pandas.DataFrame]
+
+   Split what is used in an area by its Demand Users' shares, e.g. individual areas by DH's users.
+
+   Each row with a sector used in the area ('place') becomes a row per user, its share of the
+   row, for each sector of the user's rule that the row doesn't have already, with the rule's
+   note: e.g. the electricity heat pumps use there (ON_SITE, Residential and Commercial) also
+   under Residential, by the share of RESIDENTIAL. The area's emissions of the users' commodity
+   also go under each user's 'emissions' by its share. An area where a user with demand has no
+   rule isn't split, and a Conversion Note names the users.
+
+   :param long: The long table with stems.
+   :type long: pd.DataFrame
+   :param sectored: The rows with a sector, with 'sector', 'note', 'fallback' and
+                    'place' (the area where they are used, '' for none) columns.
+   :type sectored: pd.DataFrame
+   :param users: The users of demand per area (check_users).
+   :type users: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The users' rows with a sector, with 'demand_user';
+                 and the copies of the emissions, with the user's 'emissions' as stem, no
+                 'stem_total', and 'sector', 'note' and 'fallback' columns.
+   :rtype: tuple[pd.DataFrame, pd.DataFrame]
+
+
+.. py:function:: attach_segments(long: pandas.DataFrame, tables: dict[str, pandas.DataFrame], names: set[str], notes: list[dict]) -> pandas.DataFrame
+
+   Add the IAMC Variable each row is reported under.
+
+   'path' holds the segments the Mapping Rules give, and 'variable' the longest of its
+   prefixes in the snapshot, or '<stem>|Other' when even its first segment is missing. Rows
+   without a unit skip the Mapping Rules: demand, trade, net imports and investment in storage
+   and transmission are reported under the stem itself, and heat Heat Exchange could trace to
+   no unit under Other. On-site fuel use,
+   and demand in a category with a carrier, take the rest of their carrier as their path
+   instead, e.g. 'Gas' under 'Final Energy|Gases'.
+
+   In a stem with the Source placeholder, e.g. 'Primary Energy|{source}|Electricity', the
+   first segment is the Source and fills it in (fill_source): 'Gas|w/ CCS' is reported under
+   'Primary Energy|Gas|Electricity|w/ CCS', and 'Wind|Onshore' under 'Primary Energy|Wind', as
+   the common definitions don't split wind by what it makes. A Source the stem has no IAMC
+   Variable for goes to Other, but where the snapshot has the Source under the stem's top
+   (e.g. 'Primary Energy|Gas' for 'Primary Energy|{source}|Heat'), the row counts only towards
+   that variable and the totals above it if the stem has a total (stems.csv), and is not
+   reported if it hasn't, as that variable would count use beyond Balmorel.
+
+   :param long: The long table with stems.
+   :type long: pd.DataFrame
+   :param tables: The rule tables.
+   :type tables: dict[str, pd.DataFrame]
+   :param names: IAMC Variables in the Definitions Snapshot.
+   :type names: set[str]
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The reported rows, with 'category', 'path' and 'variable' columns, and for
+                 rows under a stem with the Source placeholder, the stem as the rules give it
+                 ('template_stem') and the segments before the Source was taken off ('source_path');
+                 '' for other rows.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: fill_sources(long: pandas.DataFrame, names: set[str], notes: list[dict]) -> pandas.DataFrame
+
+   Fill the Source into stems with the Source placeholder, taking it off the path.
+
+   See attach_segments. Gives the notes of those stems' rows (attach_stems leaves them), and
+   of what is not reported.
+
+   :param long: The long table with stems and paths, and the 'stem_note' and
+                'reason' columns.
+   :type long: pd.DataFrame
+   :param names: IAMC Variables in the Definitions Snapshot.
+   :type names: set[str]
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The rows still reported, without 'stem_note', with 'template_stem' (for
+                 rows that count towards the totals only, '<top>|{source}'), 'source_path' and
+                 'source_kind' ('Other' for rows that went to Other, else '').
+   :rtype: pd.DataFrame
+
+
+.. py:function:: resolve(stem: str, path: str, names: set[str]) -> str
+
+   Find the IAMC Variable that output with the given stem and segments is reported under.
+
+   :param stem: The stem, e.g. 'Secondary Energy|Electricity'.
+   :type stem: str
+   :param path: Segments below it, e.g. 'Wind|Onshore|w/o CCS'.
+   :type path: str
+   :param names: IAMC Variables in the Definitions Snapshot.
+   :type names: set[str]
+
+   :returns:
+
+             The stem if the path is empty. Else the longest prefix of '<stem>|<path>' in
+                 `names` that keeps at least one segment, else '<stem>|Other', else the stem.
+   :rtype: str
+
+
+.. py:function:: drop_backup_capacity(long: pandas.DataFrame, backup_pattern: str) -> pandas.DataFrame
+
+   Drop backup units' capacity, which is never reported.
+
+   Backup units stand ready in every region so that demand is always met, so their capacity can
+   be orders of magnitude above the rest. It goes before anything is derived from capacity or
+   noted about it, so it adds no Capacity Additions and counts in no Conversion Note.
+
+   :param long: The long table.
+   :type long: pd.DataFrame
+   :param backup_pattern: Regular expression marking backup units by name.
+   :type backup_pattern: str
+
+   :returns: The long table without backup units' capacity.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: treat_backup_units(long: pandas.DataFrame, backup_units: str, backup_pattern: str, notes: list[dict]) -> pandas.DataFrame
+
+   Report or drop what backup units do, noting the amounts. Their capacity is gone already
+   (drop_backup_capacity).
+
+   :param long: The long table with variables.
+   :type long: pd.DataFrame
+   :param backup_units: 'supply' reports their output, emissions and captured CO2;
+                        'exclude' leaves them out.
+   :type backup_units: str
+   :param backup_pattern: Regular expression marking backup units by name.
+   :type backup_pattern: str
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns: The rows still reported.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: report_prices(prices: pandas.DataFrame, tables: dict[str, pandas.DataFrame], regions: pandas.DataFrame, variables: pandas.DataFrame, currency: dict[str, float] | None, notes: list[dict]) -> pandas.DataFrame
+
+   Report prices per IAMC Region, in the currencies the IAMC units are in.
+
+   A country's price is the mean of its regions' or areas' prices weighted by the demand they
+   hold for. Where none holds any, there is no price, as the LP's marginal cost of a demand that
+   doesn't exist is no market price. The carbon price comes from the CO2 tax units pay
+   (derive_carbon_price). Prices are reported under their stem, in the unit the snapshot gives
+   it, if `currency` values Balmorel's money (balmorel_currency) in that unit's currency, or
+   else pybalmorel's price-level tables do (table_worth). Conversion Notes name the countries
+   without demand, those whose price takes in an average price beyond ±price_bound, the worth
+   the tables gave, and the prices no worth was found for.
+
+   :param prices: Rows of quantity 'price' (with 'weight'), 'tax' and 'emissions'
+                  from the long table, with IAMC Scenarios.
+   :type prices: pd.DataFrame
+   :param tables: The rule tables.
+   :type tables: dict[str, pd.DataFrame]
+   :param regions: The snapshot's regions (region, iso3).
+   :type regions: pd.DataFrame
+   :param variables: The snapshot's variables (variable, unit).
+   :type variables: pd.DataFrame
+   :param currency: What one unit of Balmorel's money is worth, per
+                    currency, as in to_iamc; one balmorel_currency is always worth 1 of itself. It beats
+                    the price-level tables.
+   :type currency: dict[str, float] | None
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             Reported rows with the columns sum_to_variables needs, each its own
+                 variable.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: convert_currency(rows: pandas.DataFrame, what: str, currency: dict[str, float] | None, notes: list[dict]) -> pandas.DataFrame
+
+   Convert rows from Balmorel's money to the currency of their IAMC unit.
+
+   At the worth `currency` gives Balmorel's money (balmorel_currency) in that currency, else by
+   pybalmorel's price-level tables (table_worth). Conversion Notes give the worth the tables
+   gave, and name the rows no worth was found for, which are left out.
+
+   :param rows: Rows with 'iamc_scenario', 'stem', 'value_unit' (in money), 'unit'
+                (the IAMC unit) and 'value'.
+   :type rows: pd.DataFrame
+   :param what: What the notes call the rows, e.g. 'Prices'.
+   :type what: str
+   :param currency: What one unit of Balmorel's money is worth, per
+                    currency, as in to_iamc; one balmorel_currency is always worth 1 of itself. It beats
+                    the price-level tables.
+   :type currency: dict[str, float] | None
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             The rows a worth was found for, with 'value' in and 'value_unit' set to
+                 their IAMC unit.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: derive_carbon_price(long: pandas.DataFrame, notes: list[dict]) -> pandas.DataFrame
+
+   Derive the carbon price from the CO2 tax units pay per tonne they emit.
+
+   The carbon price of a region and year is the tax that emitting units pay over their
+   emissions, counting the units that pay any. Units with net negative emissions pay none.
+   Where emitting units pay different rates, a Conversion Note gives the range. A scenario
+   without tax has no carbon price; MainResults doesn't hold an emission cap's shadow price.
+
+   :param long: Rows of quantity 'tax' and 'emissions' per unit, with IAMC Regions;
+                other quantities are ignored.
+   :type long: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             Rows of quantity 'price' and commodity 'CO2' per IAMC Scenario, region
+                 and year, weighted by the taxed emissions.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: money_factor(from_unit: str, to_unit: str, currency: dict[str, float] | None) -> float | None
+
+   Factor that converts a unit in Balmorel's money to an IAMC unit in a currency.
+
+   :param from_unit: The unit in money, e.g. 'money/MWh'.
+   :type from_unit: str
+   :param to_unit: The IAMC unit, e.g. 'USD_2010/GJ'.
+   :type to_unit: str
+   :param currency: What one unit of Balmorel's money is worth, per
+                    currency.
+   :type currency: dict[str, float] | None
+
+   :returns: The factor, or None if `currency` doesn't give the IAMC unit's currency.
+   :rtype: float | None
+
+
+.. py:function:: name_money(unit: str) -> str
+
+   Name Balmorel's money in a unit for a Conversion Note, e.g. 'MEUR_2016/yr' for 'Mmoney/yr'.
+
+   :param unit: A unit of the long table.
+   :type unit: str
+
+   :returns: The unit with balmorel_currency for money.
+   :rtype: str
+
+
+.. py:function:: table_worth(unit: str) -> tuple[str, float, str] | None
+
+   What one unit of Balmorel's money is worth in an IAMC unit's currency, by pybalmorel's
+   price-level tables (backcasting/pricelevel.py).
+
+   Balmorel's money (balmorel_currency) is brought to the currency's year by the euro-area HICP,
+   then, for USD, exchanged at that year's mean EUR/USD rate (docs/adr/0022).
+
+   :param unit: The IAMC unit, e.g. 'USD_2010/GJ'.
+   :type unit: str
+
+   :returns:
+
+             The currency (e.g. 'USD_2010'), what one balmorel_currency
+                 is worth in it, and how the tables gave that; None if the unit's currency is neither
+                 EUR nor USD of a year the tables cover.
+   :rtype: tuple[str, float, str] | None
+
+
+.. py:function:: derive_plants(long: pandas.DataFrame, technology: dict[str, pandas.DataFrame] | None, mapping: pandas.DataFrame, fuels: pandas.DataFrame, notes: list[dict]) -> tuple[pandas.DataFrame, pandas.Series]
+
+   Derive the New-Plant Parameters and Investment of the units and lines Balmorel built.
+
+   Units are weighted by weigh_plants. A unit's capital cost is GINVCOST where the Input Data
+   give one for its area, else GDATA's GDINVCOST0; for units counted under hydrogen, whose
+   GDATA capacity is their input, it is divided by GDFE to be per capacity of hydrogen. A cost
+   the Input Data lack, or give as 0, counts as 0, and a Conversion Note names those units. Its
+   efficiency is GDFE times GEFFRATE where they give one for the area, in %. That of
+   back-pressure combined heat and power plants (back_pressure_type, GDCB above 0), counted
+   under electricity, is their electrical efficiency, so it is also times Cb/(1 + Cb). Units of
+   fuels with 'no' in the 'efficiency' column of the 'fuels' rules have none. Its lifetime is
+   GDLIFETIME. A missing efficiency or lifetime is left out, with a Conversion Note. Investment is a unit's capacity additions times its
+   cost. Storage units (GDSTOHUNLD above 0) have only investment, without a unit: their
+   capacity additions times their hours of storage times their cost per energy. Investment in
+   lines comes from derive_transmission. Import units and OptiFlow's units are left out.
+
+   Model years check_efficiency withholds, where the results don't match the Input Data, get
+   no rows.
+
+   :param long: The long table with IAMC Scenarios and capacity additions, without
+                OptiFlow's units (drop_optiflow_units).
+   :type long: pd.DataFrame
+   :param technology: The tables of read_technology_data; None
+                      for none.
+   :type technology: dict[str, pd.DataFrame] | None
+   :param mapping: The 'mapping' rule table.
+   :type mapping: pd.DataFrame
+   :param fuels: The 'fuels' rule table.
+   :type fuels: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             Rows of the quantities in plant_means, with a 'weight'
+                 (MW per year, or MW in a Balmorel scenario's first model year), and of those in
+                 plant_amounts, in investment_unit, for the Balmorel scenarios with Input Data, in
+                 the model years not withheld; and the withheld model years, as lists per IAMC
+                 Scenario.
+   :rtype: tuple[pd.DataFrame, pd.Series]
+
+
+.. py:function:: weigh_plants(long: pandas.DataFrame) -> pandas.DataFrame
+
+   Weigh the units Balmorel built in each model year, under the commodity each counts under.
+
+   A unit that makes several commodities counts under the first of counting_order it has
+   invested capacity (invested_category) of, in any year and area. It weighs the capacity of
+   that commodity it added since the previous model year (capacity additions), in MW per year,
+   or, in its Balmorel scenario's first model year, all of it Balmorel invested in by then, in
+   MW. Weights below noise, or below relative_noise of the scenario's weights of the commodity
+   that year, are solver residue and left out.
+
+   :param long: The long table with IAMC Scenarios and capacity additions.
+   :type long: pd.DataFrame
+
+   :returns:
+
+             One row per Balmorel scenario, year, area and unit built, with its
+                 'commodity', 'weight' and 'added' (True where it weighs its capacity additions).
+   :rtype: pd.DataFrame
+
+
+.. py:function:: check_efficiency(long: pandas.DataFrame, technology: dict[str, pandas.DataFrame], built: pandas.DataFrame, notes: list[dict]) -> pandas.DataFrame
+
+   Check that the Input Data are those the results were made with, by the units' efficiencies.
+
+   A unit's output over its fuel input in a year and area must match its efficiency in the
+   Input Data, GDFE times GEFFRATE where it gives one for the area, within
+   efficiency_tolerance. Only units that make one commodity there and store nothing are
+   checked, where GDATA gives them a GDFE, their output and fuel input are in one unit, and
+   each is at least relative_noise of the scenario's that year, as solver residue gives no
+   ratio. Wind, solar and hydro count what they make as their fuel input, so they check a GDFE
+   of 1. Capital costs and lifetimes leave no trace in MainResults, so they can't be checked.
+
+   GDATA is the same in every model year, so Input Data of another run fail wherever the units
+   they differ in can be checked, while a year whose results don't add up (e.g. a model year
+   that wasn't optimised) fails only there. So a model year is withheld if a unit fails the
+   check in it, and all of a Balmorel scenario's model years if GDATA lacks a unit Balmorel
+   built. A Conversion Note says why. Each Balmorel scenario with model years left gets one
+   naming its Input Data and what was checked in them.
+
+   :param long: The long table of the Balmorel scenarios with Input Data.
+   :type long: pd.DataFrame
+   :param technology: The tables of read_technology_data.
+   :type technology: dict[str, pd.DataFrame]
+   :param built: The units Balmorel built, from weigh_plants.
+   :type built: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns: The model years withheld, columns scenario and year.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: derive_transmission(lines: pandas.DataFrame, long: pandas.DataFrame, notes: list[dict]) -> pandas.DataFrame
+
+   Derive investment in transmission lines from the rise in their invested capacity.
+
+   Per direction of a line, the rise in its invested capacity (invested_category of X_CAP_YCR)
+   since the previous model year of its Balmorel scenario, per year between them, times
+   line_share of XINVCOST in the later year, as Balmorel's objective charges each direction
+   half a line's cost; it counts to the country of the sending region, so a line between two
+   countries counts half to each. A fall adds nothing, and a Balmorel scenario's first model
+   year has no year before it. A rise in a line without XINVCOST counts as costing nothing,
+   and a Conversion Note names those lines.
+
+   :param lines: The 'lines' table of read_technology_data.
+   :type lines: pd.DataFrame
+   :param long: The long table of the Balmorel scenarios to report, for their
+                model years and IAMC Scenarios.
+   :type long: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns:
+
+             Rows of quantity 'transmission_investment' of line_commodity, in
+                 investment_unit, per sending country, without area or unit.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: report_plants(plants: pandas.DataFrame, withheld_years: pandas.Series, tables: dict[str, pandas.DataFrame], regions: pandas.DataFrame, variables: pandas.DataFrame, currency: dict[str, float] | None, notes: list[dict]) -> pandas.DataFrame
+
+   Report New-Plant Parameters and Investment per IAMC Region, in the IAMC units.
+
+   Rows go under their stems and the segments the Mapping Rules give, as output does; rows
+   without a unit, investment in storage and lines, under the stem itself. Investment is an
+   amount, summed to every IAMC Variable it counts towards, and to its stem's total,
+   Investment|Energy Supply. A parameter is the mean over the units under an IAMC Variable,
+   weighted by their 'weight', in it and in every parent and aggregate it counts towards.
+   Capital costs and investment are converted from Balmorel's money as prices are
+   (convert_currency). In a withheld model year, every IAMC Variable reported for its IAMC
+   Scenario is left empty.
+
+   :param plants: Rows from derive_plants.
+   :type plants: pd.DataFrame
+   :param withheld_years: Withheld model years per IAMC Scenario, from derive_plants.
+   :type withheld_years: pd.Series
+   :param tables: The rule tables.
+   :type tables: dict[str, pd.DataFrame]
+   :param regions: The snapshot's regions (region, iso3).
+   :type regions: pd.DataFrame
+   :param variables: The snapshot's variables (variable, unit).
+   :type variables: pd.DataFrame
+   :param currency: What one unit of Balmorel's money is worth, per
+                    currency, as in to_iamc.
+   :type currency: dict[str, float] | None
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns: Columns Scenario, Region, Variable, Unit, Year, Value.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: note_totals(long: pandas.DataFrame, stems: pandas.DataFrame, unsectored: pandas.DataFrame, names: set[str], notes: list[dict], tail: str = totals_tail, source: str = "Balmorel's results") -> None
+
+   Say what a stem's total (stems.csv) or a sector's total counts, for every IAMC Scenario with values under it.
+
+   A total only counts what the stems that name it count, as Balmorel models it, and what the
+   OptiFlow Mapping reports under it, so it and the variables between it and those stems can be
+   lower than a whole-economy model's. A sector's total over all carriers (sector_total), e.g.
+   'Final Energy|Residential', counts what the sector rules put under it, and its note also
+   gives the final demand under no sector (attach_sectors), which is in none of them.
+
+   :param long: The reported rows, with the 'stem_total' column.
+   :type long: pd.DataFrame
+   :param stems: The 'stems' rule table.
+   :type stems: pd.DataFrame
+   :param unsectored: The final demand without a Final Energy Sector, from
+                      attach_sectors.
+   :type unsectored: pd.DataFrame
+   :param names: IAMC Variables in the Definitions Snapshot; totals not in it get no note.
+   :type names: set[str]
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+   :param tail: What the totals leave out, ending each note. Defaults to
+                totals_tail.
+   :type tail: str, optional
+   :param source: What gives the quantities the stems count. Defaults to
+                  "Balmorel's results".
+   :type source: str, optional
+
+
+.. py:function:: count_stems(rules: pandas.DataFrame) -> str
+
+   Say what the 'stems' rows of a total count, for note_totals.
+
+   :param rules: The 'stems' rows that name the total.
+   :type rules: pd.DataFrame
+
+   :returns: E.g. 'demand of ELECTRICITY, HEAT in district heating areas'.
+   :rtype: str
+
+
+.. py:function:: count_sector(rows: pandas.DataFrame) -> str
+
+   Say what the Balmorel rows under a sector's total are, for note_totals.
+
+   :param rows: The rows under the total, without OptiFlow's.
+   :type rows: pd.DataFrame
+
+   :returns:
+
+             E.g. 'demand of ELECTRICITY (EXOGENOUS of Demand User RESE; ON_SITE in individual
+                 areas, by Demand User RESIDENTIAL's share), as Balmorel's results give them'; or
+                 'what the sector rules put under it' if there are none.
+   :rtype: str
+
+
+.. py:function:: count_unsectored(unsectored: pandas.DataFrame, total: str) -> str
+
+   Give the final demand under no Final Energy Sector that a sector's total leaves out, for note_totals.
+
+   :param unsectored: The IAMC Scenario's final demand without a sector, from
+                      attach_sectors.
+   :type unsectored: pd.DataFrame
+   :param total: The sector's total, e.g. 'Final Energy|Residential'.
+   :type total: str
+
+   :returns: A sentence giving the amounts per commodity, '' if there are none.
+   :rtype: str
+
+
+.. py:function:: copy_to_aggregates(long: pandas.DataFrame, aggregates: pandas.DataFrame, names: set[str]) -> pandas.DataFrame
+
+   Copy rows to the aggregates of their Source, and to their stem's total.
+
+   An aggregate (aggregates.csv) whose component the segments the Mapping Rules gave start
+   with takes the Source's place, e.g. 'Gas|w/ CCS' under 'Primary Energy|{source}|Electricity'
+   counts towards 'Primary Energy|Fossil|Electricity' and 'Primary Energy|Fossil|Electricity|w/ CCS',
+   and 'Wind|Onshore' towards 'Primary Energy|Non-Biomass Renewables'. Other aggregates are
+   summed by sum_to_variables.
+
+   A row whose stem has a total (stems.csv) also counts towards the total and every IAMC
+   Variable between it and the stem. Under a stem with the Source placeholder, it counts towards
+   the Source's own variable too, with the rest of its segments, e.g. 'Primary Energy|Gas' and
+   'Primary Energy|Gas|w/ CCS', and towards the aggregates there, e.g. 'Primary Energy|Fossil'.
+   Each copy counts towards its own variable only, and no variable takes a row twice.
+
+   :param long: The reported rows, with 'template_stem', 'source_path' and
+                'stem_total' columns.
+   :type long: pd.DataFrame
+   :param aggregates: The 'aggregates' rule table.
+   :type aggregates: pd.DataFrame
+   :param names: IAMC Variables in the Definitions Snapshot.
+   :type names: set[str]
+
+   :returns:
+
+             The rows with the copies added, without 'template_stem', 'source_path' and
+                 'stem_total'.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: source_aggregates(template: str, source_path: str, aggregates: pandas.DataFrame, names: set[str]) -> set[str]
+
+   Find the aggregates a row under a stem with the Source placeholder counts towards.
+
+   :param template: The stem as the rules give it, e.g. 'Primary Energy|{source}|Electricity'.
+   :type template: str
+   :param source_path: The segments the Mapping Rules gave, e.g. 'Gas|w/ CCS'.
+   :type source_path: str
+   :param aggregates: The 'aggregates' rule table.
+   :type aggregates: pd.DataFrame
+   :param names: IAMC Variables in the Definitions Snapshot.
+   :type names: set[str]
+
+   :returns: E.g. {'Primary Energy|Fossil|Electricity', 'Primary Energy|Fossil|Electricity|w/ CCS'}.
+   :rtype: set[str]
+
+
+.. py:function:: parents(variable: str, top: str) -> set[str]
+
+   Name a variable and each of its parents up to and including `top`.
+
+   :param variable: E.g. 'Primary Energy|Gas|w/ CCS'.
+   :type variable: str
+   :param top: A parent of it, or itself, e.g. 'Primary Energy'.
+   :type top: str
+
+   :returns: E.g. {'Primary Energy', 'Primary Energy|Gas', 'Primary Energy|Gas|w/ CCS'}.
+   :rtype: set[str]
+
+
+.. py:function:: sum_to_variables(long: pandas.DataFrame, variables: pandas.DataFrame, aggregates: pandas.DataFrame) -> pandas.DataFrame
+
+   Sum the rows to every IAMC Variable they count towards, in its unit.
+
+   A row counts towards its variable, every parent of it from the stem down that the
+   snapshot has, and every aggregate under its stem whose component its path starts with. A
+   variable that a withheld row counts towards is left empty (NaN).
+
+   :param long: The reported rows.
+   :type long: pd.DataFrame
+   :param variables: The snapshot's variables (variable, unit).
+   :type variables: pd.DataFrame
+   :param aggregates: The 'aggregates' rule table.
+   :type aggregates: pd.DataFrame
+
+   :returns: Columns Scenario, Region, Variable, Unit, Year, Value.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: aggregates_of(stem: str, path: str, names: set[str], aggregates: pandas.DataFrame) -> list[str]
+
+   Find the aggregates under a stem that a row with the given segments counts towards.
+
+   :param stem: The stem, e.g. 'Secondary Energy|Electricity'.
+   :type stem: str
+   :param path: Segments below it, e.g. 'Gas|w/ CCS'.
+   :type path: str
+   :param names: IAMC Variables in the Definitions Snapshot.
+   :type names: set[str]
+   :param aggregates: The 'aggregates' rule table.
+   :type aggregates: pd.DataFrame
+
+   :returns:
+
+             The IAMC Variables '<stem>|<aggregate>' in `names` with a component the
+                 path starts with, e.g. ['Secondary Energy|Electricity|Fossil', ...].
+   :rtype: list[str]
+
+
+.. py:function:: factor(from_unit: str, to_unit: str) -> float
+
+   Factor that converts a Balmorel unit to an IAMC unit.
+
+   :param from_unit: Balmorel's unit, e.g. 'TWh'.
+   :type from_unit: str
+   :param to_unit: The IAMC Variable's unit, e.g. 'EJ/yr'.
+   :type to_unit: str
+
+   :returns: The factor.
+   :rtype: float
+
+
+.. py:function:: derive_ratios(data: pandas.DataFrame, ratios: pandas.DataFrame, variables: pandas.DataFrame, notes: list[dict]) -> pandas.DataFrame
+
+   Add the IAMC Variables that divide one reported variable by another ('ratios' rules).
+
+   Per IAMC Scenario, region and year where the denominator is reported. A numerator the
+   scenario reports in other regions or years but not there is 0. The ratio is empty (NaN)
+   where the denominator is 0 or either is withheld, and isn't reported for a scenario that
+   reports no numerator at all. Ratios the snapshot lacks, or whose parts it lacks, are left
+   out (check_rules lists them).
+
+   :param data: Long IAMC data from sum_to_variables.
+   :type data: pd.DataFrame
+   :param ratios: The 'ratios' rule table.
+   :type ratios: pd.DataFrame
+   :param variables: The snapshot's variables (variable, unit).
+   :type variables: pd.DataFrame
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns: The data with the ratios' rows.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: limit_to_template(data: pandas.DataFrame, template: str | pathlib.Path, notes: list[dict]) -> pandas.DataFrame
+
+   Keep the IAMC Variables a Template accepts, and note regions it doesn't list.
+
+   :param data: Long IAMC data from sum_to_variables.
+   :type data: pd.DataFrame
+   :param template: The Template .xlsx.
+   :type template: str | Path
+   :param notes: Conversion Notes, appended to.
+   :type notes: list[dict]
+
+   :returns: The rows whose variable the Template accepts.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: to_wide(data: pandas.DataFrame, model: str, modelled_years: pandas.Series, unfilled: set[str] | None = None, unknown: set[str] | None = None, unknown_years: pandas.Series | None = None) -> pandas.DataFrame
+
+   Pivot long IAMC data to one column per year.
+
+   A variable reported in some of a scenario's modelled years is 0 in the others, unless it
+   is no amount, such as a price or a ratio. Withheld values stay empty; a row empty in every
+   year is dropped.
+
+   :param data: Long IAMC data.
+   :type data: pd.DataFrame
+   :param model: The IAMC Model label.
+   :type model: str
+   :param modelled_years: Modelled years per IAMC Scenario.
+   :type modelled_years: pd.Series
+   :param unfilled: IAMC Variables that are no amounts, such as
+                    prices and ratios, whose missing years stay empty. Defaults to None.
+   :type unfilled: set[str] | None, optional
+   :param unknown: IAMC Variables left empty in `unknown_years`, such
+                   as Capacity Additions in a Balmorel scenario's first model year. Defaults to None.
+   :type unknown: set[str] | None, optional
+   :param unknown_years: Years per IAMC Scenario in which the
+                         variables in `unknown` are unknown. Defaults to None.
+   :type unknown_years: pd.Series | None, optional
+
+   :returns: Columns Model, Scenario, Region, Variable, Unit, then the years.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: note(scenario: str, region: str, variable: str, text: str) -> dict
+
+   Make one Conversion Note.
+
+   :param scenario: IAMC Scenario.
+   :type scenario: str
+   :param region: IAMC Region, or Balmorel country if it has none; '' for all, or for a
+                  note that names its regions.
+   :type region: str
+   :param variable: IAMC Variable; '' if none.
+   :type variable: str
+   :param text: What the note says.
+   :type text: str
+
+   :returns: The note as a row.
+   :rtype: dict
+
+
+.. py:function:: per_region(rows: pandas.DataFrame) -> pandas.DataFrame
+
+   Sum values per region and year, for a Conversion Note that names its regions.
+
+   :param rows: Rows of the long table with 'region', 'year' and 'value'.
+   :type rows: pd.DataFrame
+
+   :returns:
+
+             Values with regions as index and years as columns, without regions
+                 whose values are all solver noise.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: list_regions(regions: pandas.Index | pandas.Series | list[str]) -> str
+
+   Name the regions a Conversion Note is about, e.g. 'Denmark' or '2 regions: Denmark, Germany'.
+
+   :param regions: The regions.
+   :type regions: pd.Index | pd.Series | list[str]
+
+   :returns: The region, or how many there are and their names.
+   :rtype: str
+
+
+.. py:function:: list_names(names: pandas.Series | list[str], limit: int = 10) -> str
+
+   Name things a Conversion Note is about, at most `limit` of them.
+
+   :param names: The names.
+   :type names: pd.Series | list[str]
+   :param limit: How many to name. Defaults to 10.
+   :type limit: int, optional
+
+   :returns: The names, and how many more there are.
+   :rtype: str
+
+
+.. py:function:: quantity_label(quantity: str) -> str
+
+   Name a quantity of the long table in a Conversion Note.
+
+   :param quantity: The quantity, e.g. 'captured'.
+   :type quantity: str
+
+   :returns: Its name, e.g. 'captured CO2'.
+   :rtype: str
+
+
+.. py:function:: amounts(by_year: pandas.Series | None) -> str
+
+   Write amounts per year for a Conversion Note, e.g. '2030: 1.2, 2050: 3.4'. Amounts a
+   billion times smaller than the largest, such as rounding errors, are written as 0.
+
+   :param by_year: Values indexed by year; None for none.
+   :type by_year: pd.Series | None
+
+   :returns: The amounts, or '0' if there are none.
+   :rtype: str
+
+
+.. py:function:: print_notes(notes: pandas.DataFrame) -> None
+
+   Print Conversion Notes as warnings, at most print_limit of them.
+
+   :param notes: Conversion Notes.
+   :type notes: pd.DataFrame
+
+

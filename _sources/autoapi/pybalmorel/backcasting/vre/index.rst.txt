@@ -1,0 +1,235 @@
+pybalmorel.backcasting.vre
+==========================
+
+.. py:module:: pybalmorel.backcasting.vre
+
+.. autoapi-nested-parse::
+
+   VRE Level
+
+   Scale the weather year's wind and solar full-load hours per canonical region
+   and kind (solar, onshore, offshore) so that the output Balmorel can produce in
+   the Backcast Year equals ENTSO-E's reported output (see CONTEXT.md and ADR
+   0012). The hourly profiles and the spread between a region's areas stay as
+   the weather year wrote them. Writes WNDFLH_ENTSOE.inc and SOLEFLH_ENTSOE.inc
+   and appends their $include to the scenario's WNDFLH.inc and SOLEFLH.inc.
+
+   Created on 28.10.2026
+   @author: Claude, Anthropic
+            Mathias Berg Rosendal, PostDoc at DTU Wind and Energy Systems
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   pybalmorel.backcasting.vre.FACTOR_BOUNDS
+   pybalmorel.backcasting.vre.KIND_PRODUCTION_TYPES
+   pybalmorel.backcasting.vre.WIND
+   pybalmorel.backcasting.vre.KIND_SYMBOLS
+   pybalmorel.backcasting.vre.OFFSHORE_AREA
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   pybalmorel.backcasting.vre.observed_vre
+   pybalmorel.backcasting.vre.flh_areas
+   pybalmorel.backcasting.vre.available_vre
+   pybalmorel.backcasting.vre.vre_factors
+   pybalmorel.backcasting.vre.scaled_flh
+   pybalmorel.backcasting.vre.write_flh_override
+   pybalmorel.backcasting.vre.append_flh_include
+   pybalmorel.backcasting.vre.generate_vre_flh
+
+
+Module Contents
+---------------
+
+.. py:data:: FACTOR_BOUNDS
+   :value: (0.6, 1.5)
+
+
+.. py:data:: KIND_PRODUCTION_TYPES
+
+.. py:data:: WIND
+   :value: 'Wind'
+
+
+.. py:data:: KIND_SYMBOLS
+
+.. py:data:: OFFSHORE_AREA
+
+.. py:function:: observed_vre(generation: dict[str, pandas.DataFrame], year: int) -> pandas.DataFrame
+
+   ENTSO-E's solar, onshore and offshore output per canonical region over the Backcast Calendar.
+
+   :param generation: Hourly ENTSO-E output (MW) per
+                      canonical region, one column per production type.
+   :type generation: dict[str, pd.DataFrame]
+   :param year: The Backcast Year.
+   :type year: int
+
+   :returns:
+
+             Index canonical region, columns 'Solar', 'Onshore' and
+                 'Offshore' (TWh). A kind the region doesn't report is NaN.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: flh_areas(wndflh: pandas.DataFrame, soleflh: pandas.DataFrame, rrraaa: pandas.DataFrame) -> pandas.DataFrame
+
+   Every area with wind or solar full-load hours, with its canonical region and kind.
+
+   :param wndflh: WNDFLH from get_input, ending in (AAA, Value).
+   :type wndflh: pd.DataFrame
+   :param soleflh: SOLEFLH from get_input, ending in (AAA, Value).
+   :type soleflh: pd.DataFrame
+   :param rrraaa: RRRAAA from get_input, ending in (RRR, AAA).
+   :type rrraaa: pd.DataFrame
+
+   :returns: Columns 'Area', 'Symbol', 'Region', 'Kind' and 'FLH'.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: available_vre(gkfx: pandas.DataFrame, gdata: pandas.DataFrame, rrraaa: pandas.DataFrame, wndflh: pandas.DataFrame, soleflh: pandas.DataFrame, gkrate: pandas.DataFrame, names: dict[float, str], year: int) -> pandas.DataFrame
+
+   Balmorel's wind and solar PV capacity of `year` per area and technology, with its available output.
+
+   Wind is every technology with fuel WIND; solar PV every technology of
+   type GSOLE with fuel SUN, so solar heat isn't counted. Available output is
+   GKFX x FLH x the mean weekly GKRATE (1 where unset). An area with GKFX
+   and no full-load hours warns and counts for nothing.
+
+   :param gkfx: GKFX from get_input, ending in (Y, AAA, G, Value).
+   :type gkfx: pd.DataFrame
+   :param gdata: GDATA from get_input, ending in (G, GDATASET, Value).
+   :type gdata: pd.DataFrame
+   :param rrraaa: RRRAAA from get_input, ending in (RRR, AAA).
+   :type rrraaa: pd.DataFrame
+   :param wndflh: WNDFLH from get_input, ending in (AAA, Value).
+   :type wndflh: pd.DataFrame
+   :param soleflh: SOLEFLH from get_input, ending in (AAA, Value).
+   :type soleflh: pd.DataFrame
+   :param gkrate: GKRATE from get_input, ending in (AAA, G, SSS, Value).
+   :type gkrate: pd.DataFrame
+   :param names: Output of thermal.acronym_names.
+   :type names: dict[float, str]
+   :param year: The Backcast Year, the Y of GKFX.
+   :type year: int
+
+   :returns:
+
+             Columns 'Area', 'Technology', 'Region', 'Kind',
+                 'Capacity' (MW), 'FLH', 'Rating' and 'Available' (TWh).
+   :rtype: pd.DataFrame
+
+
+.. py:function:: vre_factors(available: pandas.DataFrame, observed: pandas.DataFrame, bounds: tuple[float, float] = FACTOR_BOUNDS) -> pandas.DataFrame
+
+   The factor per canonical region and kind that makes Balmorel's available output ENTSO-E's.
+
+   Where ENTSO-E reports no offshore output for a region with Balmorel
+   offshore capacity, onshore and offshore share one factor (kind 'Wind'),
+   since ENTSO-E books small offshore farms as onshore. A factor outside
+   `bounds`, or of a region without ENTSO-E generation data, is not written
+   and warns.
+
+   :param available: Output of available_vre.
+   :type available: pd.DataFrame
+   :param observed: Output of observed_vre.
+   :type observed: pd.DataFrame
+   :param bounds: Lowest and highest factor
+                  written. Defaults to FACTOR_BOUNDS.
+   :type bounds: tuple[float, float], optional
+
+   :returns:
+
+             Columns 'Region', 'Kind', 'GKFX' (MW), 'AvailableTWh',
+                 'ObservedTWh', 'Factor' and 'Written', one row per region and
+                 kind with Balmorel capacity.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: scaled_flh(areas: pandas.DataFrame, factors: pandas.DataFrame) -> pandas.DataFrame
+
+   The scaled full-load hours of every area of a region and kind with a written factor.
+
+   :param areas: Output of flh_areas.
+   :type areas: pd.DataFrame
+   :param factors: Output of vre_factors.
+   :type factors: pd.DataFrame
+
+   :returns:
+
+             Columns 'Area', 'Symbol', 'Region', 'Kind', 'FLH',
+                 'Factor' and 'NewFLH'.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: write_flh_override(scaled: pandas.DataFrame, factors: pandas.DataFrame, symbol: str, year: int, scenario_data_path: str | pathlib.Path) -> pybalmorel.classes.IncFile
+
+   Write <symbol>_ENTSOE.inc with the scaled full-load hours of one symbol.
+
+   The file is written even without lines, since the scenario's include
+   falls back to base's file where it is missing. The header lists the
+   observed output each region and kind is scaled to, not the factor, so a
+   rerun on the scaled input data writes the same file.
+
+   :param scaled: Output of scaled_flh.
+   :type scaled: pd.DataFrame
+   :param factors: Output of vre_factors.
+   :type factors: pd.DataFrame
+   :param symbol: 'WNDFLH' or 'SOLEFLH'.
+   :type symbol: str
+   :param year: The Backcast Year.
+   :type year: int
+   :param scenario_data_path: The scenario's 'data' folder.
+   :type scenario_data_path: str | Path
+
+   :returns: The saved IncFile instance.
+   :rtype: IncFile
+
+
+.. py:function:: append_flh_include(flh_inc_path: str | pathlib.Path, symbol: str) -> None
+
+   Idempotently append the scenario-fallback $include of <symbol>_ENTSOE.inc (see ADR 0006).
+
+   A scenario without its own <symbol>.inc gets one that loads base's first.
+
+   :param flh_inc_path: Path to the scenario's WNDFLH.inc or SOLEFLH.inc.
+   :type flh_inc_path: str | Path
+   :param symbol: 'WNDFLH' or 'SOLEFLH'.
+   :type symbol: str
+
+
+.. py:function:: generate_vre_flh(balmorel_model_folder: str | pathlib.Path, scenario: str, year: int, generation: dict[str, pandas.DataFrame], bounds: tuple[float, float] = FACTOR_BOUNDS, gams_system_directory: str | None = None, reload_input: bool = False) -> list[pybalmorel.classes.IncFile]
+
+   Write WNDFLH_ENTSOE.inc, SOLEFLH_ENTSOE.inc and backcastoutput/vre_flh.csv for a scenario.
+
+   :param balmorel_model_folder: Top-level Balmorel folder (contains 'base').
+   :type balmorel_model_folder: str | Path
+   :param scenario: The scenario to write the overrides for.
+   :type scenario: str
+   :param year: The Backcast Year.
+   :type year: int
+   :param generation: Hourly ENTSO-E output per
+                      canonical region and production type.
+   :type generation: dict[str, pd.DataFrame]
+   :param bounds: Lowest and highest factor
+                  written. Defaults to FACTOR_BOUNDS.
+   :type bounds: tuple[float, float], optional
+   :param gams_system_directory: GAMS system directory.
+   :type gams_system_directory: str | None, optional
+   :param reload_input: Run ReadData again instead of reusing
+                        the cached input GDX. Defaults to False.
+   :type reload_input: bool, optional
+
+   :returns: The saved WNDFLH and SOLEFLH IncFile instances.
+   :rtype: list[IncFile]
+
+

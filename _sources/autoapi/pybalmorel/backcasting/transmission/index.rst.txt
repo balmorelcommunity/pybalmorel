@@ -1,0 +1,300 @@
+pybalmorel.backcasting.transmission
+===================================
+
+.. py:module:: pybalmorel.backcasting.transmission
+
+.. autoapi-nested-parse::
+
+   Transmission Availability
+
+   Turn ENTSO-E's transmission outage reports into weekly XKRATE overrides
+   (XKRATE_ENTSOE.inc) for a Backcast: per direction of a canonical border and
+   Backcast Calendar week, the mean over the week of the capacity the reports
+   leave in service, capped at the Observed Flow Limit, as a share of that limit
+   (see CONTEXT.md and docs/adr/0016).
+
+   Only directions whose reports describe the whole border are rated: the
+   largest capacity reported is at least half the Observed Flow Limit (smaller
+   values describe a single line of the border), the border is not in Core's
+   flow-based market coupling, and observed flow did not exceed the reported
+   capacity in a fifth or more of the outage hours. Every other direction keeps
+   a rating of 1. Observed flows, a Validation Metric, never set a rating; they
+   only decide once per direction whether its reports are credible.
+
+   Created on 16.11.2026
+   @author: Mathias Berg Rosendal
+            PostDoc at DTU Management (Energy Economics & Modelling)
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   pybalmorel.backcasting.transmission.MINUTE
+   pybalmorel.backcasting.transmission.MINUTES_PER_WEEK
+   pybalmorel.backcasting.transmission.CORE_FLOW_BASED
+   pybalmorel.backcasting.transmission.MIN_REPORTED_SHARE
+   pybalmorel.backcasting.transmission.MAX_EXCEEDED_SHARE
+   pybalmorel.backcasting.transmission.EXCEEDED_TOLERANCE_MW
+   pybalmorel.backcasting.transmission.EXCEEDED_TOLERANCE_SHARE
+   pybalmorel.backcasting.transmission.NOT_OUTAGE_ASSETS
+   pybalmorel.backcasting.transmission.XKRATE_ENTSOE_INCLUDE
+   pybalmorel.backcasting.transmission.BORDER_COLUMNS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   pybalmorel.backcasting.transmission.load_transmission_outages
+   pybalmorel.backcasting.transmission.latest_events
+   pybalmorel.backcasting.transmission._minute_index
+   pybalmorel.backcasting.transmission.remaining_capacity
+   pybalmorel.backcasting.transmission.weekly_ratings
+   pybalmorel.backcasting.transmission.exceeded_share
+   pybalmorel.backcasting.transmission.border_lines
+   pybalmorel.backcasting.transmission.transmission_ratings
+   pybalmorel.backcasting.transmission.write_xkrate_override
+   pybalmorel.backcasting.transmission.check_xkrate_include
+   pybalmorel.backcasting.transmission.generate_transmission_availability
+
+
+Module Contents
+---------------
+
+.. py:data:: MINUTE
+
+.. py:data:: MINUTES_PER_WEEK
+   :value: 10080
+
+
+.. py:data:: CORE_FLOW_BASED
+
+.. py:data:: MIN_REPORTED_SHARE
+   :value: 0.5
+
+
+.. py:data:: MAX_EXCEEDED_SHARE
+   :value: 0.2
+
+
+.. py:data:: EXCEEDED_TOLERANCE_MW
+   :value: 10.0
+
+
+.. py:data:: EXCEEDED_TOLERANCE_SHARE
+   :value: 0.02
+
+
+.. py:data:: NOT_OUTAGE_ASSETS
+   :value: '(?i)\\boperational security\\b'
+
+
+.. py:data:: XKRATE_ENTSOE_INCLUDE
+   :value: "$if EXIST '../data/XKRATE_ENTSOE.inc' $INCLUDE '../data/XKRATE_ENTSOE.inc';"
+
+
+.. py:data:: BORDER_COLUMNS
+   :value: ['From', 'To', 'Limit', 'Events', 'Planned', 'Forced', 'LargestReported', 'ReportedShare',...
+
+
+.. py:function:: load_transmission_outages(entsoe_data_path: str | pathlib.Path, year: int) -> pandas.DataFrame
+
+   ENTSO-E's transmission outage reports of `year`, with the zones and canonical border of each file.
+
+   Files of an internal border, whose zones share a canonical region (e.g.
+   the Italian zones), are left out.
+
+   :param entsoe_data_path: Folder with the unavailability_of_transmission csv's.
+   :type entsoe_data_path: str | Path
+   :param year: The Backcast Year.
+   :type year: int
+
+   :returns:
+
+             The reports as fetch_annual_transmission_outages saves
+                 them, plus 'ZoneFrom' and 'ZoneTo' (EIC codes) and 'From' and 'To'
+                 (canonical regions). Empty if there are no files.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: latest_events(outages: pandas.DataFrame) -> pandas.DataFrame
+
+   The periods of the latest revision of every outage event, without cancelled or withdrawn events.
+
+   Exact duplicate rows are dropped first, as are time series of another
+   direction than their file's, periods without a capacity (the
+   flow-based borders' reports) and operational security limits
+   (NOT_OUTAGE_ASSETS).
+
+   :param outages: Output of load_transmission_outages.
+   :type outages: pd.DataFrame
+
+   :returns:
+
+             Columns 'From', 'To', 'ZoneFrom', 'ZoneTo', 'Event'
+                 (the report's mRID), 'Kind' ('Planned' or 'Forced'), 'Start',
+                 'End' (UTC), 'Available' (MW the border keeps in service) and
+                 'Asset', one row per period of an event.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: _minute_index(times: pandas.Series, calendar_start: pandas.Timestamp, n_minutes: int, rounding) -> numpy.ndarray
+
+.. py:function:: remaining_capacity(events: pandas.DataFrame, year: int) -> numpy.ndarray
+
+   The capacity one direction's reports leave in service, per minute of the Backcast Calendar.
+
+   Overlapping events of one pair of zones take the smallest capacity. A
+   direction of several pairs of zones (a canonical border spanning
+   several ENTSO-E zones) sums them minute by minute, a pair without an
+   event counting its largest reported capacity.
+
+   :param events: The rows of latest_events for one direction.
+   :type events: pd.DataFrame
+   :param year: The Backcast Year.
+   :type year: int
+
+   :returns: MW per minute, inf where no event is reported.
+   :rtype: np.ndarray
+
+
+.. py:function:: weekly_ratings(remaining: numpy.ndarray, limit: float) -> numpy.ndarray
+
+   The 52 weekly means of the remaining capacity, capped at the Observed Flow Limit, as a share of it.
+
+   :param remaining: Output of remaining_capacity.
+   :type remaining: np.ndarray
+   :param limit: The direction's Observed Flow Limit (MW), > 0.
+   :type limit: float
+
+   :returns: One rating per Backcast Calendar week, in [0, 1].
+   :rtype: np.ndarray
+
+
+.. py:function:: exceeded_share(remaining: numpy.ndarray, flow: pandas.Series, year: int, tolerance: float) -> tuple[int, float]
+
+   The outage hours with observed flow, and the share of them in which flow exceeded the reported capacity.
+
+   An hour is an outage hour if an event is reported at its middle, and its
+   capacity is the one reported then.
+
+   :param remaining: Output of remaining_capacity.
+   :type remaining: np.ndarray
+   :param flow: Hourly observed flow (MW) of the direction, indexed by UTC time.
+   :type flow: pd.Series
+   :param year: The Backcast Year.
+   :type year: int
+   :param tolerance: MW by which flow must exceed the capacity to count.
+   :type tolerance: float
+
+   :returns:
+
+             The number of outage hours with flow, and the
+                 share exceeded (NaN without any).
+   :rtype: tuple[int, float]
+
+
+.. py:function:: border_lines(xkfx: pandas.DataFrame, year: int) -> pandas.DataFrame
+
+   The Balmorel lines with an XKFX in `year`, with their canonical border.
+
+   :param xkfx: XKFX from get_input, ending in (Y, IRRRE, IRRRI, Value).
+   :type xkfx: pd.DataFrame
+   :param year: The Backcast Year.
+   :type year: int
+
+   :returns:
+
+             Columns 'RegionFrom', 'RegionTo', 'From', 'To'
+                 (canonical) and 'Capacity' (MW), without internal lines.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: transmission_ratings(events: pandas.DataFrame, limits: pandas.Series, flows: pandas.DataFrame, year: int, min_reported_share: float = MIN_REPORTED_SHARE, max_exceeded_share: float = MAX_EXCEEDED_SHARE) -> tuple[pandas.DataFrame, pandas.DataFrame]
+
+   The weekly Transmission Availability of every direction whose reports describe its whole border.
+
+   :param events: Output of latest_events.
+   :type events: pd.DataFrame
+   :param limits: Observed Flow Limit (MW) per canonical (From, To),
+                  the XKFX summed over a border's lines.
+   :type limits: pd.Series
+   :param flows: Output of flows.load_entsoe_flows, for the
+                 credibility check only.
+   :type flows: pd.DataFrame
+   :param year: The Backcast Year.
+   :type year: int
+   :param min_reported_share: The largest reported capacity
+                              must be at least this share of the limit. Defaults to MIN_REPORTED_SHARE.
+   :type min_reported_share: float, optional
+   :param max_exceeded_share: Flow may exceed the reported
+                              capacity in less than this share of the outage hours. Defaults to
+                              MAX_EXCEEDED_SHARE.
+   :type max_exceeded_share: float, optional
+
+   :returns:
+
+             The ratings, with columns 'From',
+                 'To', 'Season' and 'Rating', of the rated directions; and one row
+                 per direction with a limit or with reports (BORDER_COLUMNS), saying
+                 why a direction is not rated.
+   :rtype: tuple[pd.DataFrame, pd.DataFrame]
+
+
+.. py:function:: write_xkrate_override(ratings: pandas.DataFrame, lines: pandas.DataFrame, scenario_data_path: str | pathlib.Path) -> pybalmorel.classes.IncFile
+
+   Write XKRATE_ENTSOE.inc with the weekly transmission ratings.
+
+   Every Balmorel line of a rated border direction gets its rating, in all
+   52 weeks.
+
+   :param ratings: The ratings of transmission_ratings.
+   :type ratings: pd.DataFrame
+   :param lines: Output of border_lines.
+   :type lines: pd.DataFrame
+   :param scenario_data_path: The scenario's 'data' folder.
+   :type scenario_data_path: str | Path
+
+   :returns: The saved IncFile instance.
+   :rtype: IncFile
+
+
+.. py:function:: check_xkrate_include(xkrate_inc_path: str | pathlib.Path) -> None
+
+   Warn if the scenario's XKRATE.inc doesn't include XKRATE_ENTSOE.inc.
+
+   :param xkrate_inc_path: Path to the scenario's XKRATE.inc.
+   :type xkrate_inc_path: str | Path
+
+
+.. py:function:: generate_transmission_availability(balmorel_model_folder: str | pathlib.Path, scenario: str, year: int, entsoe_data_path: str | pathlib.Path, gams_system_directory: str | None = None, reload_input: bool = False, min_reported_share: float = MIN_REPORTED_SHARE, max_exceeded_share: float = MAX_EXCEEDED_SHARE) -> pybalmorel.classes.IncFile | None
+
+   Write XKRATE_ENTSOE.inc and the backcastoutput/transmission_availability*.csv tables for a scenario.
+
+   :param balmorel_model_folder: Top-level Balmorel folder (contains 'base').
+   :type balmorel_model_folder: str | Path
+   :param scenario: The scenario to write the override for.
+   :type scenario: str
+   :param year: The Backcast Year.
+   :type year: int
+   :param entsoe_data_path: Folder with the outage reports and
+                            cross-border flows (from `download`).
+   :type entsoe_data_path: str | Path
+   :param gams_system_directory: GAMS system directory.
+   :type gams_system_directory: str | None, optional
+   :param reload_input: Run ReadData again instead of reusing
+                        the cached input GDX. Defaults to False.
+   :type reload_input: bool, optional
+   :param min_reported_share: See transmission_ratings.
+   :type min_reported_share: float, optional
+   :param max_exceeded_share: See transmission_ratings.
+   :type max_exceeded_share: float, optional
+
+   :returns: The saved IncFile instance, or None without outage reports.
+   :rtype: IncFile | None
+
+

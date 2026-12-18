@@ -1,0 +1,1051 @@
+pybalmorel.plotting.sankey
+==========================
+
+.. py:module:: pybalmorel.plotting.sankey
+
+.. autoapi-nested-parse::
+
+   Sankey Diagrams
+
+   Draws where energy comes from, what it is turned into and where it goes, from MainResults or
+   from the IAMC data that MainResults.to_iamc makes of them, and both side by side to see where
+   the IAMC data counts differently. Both sides are classified with the IAMC Mapping Rules, so
+   their nodes share names (docs/adr/0023).
+
+       flows = sankey_flows(results, 2050, countries='DENMARK')
+       fig, ax = plot_sankey(flows)
+
+   Created on 26.11.2026
+   @author: Claude, Anthropic
+            Mathias Berg Rosendal, PostDoc at DTU Wind and Energy Systems
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   pybalmorel.plotting.sankey.flow_columns
+   pybalmorel.plotting.sankey.flow_kinds
+   pybalmorel.plotting.sankey.units_per_twh
+   pybalmorel.plotting.sankey.commodity_nodes
+   pybalmorel.plotting.sankey.carrier_fuels
+   pybalmorel.plotting.sankey.on_site_prefix
+   pybalmorel.plotting.sankey.loss_categories
+   pybalmorel.plotting.sankey.optiflow_category
+   pybalmorel.plotting.sankey.ambient_fuel
+   pybalmorel.plotting.sankey.ambient_commodity
+   pybalmorel.plotting.sankey.imports
+   pybalmorel.plotting.sankey.exports
+   pybalmorel.plotting.sankey.losses
+   pybalmorel.plotting.sankey.unaccounted
+   pybalmorel.plotting.sankey.ambient_heat
+   pybalmorel.plotting.sankey.grid
+   pybalmorel.plotting.sankey.optiflow_node
+   pybalmorel.plotting.sankey.final_energy
+   pybalmorel.plotting.sankey.other
+   pybalmorel.plotting.sankey.shown_names
+   pybalmorel.plotting.sankey.district_heat
+   pybalmorel.plotting.sankey.two_sided
+   pybalmorel.plotting.sankey.grid_commodities
+   pybalmorel.plotting.sankey.secondary_energy
+   pybalmorel.plotting.sankey.primary_energy
+   pybalmorel.plotting.sankey.trade_variable
+   pybalmorel.plotting.sankey.iamc_carriers
+   pybalmorel.plotting.sankey.iamc_columns
+   pybalmorel.plotting.sankey.noise
+   pybalmorel.plotting.sankey.relative_tolerance
+   pybalmorel.plotting.sankey.node_colours
+   pybalmorel.plotting.sankey.styles
+   pybalmorel.plotting.sankey.source_order
+   pybalmorel.plotting.sankey.sink_order
+   pybalmorel.plotting.sankey.inner_order
+   pybalmorel.plotting.sankey.node_width
+   pybalmorel.plotting.sankey.gap_share
+   pybalmorel.plotting.sankey.loop_offset
+   pybalmorel.plotting.sankey.side_marker
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   pybalmorel.plotting.sankey.sankey_flows
+   pybalmorel.plotting.sankey.compare_sankey_flows
+   pybalmorel.plotting.sankey.finish_flows
+   pybalmorel.plotting.sankey.to_twh
+   pybalmorel.plotting.sankey.is_iamc
+   pybalmorel.plotting.sankey.pick
+   pybalmorel.plotting.sankey.as_list
+   pybalmorel.plotting.sankey.tidy
+   pybalmorel.plotting.sankey.shown
+   pybalmorel.plotting.sankey.balance
+   pybalmorel.plotting.sankey.mainresults_flows
+   pybalmorel.plotting.sankey.long_flows
+   pybalmorel.plotting.sankey.place_of
+   pybalmorel.plotting.sankey.unit_links
+   pybalmorel.plotting.sankey.source_of
+   pybalmorel.plotting.sankey.demand_links
+   pybalmorel.plotting.sankey.split_by_users
+   pybalmorel.plotting.sankey.drawn_sector
+   pybalmorel.plotting.sankey.transmission_links
+   pybalmorel.plotting.sankey.heat_exchange_links
+   pybalmorel.plotting.sankey.optiflow_links
+   pybalmorel.plotting.sankey.carrier_named
+   pybalmorel.plotting.sankey.iamc_flows
+   pybalmorel.plotting.sankey.iamc_values
+   pybalmorel.plotting.sankey.first_levels
+   pybalmorel.plotting.sankey.final_energy_links
+   pybalmorel.plotting.sankey.plot_sankey
+   pybalmorel.plotting.sankey.value_columns
+   pybalmorel.plotting.sankey.panels_of
+   pybalmorel.plotting.sankey.panel_links
+   pybalmorel.plotting.sankey.node_sizes
+   pybalmorel.plotting.sankey.label_of
+   pybalmorel.plotting.sankey.rank_in
+   pybalmorel.plotting.sankey.arrange
+   pybalmorel.plotting.sankey.stack_centres
+   pybalmorel.plotting.sankey.column_heights
+   pybalmorel.plotting.sankey.place
+   pybalmorel.plotting.sankey.loop_depth
+   pybalmorel.plotting.sankey.label_text
+   pybalmorel.plotting.sankey.link_colour
+   pybalmorel.plotting.sankey.draw_panel
+
+
+Module Contents
+---------------
+
+.. py:data:: flow_columns
+   :value: ['From', 'To', 'Kind', 'Value']
+
+
+.. py:data:: flow_kinds
+   :value: ('flow', 'loss', 'ambient', 'unaccounted')
+
+
+.. py:data:: units_per_twh
+
+.. py:data:: commodity_nodes
+
+.. py:data:: carrier_fuels
+
+.. py:data:: on_site_prefix
+   :value: 'On-site '
+
+
+.. py:data:: loss_categories
+   :value: ('DIST_LOSSES', 'TRANS_LOSSES')
+
+
+.. py:data:: optiflow_category
+   :value: 'ENDO_OPTIFLOW'
+
+
+.. py:data:: ambient_fuel
+   :value: 'ELECTRIC'
+
+
+.. py:data:: ambient_commodity
+   :value: 'HEAT'
+
+
+.. py:data:: imports
+   :value: 'Imports'
+
+
+.. py:data:: exports
+   :value: 'Exports'
+
+
+.. py:data:: losses
+   :value: 'Losses'
+
+
+.. py:data:: unaccounted
+   :value: 'Unaccounted'
+
+
+.. py:data:: ambient_heat
+   :value: 'Ambient Heat'
+
+
+.. py:data:: grid
+   :value: 'Grid'
+
+
+.. py:data:: optiflow_node
+   :value: 'OptiFlow'
+
+
+.. py:data:: final_energy
+   :value: 'Final Energy'
+
+
+.. py:data:: other
+   :value: 'Other'
+
+
+.. py:data:: shown_names
+
+.. py:data:: district_heat
+   :value: 'District Heat'
+
+
+.. py:data:: two_sided
+
+.. py:data:: grid_commodities
+   :value: ('Electricity', 'Hydrogen')
+
+
+.. py:data:: secondary_energy
+   :value: 'Secondary Energy'
+
+
+.. py:data:: primary_energy
+   :value: 'Primary Energy'
+
+
+.. py:data:: trade_variable
+   :value: 'Trade|Secondary Energy|{} [Volume]'
+
+
+.. py:data:: iamc_carriers
+
+.. py:data:: iamc_columns
+   :value: ['Model', 'Scenario', 'Region', 'Variable', 'Unit']
+
+
+.. py:data:: noise
+   :value: 1e-09
+
+
+.. py:data:: relative_tolerance
+   :value: 1e-06
+
+
+.. py:function:: sankey_flows(data: MainResults | pd.DataFrame | tuple[pd.DataFrame, pd.DataFrame], year: int, scenario: str | int = 0, countries: str | list[str] | None = None, regions: str | list[str] | None = None, areas: str | list[str] | None = None, unit: str = 'TWh', filter: str | None = None, iamc: pandas.DataFrame | tuple[pandas.DataFrame, pandas.DataFrame] | None = None, iamc_scenario: str | int | None = None, rules: dict[str, str | pathlib.Path | pandas.DataFrame] | None = None, optiflow: dict[str, str | pathlib.Path | None] | None = None, definitions: str | pathlib.Path | None = None, input_data: str | pathlib.Path | dict[str, str | pathlib.Path | None] | None = None) -> pandas.DataFrame
+
+   Make the flow table a Sankey diagram draws, from MainResults or from IAMC data.
+
+   From MainResults, sources are units' fuel input by Fuel Category (the Source the Mapping
+   Rules give), imports, and the heat heat pumps take from their surroundings. A unit's input
+   is split over what it makes in proportion to its output: what it makes flows from the
+   Source to the commodity ('flow'), what it loses flows from the Source to the commodity and
+   on to Losses ('loss'). Heat made in district heating areas goes to District Heat, and heat
+   made in areas where it isn't centralized heat to On-site Heat. Final demand goes to its
+   Final Energy Sector, or to Final Energy where it has none; transmission to and from places
+   outside the selection to Exports and from Imports, per direction. With Input Data, exogenous
+   demand per region goes to its Demand Users' sectors, and individual areas' demand to
+   Residential and Commercial by their users' shares, where to_iamc splits them too (see
+   split_by_users). The OptiFlow add-on's demand goes to OptiFlow, and what the OptiFlow
+   Mapping reports it giving back flows from OptiFlow. Where a commodity's inflow and outflow don't add up, the rest goes to or comes
+   from Unaccounted.
+
+   From IAMC data, Secondary Energy flows from its Source (or the commodity it was made of) to
+   its commodity, Heat being District Heat; where Primary Energy by Source and use is reported too, the difference is
+   'loss'. Final Energy flows from its carrier's node to its sector, or to Final Energy for
+   what no sector holds; Residential and Commercial gets only what Residential and Commercial
+   don't hold, as it is their sum. Trade flows to Exports or from Imports, net. Commodities' residuals go
+   to Unaccounted, which shows what the IAMC data leaves out, such as what electrolysers take
+   in.
+
+   :param data: Loaded results,
+                or IAMC data as MainResults.to_iamc returns it (wide, one column per year, or with
+                Year and Value columns).
+   :type data: MainResults | pd.DataFrame | tuple[pd.DataFrame, pd.DataFrame]
+   :param year: The year.
+   :type year: int
+   :param scenario: The scenario, or its position. For IAMC data, the IAMC
+                    Scenario, or its position in order of appearance. Defaults to 0.
+   :type scenario: str | int, optional
+   :param countries: Countries to cover; Balmorel countries,
+                     or for IAMC data IAMC Regions too. Defaults to None, all of them.
+   :type countries: str | list[str] | None, optional
+   :param regions: Balmorel regions to cover, instead of
+                   countries. MainResults only. Defaults to None.
+   :type regions: str | list[str] | None, optional
+   :param areas: Balmorel areas to cover, instead of countries.
+                 Electricity and hydrogen demand and transmission are per region, so where these
+                 areas' electricity and hydrogen come from and go to shows as the Grid. MainResults
+                 only. Defaults to None.
+   :type areas: str | list[str] | None, optional
+   :param unit: Energy unit of the values, e.g. 'TWh', 'PJ' or 'EJ/yr'. Defaults
+                to 'TWh'.
+   :type unit: str, optional
+   :param filter: A pandas query on the columns From, To, Kind and Value
+                  that the flows must meet, e.g. "Kind != 'loss'" to show only what conversions make.
+                  Losses and Unaccounted are worked out before it applies. Defaults to None.
+   :type filter: str | None, optional
+   :param iamc: IAMC data of
+                the same results to compare with, as MainResults.to_iamc returns it. With it, the
+                table compares the two (see compare_sankey_flows). Countries only. Defaults to None.
+   :type iamc: pd.DataFrame | tuple[pd.DataFrame, pd.DataFrame] | None, optional
+   :param iamc_scenario: The IAMC Scenario to compare with. Defaults
+                         to None, the Balmorel scenario's name.
+   :type iamc_scenario: str | int | None, optional
+   :param rules: Rule rows that take
+                 precedence over the shipped ones, as in to_iamc. Defaults to None.
+   :type rules: dict[str, str | Path | pd.DataFrame] | None, optional
+   :param optiflow: OptiFlow result file per
+                    Balmorel scenario, as in to_iamc. Defaults to None.
+   :type optiflow: dict[str, str | Path | None] | None, optional
+   :param definitions: Folder with your own Definitions Snapshot,
+                       whose regions name the IAMC Regions of Balmorel countries. Defaults to None.
+   :type definitions: str | Path | None, optional
+   :param input_data: The Input Data
+                      GDX of the scenario, as in to_iamc, to draw exogenous demand under its Demand Users'
+                      sectors. MainResults only; IAMC data is split by to_iamc's input_data. Defaults to
+                      None.
+   :type input_data: str | Path | dict[str, str | Path | None] | None, optional
+
+   :returns:
+
+             Columns From, To, Kind and Value; with `iamc`, From, To, Kind,
+                 MainResults, IAMC and Difference (IAMC less MainResults).
+   :rtype: pd.DataFrame
+
+
+.. py:function:: compare_sankey_flows(left: pandas.DataFrame, right: pandas.DataFrame, names: tuple[str, str] = ('MainResults', 'IAMC')) -> pandas.DataFrame
+
+   Put two flow tables side by side.
+
+   :param left: A flow table (From, To, Kind, Value), e.g. from MainResults.
+   :type left: pd.DataFrame
+   :param right: Another, e.g. from the IAMC data of the same results.
+   :type right: pd.DataFrame
+   :param names: Column names of the two tables' values. Defaults to
+                 ('MainResults', 'IAMC').
+   :type names: tuple[str, str], optional
+
+   :returns:
+
+             Columns From, To, Kind, the two names and Difference (right less left),
+                 0 where a table has no such flow.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: finish_flows(flows: pandas.DataFrame, unit: str, filter: str | None) -> pandas.DataFrame
+
+   Convert a flow table from TWh, and keep the flows that meet a filter.
+
+   :param flows: Flow table in TWh.
+   :type flows: pd.DataFrame
+   :param unit: The energy unit to convert to.
+   :type unit: str
+   :param filter: A pandas query on From, To, Kind and Value, or None.
+   :type filter: str | None
+
+   :returns: The flow table.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: to_twh(unit: str) -> float
+
+   Factor that converts an energy unit to TWh.
+
+   :param unit: The unit, e.g. 'EJ/yr'.
+   :type unit: str
+
+   :returns: The factor.
+   :rtype: float
+
+
+.. py:function:: is_iamc(data: object) -> bool
+
+   Whether data is IAMC data rather than loaded results.
+
+   :param data: What was passed.
+   :type data: object
+
+   :returns: True for a DataFrame, or the (data, notes) tuple to_iamc returns.
+   :rtype: bool
+
+
+.. py:function:: pick(chosen: str | int, names: list[str], what: str) -> str
+
+   Pick a name by itself or by its position.
+
+   :param chosen: The name, or its position in `names`.
+   :type chosen: str | int
+   :param names: The names there are.
+   :type names: list[str]
+   :param what: What the names are, for errors, e.g. 'scenario'.
+   :type what: str
+
+   :returns: The name.
+   :rtype: str
+
+
+.. py:function:: as_list(names: str | list[str] | None) -> list[str] | None
+
+   A name or list of names as a list.
+
+   :param names: One name, several, or None.
+   :type names: str | list[str] | None
+
+   :returns: The names, or None.
+   :rtype: list[str] | None
+
+
+.. py:function:: tidy(links: list[tuple[str, str, str, float]] | pandas.DataFrame) -> pandas.DataFrame
+
+   Sum links with the same ends and kind, and turn negative ones around.
+
+   :param links: Links (From, To, Kind, Value)
+                 in TWh.
+   :type links: list[tuple[str, str, str, float]] | pd.DataFrame
+
+   :returns: The flow table, without links below noise.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: shown(flows: pandas.DataFrame) -> pandas.DataFrame
+
+   Give a flow table's nodes the names it shows, e.g. District Heat for Heat.
+
+   :param flows: The flow table, with the names used to build it.
+   :type flows: pd.DataFrame
+
+   :returns: The flow table, in the same order.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: balance(links: list[tuple[str, str, str, float]], nodes: set[str], other_end: dict[str, str] | None = None) -> None
+
+   Send what each node's inflow and outflow don't account for to or from Unaccounted.
+
+   :param links: Links (From, To, Kind, Value), appended to.
+   :type links: list[tuple[str, str, str, float]]
+   :param nodes: The nodes to balance.
+   :type nodes: set[str]
+   :param other_end: Nodes whose rest goes to or comes from
+                     another node than Unaccounted, as a 'flow'. Defaults to None.
+   :type other_end: dict[str, str] | None, optional
+
+
+.. py:function:: mainresults_flows(long: pandas.DataFrame, year: int, scenario: str, countries: str | list[str] | None = None, regions: str | list[str] | None = None, areas: str | list[str] | None = None, rules: dict[str, str | pathlib.Path | pandas.DataFrame] | None = None, users: pandas.DataFrame | None = None) -> pandas.DataFrame
+
+   Make the flow table of one scenario and year from the Reader's long table.
+
+   :param long: The long table of read_mainresults with by_region=True.
+   :type long: pd.DataFrame
+   :param year: The year.
+   :type year: int
+   :param scenario: The scenario.
+   :type scenario: str
+   :param countries: Balmorel countries to cover. Defaults to
+                     None, all of them.
+   :type countries: str | list[str] | None, optional
+   :param regions: Balmorel regions to cover. Defaults to None.
+   :type regions: str | list[str] | None, optional
+   :param areas: Balmorel areas to cover. Defaults to None.
+   :type areas: str | list[str] | None, optional
+   :param rules: Rule rows that take
+                 precedence over the shipped ones. Defaults to None.
+   :type rules: dict[str, str | Path | pd.DataFrame] | None, optional
+   :param users: The Demand Users' demand from read_input_data.
+                 Defaults to None, none.
+   :type users: pd.DataFrame | None, optional
+
+   :returns: The flow table (From, To, Kind, Value) in TWh.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: long_flows(long: pandas.DataFrame, scenario: str, year: int) -> pandas.DataFrame
+
+   OptiFlow's flows of one scenario and year, as they are in the long table.
+
+   :param long: The long table.
+   :type long: pd.DataFrame
+   :param scenario: The scenario.
+   :type scenario: str
+   :param year: The year.
+   :type year: int
+
+   :returns: The rows of quantity 'flow'.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: place_of(rows: pandas.DataFrame, level: str, area_places: dict[str, pandas.Series], to: bool = False) -> pandas.Series
+
+   Where each row is, or where its exchange goes, at a level.
+
+   :param rows: Rows of the long table.
+   :type rows: pd.DataFrame
+   :param level: 'country', 'region' or 'area'.
+   :type level: str
+   :param area_places: Region and country of each area.
+   :type area_places: dict[str, pd.Series]
+   :param to: Where exchange goes, instead of where the row is. Defaults to False.
+   :type to: bool, optional
+
+   :returns: The country, region or area per row; '' where unknown.
+   :rtype: pd.Series
+
+
+.. py:function:: unit_links(rows: pandas.DataFrame, tables: dict[str, pandas.DataFrame], node_of, links: list, nodes: set) -> None
+
+   Links of what units take in and make.
+
+   A unit's input is split over the commodities it makes in proportion to its output. For each
+   commodity, what it makes flows from its Source; what its share of the input exceeds that by
+   is lost, and what it falls short of comes from the surroundings (heat pumps) or Unaccounted.
+   Units that make what they take in (storage) only lose. Import units' output comes from
+   Imports; units whose Mapping Rule says 'optiflow' are left out.
+
+   :param rows: Rows of the long table in the selection, with 'area_kind'.
+   :type rows: pd.DataFrame
+   :param tables: The rule tables.
+   :type tables: dict[str, pd.DataFrame]
+   :param node_of: Node of a commodity in an Area Kind.
+   :type node_of: Callable[[str, str], str]
+   :param links: Links (From, To, Kind, Value), appended to.
+   :type links: list
+   :param nodes: Commodity nodes to balance, added to.
+   :type nodes: set
+
+
+.. py:function:: source_of(fuel: str, template: str, area_kind: str, categories: dict[str, str], node_of) -> str
+
+   The node a unit's fuel comes from.
+
+   :param fuel: The Balmorel fuel.
+   :type fuel: str
+   :param template: The segments template of the unit's Mapping Rule, '' if none matches.
+   :type template: str
+   :param area_kind: The Area Kind of the unit's area.
+   :type area_kind: str
+   :param categories: Fuel Category per fuel.
+   :type categories: dict[str, str]
+   :param node_of: Node of a commodity in an Area Kind.
+   :type node_of: Callable[[str, str], str]
+
+   :returns:
+
+             The commodity node of a carrier fuel, else the Source: the first segment of the
+                 template, with the Fuel Category filled in, or the Fuel Category itself where the
+                 rule reports nothing.
+   :rtype: str
+
+
+.. py:function:: demand_links(rows: pandas.DataFrame, tables: dict[str, pandas.DataFrame], node_of, final_sectors: dict, areas_only: bool, users: pandas.DataFrame | None, links: list, nodes: set) -> None
+
+   Links of demand: final demand to its sector, losses to Losses, OptiFlow's to OptiFlow.
+
+   Other categories, such as what storage, electrolysers or heat units take, are left out, as
+   units' input gives them. With Demand Users, what they split goes to their sectors
+   (split_by_users).
+
+   :param rows: Rows of the long table in the selection, with 'area_kind'.
+   :type rows: pd.DataFrame
+   :param tables: The rule tables.
+   :type tables: dict[str, pd.DataFrame]
+   :param node_of: Node of a commodity in an Area Kind.
+   :type node_of: Callable[[str, str], str]
+   :param final_sectors: Final Energy Sector of on-site use per (commodity, Area Kind).
+   :type final_sectors: dict
+   :param areas_only: Leave out demand per region, as areas are chosen.
+   :type areas_only: bool
+   :param users: The Demand Users' demand of the scenario and year from
+                 read_input_data; None for none.
+   :type users: pd.DataFrame | None
+   :param links: Links (From, To, Kind, Value), appended to.
+   :type links: list
+   :param nodes: Commodity nodes to balance, added to.
+   :type nodes: set
+
+
+.. py:function:: split_by_users(demand: pandas.DataFrame, users: pandas.DataFrame, demand_users: pandas.DataFrame) -> pandas.DataFrame
+
+   Move demand to the sectors of the Demand Users it belongs to, where to_iamc splits it too.
+
+   Final exogenous demand per region, with what the results give of it apart (exogenous_apart,
+   e.g. EXO_TRANS, which leaves its own sector), goes, by each user's part, to the user's sector
+   (drawn_sector), or to none for a user without a 'demand_users' row. Demand under a sum of sectors
+   (sector_sums), such as an individual area's under Residential and Commercial, goes to its
+   users' sectors by their shares of the area's demand, unless a user with demand there has no
+   row. As in to_iamc, a place isn't split where its users don't add up to the results'
+   exogenous demand within user_tolerance (check_users).
+
+   :param demand: Demand per commodity, demand category, Area Kind, Balmorel region
+                  and area, with 'final' and 'sector' (the node it goes to, '' for Final Energy).
+   :type demand: pd.DataFrame
+   :param users: The Demand Users' demand of one scenario and year (read_input_data).
+   :type users: pd.DataFrame
+   :param demand_users: The 'demand_users' rule table.
+   :type demand_users: pd.DataFrame
+
+   :returns: The same columns, with the split rows in place of what they split.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: drawn_sector(sectors: str) -> str
+
+   The node a Demand User's demand goes to: the first of its sectors that isn't a sum of others.
+
+   :param sectors: The 'sector' cell of its 'demand_users' row, e.g.
+                   'Residential;Residential and Commercial'; '' for a user without a row.
+   :type sectors: str
+
+   :returns:
+
+             The sector's first segment, e.g. 'Residential' or 'Transportation' for
+                 'Transportation|Rail'; '' for none, which goes to Final Energy.
+   :rtype: str
+
+
+.. py:function:: transmission_links(rows: pandas.DataFrame, level: str, names: list[str] | None, area_places: dict[str, pandas.Series], node_of, links: list, nodes: set) -> None
+
+   Links of electricity and hydrogen transmission into and out of the selection, per direction.
+
+   :param rows: Rows of the long table, with 'inside'.
+   :type rows: pd.DataFrame
+   :param level: 'country' or 'region'.
+   :type level: str
+   :param names: The countries or regions chosen; None for all.
+   :type names: list[str] | None
+   :param area_places: Region and country of each area.
+   :type area_places: dict[str, pd.Series]
+   :param node_of: Node of a commodity in an Area Kind.
+   :type node_of: Callable[[str, str], str]
+   :param links: Links (From, To, Kind, Value), appended to.
+   :type links: list
+   :param nodes: Commodity nodes to balance, added to.
+   :type nodes: set
+
+
+.. py:function:: heat_exchange_links(rows: pandas.DataFrame, level: str, names: list[str] | None, area_places: dict[str, pandas.Series], tables: dict[str, pandas.DataFrame], node_of, links: list, nodes: set) -> None
+
+   Links of heat exchange between areas: between On-site Heat and District Heat within the
+   selection, else into and out of it.
+
+   :param rows: Rows of the long table, with 'inside' and 'area_kind'.
+   :type rows: pd.DataFrame
+   :param level: 'country', 'region' or 'area'.
+   :type level: str
+   :param names: The places chosen; None for all.
+   :type names: list[str] | None
+   :param area_places: Region and country of each area.
+   :type area_places: dict[str, pd.Series]
+   :param tables: The rule tables.
+   :type tables: dict[str, pd.DataFrame]
+   :param node_of: Node of a commodity in an Area Kind.
+   :type node_of: Callable[[str, str], str]
+   :param links: Links (From, To, Kind, Value), appended to.
+   :type links: list
+   :param nodes: Commodity nodes to balance, added to.
+   :type nodes: set
+
+
+.. py:function:: optiflow_links(rows: pandas.DataFrame, tables: dict[str, pandas.DataFrame], links: list, nodes: set) -> None
+
+   Links of what the OptiFlow rules' 'report' rows say OptiFlow takes from Sources (Primary
+   Energy), makes or gives to Balmorel's commodities (Secondary Energy), and gives to final use
+   (Final Energy).
+
+   The add-on's own rows report what OptiFlow gives to Balmorel's district heating and grid.
+   OptiFlow's demand on a commodity (ENDO_OPTIFLOW) is net of that, so it is added to the
+   demand too. What the OptiFlow Mapping's rows say OptiFlow makes goes to its carrier's node,
+   e.g. Liquids. Fuel that OptiFlow buys and uses as it is goes from its Source to that node: a
+   flow that both a Primary and a Final Energy row report. Final Energy of a carrier and Source
+   that either feeds, e.g. 'Final Energy|Bunkers|Liquids|Biomass', comes from the carrier's node.
+   Other Final Energy, e.g. of the hydrogen OptiFlow takes from Balmorel, comes from OptiFlow.
+   Each flow is drawn once at most under each of Primary, Secondary and Final Energy, by the
+   least detailed row that reports it there. Rows for e.g. 'Final Energy|Bunkers' and
+   'Final Energy|Bunkers|Liquids' match the same flows. Its carrier and Source come from the
+   most detailed row that names a carrier.
+
+   :param rows: Rows of the long table in the selection.
+   :type rows: pd.DataFrame
+   :param tables: The rule tables.
+   :type tables: dict[str, pd.DataFrame]
+   :param links: Links (From, To, Kind, Value), appended to.
+   :type links: list
+   :param nodes: Commodity nodes to balance, added to.
+   :type nodes: set
+
+
+.. py:function:: carrier_named(variable: str) -> tuple[str, str]
+
+   The carrier an IAMC Variable names, and the Source of it.
+
+   :param variable: e.g. 'Final Energy|Bunkers|Liquids|Oil', 'Secondary Energy|Liquids|Biomass'
+                    or 'Primary Energy|Oil|Liquids|w/o CCS'.
+   :type variable: str
+
+   :returns:
+
+             e.g. ('Liquids', 'Oil'), ('Liquids', 'Biomass') or ('Liquids', 'Oil');
+                 the Source is '' where the variable names none, and both are '' where it names no
+                 carrier.
+   :rtype: tuple[str, str]
+
+
+.. py:function:: iamc_flows(data: pandas.DataFrame | tuple[pandas.DataFrame, pandas.DataFrame], year: int, scenario: str | int = 0, countries: str | list[str] | None = None, rules: dict[str, str | pathlib.Path | pandas.DataFrame] | None = None, definitions: str | pathlib.Path | None = None) -> pandas.DataFrame
+
+   Make the flow table of one IAMC Scenario and year from IAMC data.
+
+   :param data: IAMC data, wide or with Year
+                and Value columns, or the (data, notes) tuple to_iamc returns.
+   :type data: pd.DataFrame | tuple[pd.DataFrame, pd.DataFrame]
+   :param year: The year.
+   :type year: int
+   :param scenario: The IAMC Scenario, or its position. Defaults to 0.
+   :type scenario: str | int, optional
+   :param countries: IAMC Regions or Balmorel countries to sum
+                     over. Defaults to None, all regions in the data.
+   :type countries: str | list[str] | None, optional
+   :param rules: Rule rows that take
+                 precedence over the shipped ones. Defaults to None.
+   :type rules: dict[str, str | Path | pd.DataFrame] | None, optional
+   :param definitions: Folder with your own Definitions Snapshot.
+                       Defaults to None.
+   :type definitions: str | Path | None, optional
+
+   :returns: The flow table (From, To, Kind, Value) in TWh.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: iamc_values(data: pandas.DataFrame | tuple[pandas.DataFrame, pandas.DataFrame], year: int, scenario: str | int, countries: list[str] | None, tables: dict[str, pandas.DataFrame], definitions: str | pathlib.Path | None) -> pandas.Series
+
+   The energy values of one IAMC Scenario and year, summed over the regions chosen, in TWh.
+
+   :param data: IAMC data, wide or with Year
+                and Value columns, or the (data, notes) tuple to_iamc returns.
+   :type data: pd.DataFrame | tuple[pd.DataFrame, pd.DataFrame]
+   :param year: The year.
+   :type year: int
+   :param scenario: The IAMC Scenario, or its position.
+   :type scenario: str | int
+   :param countries: IAMC Regions or Balmorel countries; None for all.
+   :type countries: list[str] | None
+   :param tables: The rule tables.
+   :type tables: dict[str, pd.DataFrame]
+   :param definitions: Folder with your own Definitions Snapshot.
+   :type definitions: str | Path | None
+
+   :returns: Values by IAMC Variable; Variables in other than energy units are left out.
+   :rtype: pd.Series
+
+
+.. py:function:: first_levels(values: pandas.Series, top: str) -> dict[tuple[str, str], float]
+
+   Values of the IAMC Variables two levels below a top, e.g. 'Secondary Energy|Heat|Gas'.
+
+   Where that variable isn't reported, its children at the highest level they are are summed.
+
+   :param values: Values by IAMC Variable.
+   :type values: pd.Series
+   :param top: The top, e.g. 'Secondary Energy'.
+   :type top: str
+
+   :returns: Value per pair of the segments below the top.
+   :rtype: dict[tuple[str, str], float]
+
+
+.. py:function:: final_energy_links(values: pandas.Series, tables: dict[str, pandas.DataFrame], commodities: set[str], aggregates: set[str], fed: dict[tuple[str, str], float]) -> list[tuple[str, str, str, float]]
+
+   Links of Final Energy: from each carrier's node to its sector, or to Final Energy for what
+   no sector holds.
+
+   A carrier's node is its Source, e.g. Gas for 'Gases|Gas', or, as far as that Source feeds
+   the commodity it sits below, that commodity: 'Gases|Biomass' (biomethane) comes from Gases
+   up to what Biomass flows into Gases, so its biomass doesn't count twice, and from Biomass
+   beyond that, as fuel that is Primary Energy where it is used. Only the most detailed
+   carriers count, not those with children or aggregates. A sector's Other, and sub-sectors
+   (e.g. 'Final Energy|Carbon Management|Carbon Capture and Storage|...'), are left out. A sum
+   of sectors (sector_sums), such as Residential and Commercial, gets only what its parts
+   don't hold.
+
+   :param values: Values by IAMC Variable.
+   :type values: pd.Series
+   :param tables: The rule tables.
+   :type tables: dict[str, pd.DataFrame]
+   :param commodities: Commodity nodes.
+   :type commodities: set[str]
+   :param aggregates: Names in the 'aggregates' table.
+   :type aggregates: set[str]
+   :param fed: What the data shows each Source flowing into each
+               commodity, by (Source, commodity).
+   :type fed: dict[tuple[str, str], float]
+
+   :returns: The links.
+   :rtype: list[tuple[str, str, str, float]]
+
+
+.. py:data:: node_colours
+
+.. py:data:: styles
+
+.. py:data:: source_order
+
+.. py:data:: sink_order
+
+.. py:data:: inner_order
+
+.. py:data:: node_width
+   :value: 0.04
+
+
+.. py:data:: gap_share
+   :value: 0.04
+
+
+.. py:data:: loop_offset
+   :value: 0.06
+
+
+.. py:data:: side_marker
+   :value: '\x00'
+
+
+.. py:function:: plot_sankey(flows: pandas.DataFrame, unit: str | None = None, title: str | None = None, min_share: float = 0.001, figsize: tuple[float, float] | None = None, label_size: float = 8, dark: bool = False) -> tuple[matplotlib.figure.Figure, matplotlib.axes.Axes | numpy.ndarray]
+
+   Draw a Sankey diagram of a flow table, one panel per value column.
+
+   Sources are on the left and final uses on the right, commodities in between: a commodity's
+   inflow is what went into making it, and its outflow where it went. Links take the colour of
+   the node they leave; links to Losses and to and from Unaccounted are grey. Flows that go
+   back to a commodity further left loop below the diagram. Panels share one scale, so the
+   same height is the same amount in each.
+
+   The dark style draws on a near-black background with light text, and lightens the dark fuel
+   colours (Coal, Gas, Oil, Biomass and Electricity) so they stand out from it.
+
+   :param flows: Columns From and To and the values: Value, or several value
+                 columns (e.g. MainResults and IAMC from sankey_flows with iamc=), each drawn in a
+                 panel of its own. Kind and Difference are not drawn.
+   :type flows: pd.DataFrame
+   :param unit: Unit of the values, for the labels. Defaults to None.
+   :type unit: str | None, optional
+   :param title: Title of the figure. Defaults to None.
+   :type title: str | None, optional
+   :param min_share: Links smaller than this share of the largest node in any
+                     panel are not drawn, so panels leave out the same links. Defaults to 1e-3.
+   :type min_share: float, optional
+   :param figsize: Figure size in inches. Defaults to None,
+                   11 by 6 inches per panel.
+   :type figsize: tuple[float, float] | None, optional
+   :param label_size: Font size of the node labels. Defaults to 8.
+   :type label_size: float, optional
+   :param dark: Draw in the dark style. Defaults to False.
+   :type dark: bool, optional
+
+   :returns:
+
+             The figure, and its axes, or an array of them where
+                 there are several panels.
+   :rtype: tuple[Figure, Axes | np.ndarray]
+
+
+.. py:function:: value_columns(flows: pandas.DataFrame) -> list[str]
+
+   The value columns of a flow table, one panel each.
+
+   :param flows: The flow table.
+   :type flows: pd.DataFrame
+
+   :returns: Value, or every column but From, To, Kind and Difference.
+   :rtype: list[str]
+
+
+.. py:function:: panels_of(flows: pandas.DataFrame, names: list[str], min_share: float) -> list[pandas.DataFrame]
+
+   The links of each panel, without those smaller than min_share of the largest node in any
+   panel. One threshold for all panels makes them leave out the same links.
+
+   :param flows: The flow table.
+   :type flows: pd.DataFrame
+   :param names: The value columns, one per panel.
+   :type names: list[str]
+   :param min_share: Share of the largest node below which links are left out.
+   :type min_share: float
+
+   :returns: Each panel's links, as panel_links gives them.
+   :rtype: list[pd.DataFrame]
+
+
+.. py:function:: panel_links(flows: pandas.DataFrame, name: str) -> pandas.DataFrame
+
+   The links of one panel: kinds summed per pair of nodes, nodes drawn twice told apart.
+
+   :param flows: The flow table.
+   :type flows: pd.DataFrame
+   :param name: The value column.
+   :type name: str
+
+   :returns: Columns From, To and Value, From and To as node ids.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: node_sizes(links: pandas.DataFrame) -> dict[str, float]
+
+   Each node's size: the larger of its inflow and outflow.
+
+   :param links: Links (From, To, Value).
+   :type links: pd.DataFrame
+
+   :returns: Size per node.
+   :rtype: dict[str, float]
+
+
+.. py:function:: label_of(node: str) -> str
+
+   The name a node is labelled with.
+
+   :param node: The node id.
+   :type node: str
+
+   :returns: The node's name, without the side of a node drawn twice.
+   :rtype: str
+
+
+.. py:function:: rank_in(node: str, order: list[str], before: str | None = None) -> tuple[float, str]
+
+   Sort key of a node by a list of names; names not listed go just before another name.
+
+   :param node: The node id.
+   :type node: str
+   :param order: Names in order.
+   :type order: list[str]
+   :param before: The listed name unlisted names go before. Defaults to
+                  None, after all.
+   :type before: str | None, optional
+
+   :returns: The key.
+   :rtype: tuple[float, str]
+
+
+.. py:function:: arrange(panels: list[pandas.DataFrame]) -> tuple[dict[str, int], dict[str, float]]
+
+   Columns and vertical order of the nodes of all panels, so the panels match.
+
+   Sources go in the first column and final uses in the last; commodities are ordered so that
+   links go right where they can, starting with those fed by no other commodity, and placed
+   one column right of the furthest commodity that feeds them. Within a column, commodities
+   are ordered by where their inflow comes from.
+
+   :param panels: Links of each panel.
+   :type panels: list[pd.DataFrame]
+
+   :returns: Column per node, and its rank in the column.
+   :rtype: tuple[dict[str, int], dict[str, float]]
+
+
+.. py:function:: stack_centres(members: list[str], union: pandas.Series) -> dict[str, float]
+
+   Centres of nodes stacked in a column, as shares of the column, by their summed size.
+
+   :param members: The nodes, top to bottom.
+   :type members: list[str]
+   :param union: Summed link values by (From, To).
+   :type union: pd.Series
+
+   :returns: Centre per node.
+   :rtype: dict[str, float]
+
+
+.. py:function:: column_heights(sizes: dict[str, float], columns: dict[str, int]) -> pandas.Series
+
+   Summed node sizes per column.
+
+   :param sizes: Size per node.
+   :type sizes: dict[str, float]
+   :param columns: Column per node.
+   :type columns: dict[str, int]
+
+   :returns: Height per column.
+   :rtype: pd.Series
+
+
+.. py:function:: place(sizes: dict[str, float], columns: dict[str, int], order: dict[str, float], gap: float) -> dict[str, tuple[int, float, float]]
+
+   Stack each column's nodes from the top, with a gap between them.
+
+   :param sizes: Size per node of the panel.
+   :type sizes: dict[str, float]
+   :param columns: Column per node.
+   :type columns: dict[str, int]
+   :param order: Rank per node within its column.
+   :type order: dict[str, float]
+   :param gap: Gap between nodes.
+   :type gap: float
+
+   :returns: Column, top and size per node.
+   :rtype: dict[str, tuple[int, float, float]]
+
+
+.. py:function:: loop_depth(loops: pandas.DataFrame, gap: float) -> float
+
+   How far below the diagram a panel's loops reach.
+
+   :param loops: The panel's loops.
+   :type loops: pd.DataFrame
+   :param gap: Gap between nodes, and between loops.
+   :type gap: float
+
+   :returns: The depth.
+   :rtype: float
+
+
+.. py:function:: label_text(node: str, value: float, unit: str | None) -> str
+
+   A node's label: its name and size.
+
+   :param node: The node id.
+   :type node: str
+   :param value: Its size.
+   :type value: float
+   :param unit: Unit of the values.
+   :type unit: str | None
+
+   :returns: The label.
+   :rtype: str
+
+
+.. py:function:: link_colour(start: str, end: str, style: dict) -> str
+
+   Colour of a link: grey to Losses and to and from Unaccounted, else that of its start.
+
+   :param start: The node it leaves.
+   :type start: str
+   :param end: The node it enters.
+   :type end: str
+   :param style: The style, one of styles.
+   :type style: dict
+
+   :returns: The colour.
+   :rtype: str
+
+
+.. py:function:: draw_panel(axis: matplotlib.axes.Axes, links: pandas.DataFrame, placed: dict[str, tuple[int, float, float]], loops: pandas.DataFrame, n_columns: int, bottom: float, gap: float, x_per_y: float, unit: str | None, label_size: float, style: dict) -> None
+
+   Draw one panel's links, nodes and labels.
+
+   :param axis: The axes to draw on.
+   :type axis: Axes
+   :param links: The panel's links.
+   :type links: pd.DataFrame
+   :param placed: Column, top and size per node.
+   :type placed: dict[str, tuple[int, float, float]]
+   :param loops: The links drawn as loops.
+   :type loops: pd.DataFrame
+   :param n_columns: Number of columns.
+   :type n_columns: int
+   :param bottom: Where loops start below the diagram.
+   :type bottom: float
+   :param gap: Gap between nodes.
+   :type gap: float
+   :param x_per_y: Width in x units of one y unit, so loops are as thick across as along.
+   :type x_per_y: float
+   :param unit: Unit of the values.
+   :type unit: str | None
+   :param label_size: Font size of labels.
+   :type label_size: float
+   :param style: The style, one of styles.
+   :type style: dict
+
+

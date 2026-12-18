@@ -1,0 +1,172 @@
+pybalmorel.backcasting.nuclear
+==============================
+
+.. py:module:: pybalmorel.backcasting.nuclear
+
+.. autoapi-nested-parse::
+
+   Nuclear Availability
+
+   Turn ENTSO-E's observed nuclear output into weekly GKRATE overrides
+   (GKRATE_ENTSOE.inc) for a Backcast: per country and Backcast Calendar week,
+   the highest hourly nuclear output divided by the country's nuclear GKFX,
+   clipped at 1 (see CONTEXT.md). Reuses the override-file pattern of
+   docs/adr/0006; the scenario's GKRATE.inc includes the file itself.
+
+   Created on 22.10.2026
+   @author: Claude, Anthropic
+            Mathias Berg Rosendal, PostDoc at DTU Wind and Energy Systems
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   pybalmorel.backcasting.nuclear.RATING_DECIMALS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   pybalmorel.backcasting.nuclear.nuclear_capacity
+   pybalmorel.backcasting.nuclear.nuclear_ratings
+   pybalmorel.backcasting.nuclear.format_rating
+   pybalmorel.backcasting.nuclear.write_gkrate_override
+   pybalmorel.backcasting.nuclear.check_gkrate_include
+   pybalmorel.backcasting.nuclear.check_input_cache
+   pybalmorel.backcasting.nuclear.generate_nuclear_availability
+
+
+Module Contents
+---------------
+
+.. py:data:: RATING_DECIMALS
+   :value: 4
+
+
+.. py:function:: nuclear_capacity(gkfx: pandas.DataFrame, gdata: pandas.DataFrame, fdata: pandas.DataFrame, rrraaa: pandas.DataFrame, year: int) -> pandas.DataFrame
+
+   The nuclear GKFX of `year` per area and technology, with its canonical region.
+
+   Nuclear technologies are those whose GDATA(G,'GDFUEL') equals
+   FDATA('NUCLEAR','FDACRONYM'). Both are GAMS acronyms that get_input returns
+   as the same large float, so the two values are compared rather than
+   hard-coded. Columns are taken by position, as get_input may name them after
+   the raw GAMS domains.
+
+   :param gkfx: GKFX from get_input, ending in (Y, AAA, G, Value).
+   :type gkfx: pd.DataFrame
+   :param gdata: GDATA from get_input, ending in (G, GDATASET, Value).
+   :type gdata: pd.DataFrame
+   :param fdata: FDATA from get_input, ending in (FFF, FDATASET, Value).
+   :type fdata: pd.DataFrame
+   :param rrraaa: RRRAAA from get_input, ending in (RRR, AAA).
+   :type rrraaa: pd.DataFrame
+   :param year: The Backcast Year, the Y of GKFX.
+   :type year: int
+
+   :returns:
+
+             Columns 'Area', 'Technology', 'Region' (canonical) and
+                 'Capacity' (MW), for every nuclear (area, technology) with GKFX > 0.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: nuclear_ratings(observed: dict[str, pandas.Series], capacity: pandas.DataFrame, year: int) -> pandas.DataFrame
+
+   The weekly Nuclear Availability per canonical region.
+
+   The rating of week s is the highest hourly nuclear output in that week of
+   the Backcast Calendar divided by the region's summed nuclear GKFX. Missing
+   hours are ignored. Weeks without any data after the region's last week
+   with data are a closure and get 0, since ENTSO-E stops reporting a closed
+   fleet; any other week without data gets NaN. Ratings above 1 are clipped.
+   All of these are reported.
+
+   :param observed: Hourly nuclear output (MW) per
+                    canonical region, indexed by timezone-aware timestamps.
+   :type observed: dict[str, pd.Series]
+   :param capacity: Output of nuclear_capacity.
+   :type capacity: pd.DataFrame
+   :param year: The Backcast Year.
+   :type year: int
+
+   :returns:
+
+             Index 'S01'..'S52', one column per region that has both
+                 nuclear GKFX and observed nuclear output.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: format_rating(rating: float) -> str
+
+   A GAMS value for a rating; anything that rounds to 0 is 'eps', since Balmorel reads 0 as 1.
+
+
+.. py:function:: write_gkrate_override(ratings: pandas.DataFrame, capacity: pandas.DataFrame, scenario_data_path: str | pathlib.Path) -> pybalmorel.classes.IncFile
+
+   Write GKRATE_ENTSOE.inc with the weekly nuclear ratings.
+
+   Every nuclear technology in an area gets its country's rating, since
+   ENTSO-E only reports nuclear output per bidding zone. Weeks without data
+   get no line.
+
+   :param ratings: Output of nuclear_ratings.
+   :type ratings: pd.DataFrame
+   :param capacity: Output of nuclear_capacity.
+   :type capacity: pd.DataFrame
+   :param scenario_data_path: The scenario's 'data' folder.
+   :type scenario_data_path: str | Path
+
+   :returns: The saved IncFile instance.
+   :rtype: IncFile
+
+
+.. py:function:: check_gkrate_include(gkrate_inc_path: str | pathlib.Path) -> None
+
+   Warn if the scenario's GKRATE.inc doesn't include GKRATE_ENTSOE.inc.
+
+   :param gkrate_inc_path: Path to the scenario's GKRATE.inc.
+   :type gkrate_inc_path: str | Path
+
+
+.. py:function:: check_input_cache(input_gdx: pathlib.Path, scenario_data_path: pathlib.Path, ignore: tuple[str, ...] = ()) -> None
+
+   Warn if a scenario data file is newer than the cached input GDX, which then misses it.
+
+   :param input_gdx: The cached <scenario>_input_data.gdx.
+   :type input_gdx: Path
+   :param scenario_data_path: The scenario's 'data' folder.
+   :type scenario_data_path: Path
+   :param ignore: File names not to check, e.g. the
+                  override file the caller writes itself. Defaults to ().
+   :type ignore: tuple[str, ...], optional
+
+
+.. py:function:: generate_nuclear_availability(balmorel_model_folder: str | pathlib.Path, scenario: str, year: int, observed: dict[str, pandas.Series], gams_system_directory: str | None = None, reload_input: bool = False) -> pybalmorel.classes.IncFile
+
+   Write GKRATE_ENTSOE.inc for a Balmorel scenario from observed nuclear output.
+
+   :param balmorel_model_folder: Top-level Balmorel folder (contains 'base').
+   :type balmorel_model_folder: str | Path
+   :param scenario: The scenario to write the override for.
+   :type scenario: str
+   :param year: The Backcast Year.
+   :type year: int
+   :param observed: Hourly nuclear output (MW) per
+                    canonical region.
+   :type observed: dict[str, pd.Series]
+   :param gams_system_directory: GAMS system directory.
+   :type gams_system_directory: str | None, optional
+   :param reload_input: Run ReadData again instead of reusing
+                        the cached input GDX. Defaults to False.
+   :type reload_input: bool, optional
+
+   :returns: The saved IncFile instance.
+   :rtype: IncFile
+
+

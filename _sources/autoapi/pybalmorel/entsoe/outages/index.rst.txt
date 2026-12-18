@@ -1,0 +1,191 @@
+pybalmorel.entsoe.outages
+=========================
+
+.. py:module:: pybalmorel.entsoe.outages
+
+.. autoapi-nested-parse::
+
+   Transmission Outages
+
+   Download and parse ENTSO-E's transmission outage reports: document type A78,
+   "Unavailability of transmission infrastructure" (Transparency Platform
+   articles 10.1.A planned and 10.1.B forced). Each report gives, per direction
+   of a border, the capacity (MW) that one or more assets leave in service while
+   they are out.
+
+   pybalmorel has its own client for these, because entsoe-py 0.8.1's
+   query_unavailability_transmission reads only the first 200 documents of a
+   query (it pages by period, not by offset) and drops each report's asset name
+   and type. A border can have well over 200 reports in a year (DE_LU-NO2: 1,699
+   in 2023), and the asset names are what tells a report on a whole border from
+   one on a single line of it.
+
+   Created on 16.11.2026
+   @author: Mathias Berg Rosendal
+            PostDoc at DTU Management (Energy Economics & Modelling)
+
+
+
+Attributes
+----------
+
+.. autoapisummary::
+
+   pybalmorel.entsoe.outages.API_URL
+   pybalmorel.entsoe.outages.TRANSMISSION_OUTAGES
+   pybalmorel.entsoe.outages.PAGE_SIZE
+   pybalmorel.entsoe.outages.MAX_OFFSET
+   pybalmorel.entsoe.outages.RETRY_STATUSES
+   pybalmorel.entsoe.outages.DOCSTATUS
+   pybalmorel.entsoe.outages.BUSINESSTYPE
+   pybalmorel.entsoe.outages.PSRTYPE
+   pybalmorel.entsoe.outages.COLUMNS
+
+
+Functions
+---------
+
+.. autoapisummary::
+
+   pybalmorel.entsoe.outages._local
+   pybalmorel.entsoe.outages._children
+   pybalmorel.entsoe.outages._text
+   pybalmorel.entsoe.outages.parse_transmission_outage_document
+   pybalmorel.entsoe.outages.parse_transmission_outage_response
+   pybalmorel.entsoe.outages._get
+   pybalmorel.entsoe.outages._acknowledgement_text
+   pybalmorel.entsoe.outages.query_transmission_outages
+   pybalmorel.entsoe.outages.fetch_annual_transmission_outages
+
+
+Module Contents
+---------------
+
+.. py:data:: API_URL
+   :value: 'https://web-api.tp.entsoe.eu/api'
+
+
+.. py:data:: TRANSMISSION_OUTAGES
+   :value: 'unavailability_of_transmission'
+
+
+.. py:data:: PAGE_SIZE
+   :value: 200
+
+
+.. py:data:: MAX_OFFSET
+   :value: 4800
+
+
+.. py:data:: RETRY_STATUSES
+   :value: (429, 500, 502, 503, 504, 599)
+
+
+.. py:data:: DOCSTATUS
+
+.. py:data:: BUSINESSTYPE
+
+.. py:data:: PSRTYPE
+
+.. py:data:: COLUMNS
+   :value: ['mrid', 'revision', 'docstatus', 'businesstype', 'out_domain', 'in_domain', 'asset_mrid',...
+
+
+.. py:function:: _local(tag: str) -> str
+
+.. py:function:: _children(element: xml.etree.ElementTree.Element, name: str) -> list[xml.etree.ElementTree.Element]
+
+.. py:function:: _text(element: xml.etree.ElementTree.Element | None, path: str) -> str | None
+
+.. py:function:: parse_transmission_outage_document(xml: bytes) -> list[dict]
+
+   The rows of one A78 Unavailability_MarketDocument.
+
+   A period's points hold from their position until the next point's, the
+   last until the period ends. Several assets of one time series are joined
+   with '|'.
+
+   :param xml: The document.
+   :type xml: bytes
+
+   :returns: One dict per period point, with the keys of COLUMNS.
+   :rtype: list[dict]
+
+
+.. py:function:: parse_transmission_outage_response(content: bytes) -> tuple[list[dict], int]
+
+   The rows and the number of documents in one API response: a zip of documents or a single one.
+
+   :param content: The response body.
+   :type content: bytes
+
+   :returns: The rows of every document, and the document count.
+   :rtype: tuple[list[dict], int]
+
+
+.. py:function:: _get(params: dict, timeout: int, retries: int) -> requests.Response
+
+   GET from the API, retrying timeouts, rate limits and server errors with a growing wait.
+
+
+.. py:function:: _acknowledgement_text(text: str) -> str
+
+   The reason text of an API Acknowledgement_MarketDocument, or the start of the body.
+
+
+.. py:function:: query_transmission_outages(zone_from: str, zone_to: str, start: pandas.Timestamp, end: pandas.Timestamp, api_key: str, timeout: int = 180, retries: int = 4) -> pandas.DataFrame
+
+   Every transmission outage report for one direction of a border that overlaps [start, end).
+
+   Pages through the reports PAGE_SIZE at a time. Withdrawn reports are left
+   out by the API; cancelled ones are not.
+
+   :param zone_from: The zone the direction starts in, in any spelling (see zone_eic_code).
+   :type zone_from: str
+   :param zone_to: The zone it ends in.
+   :type zone_to: str
+   :param start: Timezone-aware start of the window.
+   :type start: pd.Timestamp
+   :param end: Timezone-aware end; at most a year after start.
+   :type end: pd.Timestamp
+   :param api_key: ENTSO-E transparency platform API key.
+   :type api_key: str
+   :param timeout: Seconds to wait for one response. Defaults to 180.
+   :type timeout: int, optional
+   :param retries: Retries of a request that timed out or met a
+                   server error. Defaults to 4.
+   :type retries: int, optional
+
+   :raises NoMatchingDataError: If there are no reports.
+   :raises requests.exceptions.RequestException: If a request fails after its retries.
+
+   :returns: The reports, with COLUMNS.
+   :rtype: pd.DataFrame
+
+
+.. py:function:: fetch_annual_transmission_outages(from_to_list: list[tuple[str, str]], year: int, path: str | pathlib.Path, api_key: str, start: pandas.Timestamp | None = None, end: pandas.Timestamp | None = None, timeout: int = 180) -> None
+
+   Download the transmission outage reports of every pair into '<year>_<from>-<to>_<TRANSMISSION_OUTAGES>.csv'.
+
+   Like fetch_annual_transmission_data: pairs already downloaded, under any
+   spelling, and pairs ENTSO-E had no reports for on an earlier run are
+   skipped, and a failed request doesn't stop the loop, so rerun to retry.
+
+   :param from_to_list: Directed pairs of zones, e.g. neighbour_pairs(bidding_zones).
+   :type from_to_list: list[tuple[str, str]]
+   :param year: The year in the file names.
+   :type year: int
+   :param path: The folder to save to.
+   :type path: str | Path
+   :param api_key: ENTSO-E transparency platform API key.
+   :type api_key: str
+   :param start: Start of the window. Defaults
+                 to the start of `year` in Brussels time.
+   :type start: pd.Timestamp | None, optional
+   :param end: End of the window, at most a year
+               after start. Defaults to the end of `year` in Brussels time.
+   :type end: pd.Timestamp | None, optional
+   :param timeout: Seconds to wait for one response. Defaults to 180.
+   :type timeout: int, optional
+
+
