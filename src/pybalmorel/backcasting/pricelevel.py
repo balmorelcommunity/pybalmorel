@@ -30,7 +30,7 @@ PRICE_YEAR = 2016
 
 # Retrieved from Eurostat on 15.10.2026 (prc_hicp_aind updated 06.02.2026);
 # 2010-2011 from DBnomics' mirror on 25.11.2026 (updated 19.01.2026), for USD_2010
-# in IAMC reporting (docs/adr/0017)
+# in IAMC reporting (docs/adr/0022)
 hicp_euro_area = {
     2010: 93.14,
     2011: 95.66,

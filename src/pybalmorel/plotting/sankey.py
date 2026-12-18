@@ -4,7 +4,7 @@ Sankey Diagrams
 Draws where energy comes from, what it is turned into and where it goes, from MainResults or
 from the IAMC data that MainResults.to_iamc makes of them, and both side by side to see where
 the IAMC data counts differently. Both sides are classified with the IAMC Mapping Rules, so
-their nodes share names (docs/adr/0018).
+their nodes share names (docs/adr/0023).
 
     flows = sankey_flows(results, 2050, countries='DENMARK')
     fig, ax = plot_sankey(flows)

@@ -269,7 +269,7 @@ The CO2 tax that emitting units pay over their emissions, counting the units tha
 _Avoid_: CO2 tax (what one unit pays), Emission price
 
 **Currency**:
-What one unit of the money in Balmorel's results, EUR_2016 (the currency and price year of its input data), is worth in a currency the IAMC units name, given to `to_iamc` as `currency={'USD_2010': <worth>}`. Where `currency` doesn't name the IAMC unit's currency, the Price Year tables (`backcasting/pricelevel.py`) give the worth for EUR or USD of a year they cover: EUR_2016 is brought to that year by the euro-area HICP and, for USD, exchanged at that year's mean rate (ADR 0017): one EUR_2016 is worth 1.2319 USD_2010. A Conversion Note gives the worth used. Prices in any other currency are not reported. The results themselves don't say which currency their money is in, so data in another currency would need `currency` to say so.
+What one unit of the money in Balmorel's results, EUR_2016 (the currency and price year of its input data), is worth in a currency the IAMC units name, given to `to_iamc` as `currency={'USD_2010': <worth>}`. Where `currency` doesn't name the IAMC unit's currency, the Price Year tables (`backcasting/pricelevel.py`) give the worth for EUR or USD of a year they cover: EUR_2016 is brought to that year by the euro-area HICP and, for USD, exchanged at that year's mean rate (ADR 0022): one EUR_2016 is worth 1.2319 USD_2010. A Conversion Note gives the worth used. Prices in any other currency are not reported. The results themselves don't say which currency their money is in, so data in another currency would need `currency` to say so.
 _Avoid_: Exchange rate (it also covers the price year)
 
 **Investment**:

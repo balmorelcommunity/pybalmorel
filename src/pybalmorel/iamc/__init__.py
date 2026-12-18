@@ -2,7 +2,7 @@
 IAMC Reporting
 
 Converts Balmorel MainResults to the IAMC format that model intercomparisons
-use, in three layers (see docs/adr/0016): a Reader that knows Balmorel
+use, in three layers (see docs/adr/0021): a Reader that knows Balmorel
 symbols, Mapping Rules as CSV tables in `rule_tables/`, and a Definitions Snapshot
 of the IAMC common definitions in `definitions/`.
 

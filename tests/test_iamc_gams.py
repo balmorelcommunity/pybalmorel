@@ -435,7 +435,7 @@ def test_primary_energy_equals_raw_results(converted: tuple[pd.DataFrame, pd.Dat
 def test_prices_equal_raw_results(results: MainResults, raw: pd.DataFrame) -> None:
     """Denmark's electricity price is its regions' prices weighted by their demand, and its
     carbon price the CO2 tax over the emissions of the units that pay it, in each scenario and
-    year. Without a currency, pybalmorel's price-level tables give USD_2010 (docs/adr/0017)."""
+    year. Without a currency, pybalmorel's price-level tables give USD_2010 (docs/adr/0022)."""
     data, _ = results.to_iamc("Balmorel", currency={"USD_2010": 1.0})
     data = data[data["Region"] == "Denmark"].set_index(["Scenario", "Variable"])
     long = raw[raw["country"] == "DENMARK"]

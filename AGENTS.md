@@ -291,7 +291,7 @@ imported in user-facing documentation examples.
 ## IAMC conversion
 
 `pybalmorel.iamc` matches Balmorel names to IAMC names through data, not code
-(`docs/adr/0016-…`): only `iamc/reader.py` knows Balmorel symbols, the Mapping
+(`docs/adr/0021-…`): only `iamc/reader.py` knows Balmorel symbols, the Mapping
 Rules are the CSVs in `iamc/rule_tables/`, and IAMC names and units come from
 the Definitions Snapshot in `iamc/definitions/`. Cover a new technology type,
 fuel or renamed IAMC Variable with a rule row.

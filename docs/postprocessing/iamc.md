@@ -184,7 +184,7 @@ data, notes = results.to_iamc('Balmorel-DTU', input_data={'SC1': 'SC1_input_data
 ```
 
 For this split, pybalmorel reads `DE` and `DH` from it
-([ADR 0020](../adr/0020-optional-input-data-splits-exogenous-demand-by-demand-user.md)):
+([ADR 0025](../adr/0025-optional-input-data-splits-exogenous-demand-by-demand-user.md)):
 
 - Each region's exogenous electricity is split by its Demand Users
   (`DEUSER`). Each user's part is also reported under that user's sectors.
@@ -271,7 +271,7 @@ explains every column.
 
 The same Input Data (see [above](#split-final-energy-by-sector-with-input-data))
 also give, per country and model year
-([ADR 0021](../adr/0021-new-plant-parameters-are-means-over-what-balmorel-built.md)):
+([ADR 0026](../adr/0026-new-plant-parameters-are-means-over-what-balmorel-built.md)):
 
 - `Capital Cost|…` (per kW), `Efficiency|…` (%) and `Lifetime|…` (years) of
   electricity, district heat and hydrogen plants. Balmorel offers many units
@@ -424,7 +424,7 @@ explains every role and column.
 
 Balmorel's money is EUR_2016, and the common definitions use USD_2010.
 pybalmorel converts with its own price-level tables, which give
-1 EUR_2016 = 1.2319 USD_2010 ([ADR 0017](../adr/0017-iamc-currency-deflate-in-euros-then-exchange-at-the-target-years-rate.md)).
+1 EUR_2016 = 1.2319 USD_2010 ([ADR 0022](../adr/0022-iamc-currency-deflate-in-euros-then-exchange-at-the-target-years-rate.md)).
 To use another worth, pass it:
 
 ```python
@@ -455,7 +455,7 @@ To try another copy without changing pybalmorel, pass a folder holding
 ## How it works
 
 Conversion has three layers
-([ADR 0016](../adr/0016-iamc-conversion-through-a-reader-mapping-rules-and-a-definitions-snapshot.md)):
+([ADR 0021](../adr/0021-iamc-conversion-through-a-reader-mapping-rules-and-a-definitions-snapshot.md)):
 
 1. **The reader** (`read_mainresults`). It is the only part that knows
    Balmorel's symbols. It returns one long table of what each unit and

@@ -6,7 +6,7 @@ region and year, and `Investment|Energy Supply|…` as the money spent per
 year. The NMSF Template asks for 21 `Capital Cost|Electricity|…` and 33
 `Investment|…` variables. MainResults holds investment costs only as
 annuities spread over the years, so neither can be derived from it. The
-Input Data (ADR 0020) holds each unit's own data: investment cost
+Input Data (ADR 0025) holds each unit's own data: investment cost
 (`GDINVCOST0`, or the area's `GINVCOST`), efficiency (`GDFE`, times the
 area's `GEFFRATE`) and lifetime (`GDLIFETIME`).
 

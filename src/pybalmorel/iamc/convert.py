@@ -90,7 +90,7 @@ per_unit_quantities = carbon_quantities + ("primary", final_quantity)
 shared_separator = "+"
 # Fuel Category of the fuels whose captured CO2 is removed from the atmosphere when stored
 biogenic_category = "Biomass"
-# New-Plant Parameters from the Input Data (docs/adr/0021), means over the units Balmorel built
+# New-Plant Parameters from the Input Data (docs/adr/0026), means over the units Balmorel built
 plant_means = ("capital_cost", "efficiency", "lifetime")
 # Investment from the Input Data: in units, in storage units, and in transmission lines
 plant_amounts = ("investment", "storage_investment", "transmission_investment")
@@ -223,7 +223,7 @@ def to_iamc(results: "MainResults",
     efficiency and lifetime of the units Balmorel built (e.g. Capital Cost|Electricity|Wind|Onshore)
     are means weighted by the capacity they added since the previous model year (all invested
     capacity in the first), and Investment|Energy Supply is their capacity additions times their
-    cost, with electricity storage and transmission lines (docs/adr/0021). A unit counts under
+    cost, with electricity storage and transmission lines (docs/adr/0026). A unit counts under
     the first of electricity, hydrogen and heat it has invested capacity of, so combined heat
     and power plants count under electricity. Where the results' output over fuel input doesn't
     match the Input Data's efficiencies within 0.1%, they aren't the Input Data the results were
@@ -2956,7 +2956,7 @@ def table_worth(unit: str) -> tuple[str, float, str] | None:
     price-level tables (backcasting/pricelevel.py).
 
     Balmorel's money (balmorel_currency) is brought to the currency's year by the euro-area HICP,
-    then, for USD, exchanged at that year's mean EUR/USD rate (docs/adr/0017).
+    then, for USD, exchanged at that year's mean EUR/USD rate (docs/adr/0022).
 
     Args:
         unit (str): The IAMC unit, e.g. 'USD_2010/GJ'.

@@ -73,7 +73,7 @@
 # EUR or USD of a year they cover. The carbon price (commodity CO2) is the CO2 tax per tonne that emitting units pay. Prices
 # with no row here are left out without a Conversion Note.
 #
-# New-plant parameters (docs/adr/0021) need Input Data: capital_cost (the investment cost per
+# New-plant parameters (docs/adr/0026) need Input Data: capital_cost (the investment cost per
 # capacity: GINVCOST where it gives one for the area, else GDATA's GDINVCOST0; for hydrogen units,
 # per capacity of hydrogen, so divided by their efficiency), efficiency (GDATA's GDFE, times
 # GEFFRATE where it gives one; of back-pressure combined heat and power plants, their electrical

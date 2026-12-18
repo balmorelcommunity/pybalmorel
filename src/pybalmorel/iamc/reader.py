@@ -108,7 +108,7 @@ input_data_columns = ["year", "place", "demand_user", "value"]
 # From the MWh of Input Data to the TWh of results
 input_data_factor = 1e-6
 # The technology data of Input Data that New-Plant Parameters and Investment are read from (ADR
-# 0021): each unit's GDATA, by the GDATASET entries kept here; the area's own investment cost
+# 0026): each unit's GDATA, by the GDATASET entries kept here; the area's own investment cost
 # (GINVCOST, which overrides GDINVCOST0 where nonzero) and efficiency rate (GEFFRATE, which scales
 # GDFE), which not every version of Balmorel has; and the investment cost of transmission lines
 # (XINVCOST, per year, sending and receiving region), with the results' transmission capacity it

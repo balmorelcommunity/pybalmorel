@@ -2284,7 +2284,7 @@ def test_prices_by_price_level_tables(long: pd.DataFrame, price_definitions: Pat
     EUR/USD rate. A worth in `currency` beats the tables."""
     long = pd.concat((long, pd.DataFrame([price_row("ELECTRICITY", 50, 30)])))
     hicp, usd_per_eur = pricelevel.hicp_euro_area, pricelevel.usd_per_eur
-    # The common definitions' USD_2010 (docs/adr/0017)
+    # The common definitions' USD_2010 (docs/adr/0022)
     assert usd_per_eur[2010] * hicp[2010] / hicp[2016] == pytest.approx(1.2319, abs=1e-4)
     for unit, worth in (("USD_2016", usd_per_eur[2016]), ("EUR_2020", hicp[2020] / hicp[2016]),
                         ("USD_2020", usd_per_eur[2020] * hicp[2020] / hicp[2016]),
